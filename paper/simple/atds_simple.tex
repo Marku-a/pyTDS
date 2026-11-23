@@ -330,6 +330,41 @@ Held-out halves: patients above controls & 5 / 27, 15 / 26 & 23 / 27, 25 / 26 & 
 \label{fig:bidmc}
 \end{figure}
 
+\subsection{Electromechanical Delay and Pulse Transit During Exercise}
+\label{sec:res-cardio}
+Two further public cardiovascular data sets on PhysioNet~\cite{Goldberger2000PhysioNet} test aTDS on delays that can be measured beat by beat, at sampling rates for which the fixed parameters were not designed. Both are analysed as the ECG cohort above: one aTDS parameter set for all records of a data set, controls formed by pairing records of different subjects, and delays compared modulo one heartbeat (\cref{tab:cardio}, \cref{fig:cardio}).
+
+\emph{ECG and seismocardiogram.} The seismocardiogram (SCG) records the chest vibration caused by cardiac contraction; its aortic-valve-opening wave follows the electrical activation (the ECG R peak) by the electromechanical delay. We used the 40 five-minute records (20 subjects, basal and post-music) of the Combined measurement of ECG, Breathing and Seismocardiograms database~\cite{GarciaGonzalez2013SCG}, band-pass filtered (ECG 0.5--30\,Hz, SCG 1--30\,Hz) and downsampled to 250\,Hz. The reference delay, measured beat by beat from the R peak to the SCG maximum within 20--200\,ms, was 52\,ms (median; median heartbeat interval 0.884\,s). At 250\,Hz the fixed window spans 0.24\,s, a quarter of a heartbeat, and fixed TDS separated true pairs from controls barely above chance (AUC 0.57 [0.44, 0.69]; 11 of 40 records above the controls' 95th percentile). aTDS selected a window of 0.76\,s, a lag range of $\pm0.376$\,s and a tolerance of $\pm8$\,ms, detected the coupling in 39 of 40 records (AUC 0.973 [0.926, 1.0]) and recovered the electromechanical delay: median found delay 52\,ms, median absolute error 4\,ms, 38 of 39 records within 50\,ms of their reference (fixed TDS: 28 of 36).
+
+\emph{Pulse transit during exercise.} The Pulse Transit Time PPG data set~\cite{Mehrgardt2022PTT} contains the ECG and finger photoplethysmograms of 22 subjects while sitting, walking and running (66 records, 500\,Hz, downsampled to 125\,Hz). The pulse arrival time, measured beat by beat from the R peak to the steepest pulse upstroke, was 0.246, 0.232 and 0.221\,s (medians for sit, walk and run). Fixed TDS detected the coupling in 25 of 66 records (AUC 0.67 [0.56, 0.76]); aTDS, with a window of 4.0\,s and a lag range of $\pm0.392$\,s set by the rhythm cap, detected it in all 66 records in every activity (AUC 1.000 [0.999, 1.0]). Its delays agreed with the full-record alignment of the waveforms within 0.1\,s in 60 of 66 records (fixed TDS 38) and with the beat-by-beat pulse arrival time within 0.1\,s in 32 of 66 (fixed TDS 19); as in the ICU cohort, the pulse arrival time marks one point of the pulse wave and the waveform alignment the whole wave. Neither setting resolved the shortening of the pulse arrival time from sitting to running (median 18\,ms, shorter in 21 of 22 subjects): the delay found shortened in 10 of 22 subjects with aTDS and 11 of 19 with fixed TDS.
+
+\begin{table}[t]
+\centering
+\caption{Electromechanical delay (ECG $\to$ SCG, 40 records) and pulse transit during exercise (ECG $\to$ finger pulse, 22 subjects $\times$ sit/walk/run). One parameter set per data set; controls: records of different subjects. Delays compared modulo one heartbeat.}
+\label{tab:cardio}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{ECG $\to$ SCG (250\,Hz)} & \multicolumn{2}{c}{ECG $\to$ finger pulse (125\,Hz)} \\
+ & Fixed TDS & aTDS & Fixed TDS & aTDS \\
+\midrule
+Window / lag range / tolerance & 0.24\,s / $\pm0.12$\,s / $\pm4$\,ms & 0.76\,s / $\pm0.376$\,s / $\pm8$\,ms & 0.48\,s / $\pm0.24$\,s / $\pm8$\,ms & 4.0\,s / $\pm0.392$\,s / $\pm16$\,ms \\
+AUC [95\,\% interval] & 0.57 [0.44, 0.69] & \textbf{0.973} [0.926, 1.0] & 0.67 [0.56, 0.76] & \textbf{1.000} [0.999, 1.0] \\
+Records above the controls' 95th percentile & 11 / 40 & \textbf{39 / 40} & 25 / 66 & \textbf{66 / 66} \\
+Records with a delay & 36 / 40 & 39 / 40 & 60 / 66 & 66 / 66 \\
+Delay within reference tolerance & 28 / 36 (50\,ms) & \textbf{38 / 39} (50\,ms) & 38 / 66 (0.1\,s, alignment) & \textbf{60 / 66} (0.1\,s, alignment) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cardio_new.png}
+\caption{Fixed TDS (blue) and aTDS (orange); grey: controls. (a) ECG $\to$ SCG, TDS scores of true pairs and controls; bars: medians. (b) Delay error relative to each record's beat-by-beat reference (modulo one heartbeat); band: $\pm50$\,ms; numbers: records within the band. (c) ECG $\to$ finger pulse while sitting, walking and running: TDS scores of true pairs and controls.}
+\label{fig:cardio}
+\end{figure}
+
 \subsection{Sleep Networks in a 35-Subject Cohort}
 \label{sec:res-cohort}
 In 35 overnight polysomnograms (10 channels at 1\,Hz, 45 links), fixed TDS was compared with aTDS, each with a single parameter set for the cohort, and links were tested against the cross-subject, stage-matched null of the original studies~\cite{Bashan2012NetworkPhysiology} (design and contrasts in Appendix G). The uncapped aTDS window (48 minutes), required by the slowest signals, is far longer than a typical stage episode and cannot resolve sleep stages, so stage contrasts use aTDS capped at 300\,s. Both settings reproduce the strong light- versus deep-sleep contrast (\cref{fig:cohort}). In this sleep-staged cohort aTDS does not sharpen sleep-stage contrasts: it leaves the significant-link contrasts unchanged or weaker and loses statistical power for wake, whose episodes are short relative to the window that these slow signals require; a stage-aware setting that derives window and tolerance from the stage structure leads to the same conclusion. This loss of power is a property of these data rather than of the rule: for signals whose memory is short relative to the duration of their regimes, aTDS selects correspondingly short windows, as in the on/off delay pattern (\cref{sec:res-patterns}), where the delay was recovered in every coupled block.
