@@ -1,0 +1,80 @@
+THOUGHT:
+The paper proposes adaptive TDS (aTDS): rules that set the three sample-counted parameters of Time Delay Stability (window L, lag range tau_max, tolerance tol) from the data. The window holds 30 "independent samples" of the slowest signal, using a first-zero-truncated Bartlett factor. The lag range is (L-1)/2, the circular-correlation aliasing limit, capped at half a detected rhythm period. The tolerance is the largest value for which circularly rotated, coupling-free copies keep a mean chance score plus 2 SE at or below 5 %. The 4-of-5 stability rule is kept. Evaluation covers AR(1) slow-down simulations, time-varying delay patterns, further signal classes, the original MATLAB EEG benchmark, a 35-subject PSG cohort, three 125/250 Hz cardiovascular datasets, and three non-physiological records.
+
+My first impression is that this is a careful and unusually honest methods paper with a modest conceptual contribution. The authors say so themselves ("None of these ingredients is new"). The core finding is close to self-evident: sample-counted parameters fail when the time scale or sampling rate changes. The most important result is in fact the authors' own rescaled-fixed-TDS baseline. A one-parameter data-driven rescaling captures most of the detection gain, is slightly better at r = 2 and 4, and matches aTDS's AUC on the ICU ECG data. So the headline comparison against fixed TDS (AUC 0.92 vs 0.59; 50/53 vs 14/53) is largely a comparison against a straw man: parameters applied far outside their design regime. The real added value of aTDS over rescaling is narrower:
+(i) the calibrated tolerance, which controls the false-stability level of controls (clearly shown in the ECG ablation, Table 10);
+(ii) the rhythm cap, which keeps delays unambiguous but on its own raises control false stability;
+(iii) better delay recovery at r = 8.
+These are useful but incremental. The rescaled baseline was only run on two experiments, so the generality of the "additional rules matter" claim is not established.
+
+Technical points I want to check or raise:
+- Window rule. The constant 30 is a convention, and the oracle shows much longer windows are better under permanent coupling. The Cauchy-Schwarz argument for max_i B_i bounding B_xy holds for the full sums but not for the truncated estimator. The authors acknowledge this. The seasonal-catchment failure shows the first-zero truncation can be badly wrong, and the mixed-speed example shows that a max-B window imposes a wide tolerance on fast pairs. A pair-specific B_xy is mentioned but tested in only one configuration.
+- Tolerance rule. The calibrated tolerance grows with the time scale (±56 at r = 16; ±136 s in uncapped sleep). That changes the meaning of "stable": ±13 for a true delay of 20 is a very loose notion of stability. The authors argue delay accuracy is assessed separately, which is fair. But TDS scores are then not comparable across datasets or with the literature, which undermines one of TDS's main selling points as a network-physiology measure. The authors admit this.
+- The 5 % budget is a mean window-level rate, not link-level error control. The C + 2SE rule is ad hoc. A per-link rotation test with FDR is suggested but not part of the method.
+- Calibration failure. Per-pair calibration failed in 12/53 ECG pairs, and those pairs were then scored at tol = 0. The pooled calibration gives tol = 0. Periodic signals are exactly where circular rotation is a weak null. Rotations of a periodic signal stay phase-aligned by chance, so the null is not coupling-free in the relevant sense. This deserves a more principled treatment, e.g. rotations restricted to non-integer multiples of the period, or other surrogates.
+- Non-causal anchor (look-ahead) is the default. It inflates scores (58.1 % vs 43.5 % on the benchmark). It is applied uniformly, which is fine, but readers should know that the scores are not those of the original method.
+- ECG experiments. ECG vs finger pulse in the same patient is a mechanically mandatory, very strong coupling. Controls from different patients differ in heart rate, so separating them is easy. Detecting this coupling is not a demanding test; the informative part is delay accuracy. On delay accuracy, aTDS is worse than fixed TDS against the beat-by-beat pulse arrival time (24/53 vs 32/41), and it does not resolve the sit-to-run PAT shortening. The full-record alignment reference is itself a cross-correlation quantity, so agreement with it is partly circular.
+- Missing baselines. There is no comparison with simple alternatives: full-record cross-correlation delay with a surrogate test, sliding-window GCC (Knapp–Carter) with a Bartlett-adjusted window, or the delay-correlation landscape. For constant delays the authors concede full-record estimators are preferable. The real use case for TDS is time-varying coupling, and the time-varying simulations use strong coupling (c = 0.6), where both settings reach AUC 1.0.
+- Simulations are mostly linear Gaussian AR(1). The Rulkov, fGn and AR(2) cases are welcome but brief.
+- Sleep cohort, the design regime: no gain, and the wake contrast is significantly weaker. That is honestly reported.
+- Presentation. The writing is dense but precise. There are many numbers and many hedges, and the main text leans heavily on the appendices. Table 13 is a useful catalogue. The "Original motivation and summary paragraphs" section at the end of Appendix I looks like leftover drafting material.
+- Reproducibility is good: code, seeds and raw results are released, and public data are used.
+
+Overall: claims are well calibrated and supported. Originality and significance are moderate: a principled, reproducible parameter-selection procedure for a widely used network-physiology tool, with clear guidance on when it helps and when it does not. It fits the "6" rubric: major claims supported, moderately original, not particularly novel. Borderline accept.
+
+REVIEW JSON:
+```json
+{
+  "Summary": "The paper proposes adaptive Time Delay Stability (aTDS), a data-driven procedure for choosing the three sample-counted parameters of the TDS coupling measure. (1) The window holds 30 effective independent samples of the slowest signal, computed from a first-zero-truncated Bartlett variance-inflation factor and clipped between 61 samples and 10 % of the record. (2) The lag range is half the window, the aliasing limit of circular cross-correlation, capped at half a detected rhythm period. (3) The tolerance is the largest for which circularly rotated, coupling-free copies keep their mean chance score plus 2 SE within a 5 % window-level false-stability budget. Each rule is tested in isolation on AR(1) simulations. The combined method is evaluated on a slow-down test against fixed, data-rescaled, manually rescaled and oracle settings; on five time-varying delay patterns; and on further signal classes (fGn, AR(2) rhythms, Rulkov maps). Recorded-data tests are the MATLAB benchmark EEG pair, a 35-subject PSG cohort, ICU ECG–finger-pulse recordings at 125 Hz, ECG–SCG and exercise PTT data, and hydrological, energy and fuel-price records. aTDS restores detection where fixed TDS is mismatched to the time scale (e.g. AUC 0.92 vs 0.59 at r = 4; 50/53 vs 14/53 ICU patients). It matches fixed TDS in its 1-Hz sleep design regime without improving on it. A one-factor data-driven rescaling of fixed TDS captures most of the detection gain; the calibrated tolerance and rhythm cap mainly improve control false stability and delay unambiguity.",
+  "Strengths": [
+    "Addresses a real and practically important reproducibility problem: TDS parameters are counted in samples and are routinely applied unchanged at other sampling rates and time scales, where they can fail silently.",
+    "Clear demonstration that a fixed lag range yields high TDS scores (72–96 %) with incorrect, sometimes sign-flipped delays, showing that the TDS score measures delay stability rather than correctness.",
+    "Each rule is justified separately and evaluated in isolation, with the other two held fixed, which makes the contribution of each component interpretable.",
+    "Strong, self-critical experimental design: parameters set on held-out training data, an oracle upper bound, a manually rescaled reference, a data-driven rescaled baseline that captures much of the gain, equivalence testing (TOST), bootstrap and Wilson intervals, held-out patient halves, and an ablation adding aTDS rules to rescaled fixed TDS.",
+    "Exceptionally candid reporting of negative and mixed results: no gain in the 1-Hz sleep design regime, a weaker wake contrast, worse agreement with beat-by-beat pulse arrival time, calibration failures in periodic signals, an unresolved seasonal catchment, no delay for fuel prices, and the oracle outperforming aTDS.",
+    "Broad validation across simulated signal classes, physiological data at several sampling rates (1, 125, 250 Hz), and non-physiological records with domain-known delays.",
+    "Open implementation with fixed seeds, scripts and raw results; mostly public data."
+  ],
+  "Weaknesses": [
+    "Limited conceptual novelty: the components (Bartlett effective sample size, circular-shift surrogates, half-window lag range) are standard, and the paper says so. The contribution is mainly an engineering combination.",
+    "Most of the headline gain is against fixed TDS applied far outside its design regime, which is close to a straw man. The data-driven rescaled baseline matches aTDS's detection (slightly better at r = 2, 4; equal AUC on ICU ECG), and it was evaluated only in the slow-down test and the ICU cohort. The added value of the extra rules (control false-stability level, rhythm cap, delay recovery at r = 8) is therefore demonstrated on only two experiments.",
+    "The calibrated tolerance grows with the time scale (e.g. ±13 for a true delay of 20; ±56 at r = 16; ±136 s in uncapped sleep). This loosens the meaning of 'stable delay' considerably and makes aTDS scores incomparable across datasets and with prior TDS literature, which undercuts TDS's use as a network-physiology metric.",
+    "The circular-rotation null is weak for periodic signals: rotated heartbeat signals remain phase-aligned by chance. Per-pair calibration failed in 12/53 ICU pairs (scored at tol = 0), and pooled calibration yields tol = 0. No principled fix (e.g. period-aware shift exclusion or alternative surrogates) is offered.",
+    "The 5 % budget controls a mean window-level false-stability rate, not link-level error. The C + 2SE rule and the constant 30 are heuristic conventions, and link significance requires an additional test that is not part of the method.",
+    "The window rule's theoretical justification (the Cauchy–Schwarz bound) does not hold for the truncated estimator actually used. It fails for seasonal or negative-lobe autocorrelations, and the max-B choice imposes overly wide windows and tolerances on fast pairs in mixed-speed networks. The pair-specific B_xy alternative is examined in only one configuration.",
+    "Evaluation of the physiological detection task is not demanding. ECG vs finger pulse in the same patient is a mechanically obligatory, strong coupling, and cross-patient controls differ in heart rate. Against the beat-by-beat pulse arrival time, aTDS agrees less often than fixed TDS, and it does not resolve the sit-to-run PAT shortening. The full-record alignment reference is itself cross-correlation based.",
+    "No comparison with simple non-TDS alternatives, such as sliding-window generalized cross-correlation with an effective-sample-size window, full-record cross-correlation with surrogate testing, or the delay-correlation landscape. Time-varying simulations use strong coupling (c = 0.6), where both fixed TDS and aTDS reach AUC 1.0, so the benefit for time-resolved analysis under weak coupling is not shown.",
+    "The default non-causal stability anchor uses look-ahead and substantially inflates scores (58.1 % vs 43.5 % on the benchmark). This departs from the original method and could confuse readers comparing with the literature.",
+    "Presentation is dense, with a heavy reliance on appendices for key numbers. Appendix I contains what appear to be leftover 'original motivation and summary paragraphs'."
+  ],
+  "Originality": 2,
+  "Quality": 3,
+  "Clarity": 3,
+  "Significance": 2,
+  "Questions": [
+    "Can the rescaled-fixed-TDS baseline (and its ablation with the calibrated tolerance and rhythm cap) be reported for all experiments: delay patterns, further signal classes, SCG and exercise PTT data, and records from other fields? Without this it is hard to judge how much the per-parameter rules add beyond a one-factor rescaling plus tolerance calibration.",
+    "How does aTDS compare with a simple sliding-window GCC or cross-correlation delay estimator using the same Bartlett-based window and a surrogate threshold, particularly for weak (c ≈ 0.3) time-varying couplings?",
+    "For periodic signals, have you considered restricting rotation shifts to avoid near-integer multiples of the detected period, or using phase-randomized or IAAFT bivariate surrogates, so that the null is genuinely coupling-free and calibration does not fail?",
+    "Given that tolerances can reach ~10 % of the lag range and a substantial fraction of the true delay, would you consider reporting delay precision (e.g. the IQR of τ0 within stable runs) alongside the score, so the meaning of 'stable' is explicit?",
+    "Why is max_i B_i preferred over the pair-specific B_xy as the default, given that B_xy gave equal detection with shorter windows and lower chance scores in the cases tested? Is the common-scale argument worth the loss of resolution for fast pairs?",
+    "How sensitive are the results to the non-causal vs causal anchor? Do the main comparisons (slow-down, ICU ECG) change in ranking under the causal anchor?",
+    "In the time-varying delay experiments, how do the results look at weak coupling (c = 0.3), where fixed TDS and aTDS might differ in AUC?",
+    "For the ICU data, how much of the separation between true pairs and controls reflects heart-rate differences between patients? Would controls matched for heart rate, or within-patient time-shifted controls, change the conclusions?"
+  ],
+  "Limitations": [
+    "The authors provide an extensive and candid limitations section. Additional points: aTDS scores are not comparable to prior TDS literature or across datasets because the tolerance and window scale with the data.",
+    "The window-level false-stability budget does not provide link-level error control; network analyses built on aTDS without per-link testing and FDR control may contain spurious links.",
+    "The circular-rotation null can fail for periodic or strongly seasonal signals.",
+    "The method's long windows reduce temporal resolution for slow signals, making stage- or regime-resolved analyses dependent on analyst-chosen caps.",
+    "Pairwise TDS cannot distinguish direct from indirect coupling. The single common-driver simulation does not establish robustness.",
+    "No negative societal impacts are apparent. Clinical interpretation of ICU coupling results should be cautious, since detection of a mechanically obligatory coupling does not imply diagnostic value."
+  ],
+  "Ethical Concerns": false,
+  "Soundness": 3,
+  "Presentation": 3,
+  "Contribution": 2,
+  "Overall": 6,
+  "Confidence": 4,
+  "Decision": "Accept"
+}
+```
