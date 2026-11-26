@@ -76,6 +76,27 @@ def bartlett_factor(x: np.ndarray, max_lag: int | None = None) -> float:
     return float(1.0 + 2.0 * np.sum(r[1:K] ** 2))
 
 
+def bout_bartlett_factor(x: np.ndarray, stages: np.ndarray, min_bout: int = 300) -> float:
+    """
+    Bartlett factor measured inside stage bouts: the median of
+    :func:`bartlett_factor` over all runs of one scored stage (code >= 0) of at
+    least ``min_bout`` samples (ACF up to a quarter of the bout).
+
+    Over a whole night the autocorrelation of most physiological signals is
+    dominated by the sleep-stage cycle (non-stationarity), which inflates the
+    whole-record factor to hundreds or thousands of samples. Inside bouts the
+    factor reflects the signal's own short-term memory, which is what the
+    window of a stage-wise analysis has to cover. Falls back to the
+    whole-record factor when there is no bout that long.
+    """
+    from .stages import stage_bouts
+    x = np.asarray(x, dtype=float)
+    st = np.asarray(stages)[: len(x)]
+    vals = [bartlett_factor(x[a:a + n], max_lag=n // 4)
+            for c, a, n in stage_bouts(st) if c >= 0 and n >= min_bout]
+    return float(np.median(vals)) if vals else bartlett_factor(x)
+
+
 def dominant_period(x: np.ndarray, max_lag: int | None = None,
                     min_peak: float = 0.3) -> int | None:
     """Lag of the highest ACF peak after its first zero crossing, if ``> min_peak``."""
@@ -178,6 +199,8 @@ def adaptive_params(
     alpha_stab: float = 0.05,
     seed: int = 0,
     base: TDSParams | None = None,
+    hypnograms=None,
+    min_bout: int = 300,
     return_info: bool = False,
 ):
     """
@@ -211,6 +234,13 @@ def adaptive_params(
         chance-score budget as a fraction, random seed).
     base : TDSParams, optional
         Starting params (stability rule, anchors). Default ``TDSParams()``.
+    hypnograms : 1-D int array or list of them, optional
+        One stage array per system (same length). If given, the Bartlett
+        factor is measured inside stage bouts of at least ``min_bout``
+        samples (:func:`bout_bartlett_factor`) instead of over the whole
+        record, so slow stage cycling does not inflate the window.
+    min_bout : int
+        Shortest bout used for the within-bout factor (300 samples).
     return_info : bool
         Also return a dict with the intermediate quantities.
 
@@ -223,7 +253,13 @@ def adaptive_params(
     lengths = [len(s[0]) for s in cohort]
     T = float(np.median(lengths))
 
-    B = [np.array([bartlett_factor(c) for c in s]) for s in cohort]
+    if hypnograms is not None:
+        hyps = [hypnograms] if isinstance(hypnograms, np.ndarray) and np.ndim(hypnograms) == 1 else list(hypnograms)
+        if len(hyps) != len(cohort):
+            raise ValueError("need one hypnogram per system")
+        B = [np.array([bout_bartlett_factor(c, h, min_bout) for c in s]) for s, h in zip(cohort, hyps)]
+    else:
+        B = [np.array([bartlett_factor(c) for c in s]) for s in cohort]
     B_sys = float(np.median([b.max() for b in B]))
     L_raw = int(round(n_eff * B_sys))
 
@@ -262,6 +298,7 @@ def adaptive_params(
         "median_length": T,
         "bartlett_per_system_max": [float(b.max()) for b in B],
         "bartlett_system": B_sys,
+        "bartlett_within_bouts": hypnograms is not None,
         "window_uncapped": L_raw,
         "window": L,
         "step": step,

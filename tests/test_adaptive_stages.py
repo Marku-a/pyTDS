@@ -168,3 +168,14 @@ def test_stage_matched_null_is_low_for_independent_subjects():
     real = pyTDS.stage_tds_matrix(systems[0], hyps[0], TDSParams(), codes=(1, 2))
     assert null.shape == (1, 6, 2)
     assert np.nanmax(null) < 30 < real.min()
+
+
+def test_within_bout_bartlett_ignores_stage_cycling():
+    rng = np.random.default_rng(8)
+    st = np.repeat(np.tile([1, 2], 10), 600)              # 20 bouts of 10 min
+    x = (st * 3.0) + rng.standard_normal(len(st))           # level jumps with the stage
+    from pyTDS.adaptive import bout_bartlett_factor
+    assert bartlett_factor(x) > 20                         # whole night: stage cycling
+    assert bout_bartlett_factor(x, st) < 2                 # inside bouts: white noise
+    p = adaptive_params([x, x[::-1].copy()], hypnograms=st, calibrate=False)
+    assert p.window == 61
