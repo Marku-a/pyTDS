@@ -55,40 +55,51 @@ def time_delay_interaction(
     max_lag = params.max_lag
 
     # All valid window start positions (works for any L and step)
-    starts = list(range(0, N - L + 1, step))
+    starts = np.arange(0, N - L + 1, step) if N >= L else np.arange(0)
     n_windows = len(starts)
 
     tau = np.full(n_windows, np.nan)
-    t_vec = np.full(n_windows, np.nan)
     cmax = np.full(n_windows, np.nan)
+    if params.window_anchor == "end":
+        t_vec = (starts + L).astype(float)
+    else:
+        t_vec = (starts + L // 2).astype(float)
+    if n_windows == 0:
+        return tau, t_vec, cmax
 
-    for idx, start in enumerate(starts):
-        end = start + L
+    # Vectorized over windows (same arithmetic as zscore() + pbc_xcorr()
+    # applied window by window); processed in chunks to bound memory.
+    m = min(max_lag, (L - 1) // 2)
+    lags = np.concatenate([np.arange(-m, 0), np.arange(0, m + 1)])
+    W1 = np.lib.stride_tricks.sliding_window_view(s1, L)
+    W2 = np.lib.stride_tricks.sliding_window_view(s2, L)
+    chunk = max(1, 2_000_000 // max(L, 1))
+    for c0 in range(0, n_windows, chunk):
+        st = starts[c0:c0 + chunk]
+        Z = []
+        flat = np.zeros(len(st), dtype=bool)
+        for W in (W1, W2):
+            seg = W[st]
+            sd = np.std(seg, axis=1)
+            mu = np.mean(seg, axis=1)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                z = (seg - mu[:, None]) / sd[:, None]
+            z[sd == 0] = 0.0
+            flat |= np.all(z == 0, axis=1)
+            Z.append(z)
+        xc = np.fft.ifft(np.fft.fft(Z[0], axis=1) * np.conj(np.fft.fft(Z[1], axis=1)), axis=1).real
+        xc /= L
+        C = np.concatenate([xc[:, L - m:L], xc[:, :m + 1]], axis=1)
+        best = np.argmax(np.abs(C), axis=1)
+        t_chunk = lags[best].astype(float)
+        c_chunk = C[np.arange(len(st)), best]
+        # Flat segment → sentinel outside the valid lag range (unstable)
+        t_chunk[flat] = max_lag + 1
+        c_chunk[flat] = 0.0
+        tau[c0:c0 + chunk] = t_chunk
+        cmax[c0:c0 + chunk] = c_chunk
 
-        seg1 = zscore(s1[start:end])
-        seg2 = zscore(s2[start:end])
-
-        if params.window_anchor == "end":
-            t_vec[idx] = end
-        else:
-            t_vec[idx] = start + L // 2
-
-        # Flat segment → skip (leave as NaN → treated as unstable)
-        if np.all(seg1 == 0) or np.all(seg2 == 0):
-            tau[idx] = max_lag + 1    # sentinel: outside valid range
-            cmax[idx] = 0.0
-            continue
-
-        lags, C = pbc_xcorr(seg1, seg2, max_lag)
-
-        abs_C = np.abs(C)
-        best = np.argmax(abs_C)
-        tau[idx] = lags[best]
-        cmax[idx] = C[best]        # signed: preserves direction of coupling
-
-    # Trim to actual computed windows
-    valid = ~np.isnan(t_vec)
-    return tau[valid], t_vec[valid], cmax[valid]
+    return tau, t_vec, cmax
 
 
 def stable_label(
@@ -154,6 +165,7 @@ def stable_label(
             f"got {anchor!r}"
         )
 
+    tau = np.asarray(tau, dtype=float)
     N = len(tau)
     win = params.stability_window      # default 5
     min_stable = params.stability_min  # default 4
@@ -161,30 +173,25 @@ def stable_label(
     max_lag = params.max_lag           # sentinel threshold
 
     stbl_lbl = np.zeros(N, dtype=int)
+    if N < win:
+        return stbl_lbl
 
-    for i in range(N - win + 1):
-        seg = tau[i: i + win]
+    # Vectorized over all stability windows (same rule as the per-window loop:
+    # skip windows with NaN/sentinel; candidate d = each point in the window).
+    seg = np.lib.stride_tricks.sliding_window_view(tau, win)        # (n, win)
+    with np.errstate(invalid="ignore"):
+        valid = ~(np.any(np.isnan(seg), axis=1) | np.any(np.abs(seg) > max_lag, axis=1))
+        in_range = np.abs(seg[:, :, None] - seg[:, None, :]) <= tol  # (n, cand, point)
+    qualifies = (in_range.sum(axis=2) >= min_stable) & valid[:, None]  # (n, cand)
 
-        # Skip windows containing NaN or sentinel values
-        if np.any(np.isnan(seg)) or np.any(np.abs(seg) > max_lag):
-            continue
-
-        # Vectorized: pairwise distance between every point in the window
-        # and every other point, used as candidate delays.
-        dist = np.abs(seg[:, None] - seg[None, :])
-        in_range_matrix = dist <= tol            # rows = candidate d = seg[c]
-        qualifies = in_range_matrix.sum(axis=1) >= min_stable
-
-        if not np.any(qualifies):
-            continue
-
-        if anchor == "end":
-            if np.any(in_range_matrix[qualifies, -1]):
-                stbl_lbl[i + win - 1] = 1
-        else:
-            union = np.any(in_range_matrix[qualifies], axis=0)
-            indices = np.where(union)[0] + i
-            stbl_lbl[indices] = 1
+    if anchor == "end":
+        last = np.any(in_range[:, :, -1] & qualifies, axis=1)
+        stbl_lbl[win - 1:][last] = 1
+    else:
+        union = np.any(in_range & qualifies[:, :, None], axis=1)        # (n, point)
+        n = seg.shape[0]
+        for k in range(win):
+            stbl_lbl[k:k + n] |= union[:, k].astype(int)
 
     return stbl_lbl
 
@@ -211,7 +218,8 @@ def tds_score(stbl_lbl: np.ndarray) -> float:
 def tds(
     s1: np.ndarray,
     s2: np.ndarray,
-    params: TDSParams = None,
+    params: TDSParams | str | None = None,
+    **adaptive_kwargs,
 ) -> dict:
     """
     Full TDS pipeline: runs all three steps and returns everything.
@@ -220,7 +228,11 @@ def tds(
     ----------
     s1, s2 : np.ndarray
         Input signals of equal length.
-    params : TDSParams, optional
+    params : TDSParams or "adaptive", optional
+        ``"adaptive"`` runs aTDS: the parameters are derived from the two
+        signals by ``pyTDS.adaptive.adaptive_params`` (extra keyword
+        arguments such as ``max_window`` or ``d_max`` are passed to it) and
+        returned under the key ``'params'``.
 
     Returns
     -------
@@ -240,7 +252,13 @@ def tds(
     s1. Swapping s1 and s2 flips the sign of 'tau' (see
     time_delay_interaction() / pbc_xcorr()).
     """
-    if params is None:
+    adaptive = isinstance(params, str)
+    if adaptive:
+        if params != "adaptive":
+            raise ValueError("params must be a TDSParams, None or 'adaptive'")
+        from .adaptive import adaptive_params
+        params = adaptive_params([s1, s2], **adaptive_kwargs)
+    elif params is None:
         params = TDSParams()
 
     tau, t_vec, cmax = time_delay_interaction(s1, s2, params)
@@ -248,7 +266,7 @@ def tds(
     score = tds_score(stbl_lbl)
     stable_taus = tau[stbl_lbl == 1]
 
-    return {
+    out = {
         "score": score,
         "tau": tau,
         "t_vec": t_vec,
@@ -256,3 +274,6 @@ def tds(
         "stbl_lbl": stbl_lbl,
         "stable_taus": stable_taus,
     }
+    if adaptive:
+        out["params"] = params
+    return out

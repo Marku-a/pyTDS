@@ -18,8 +18,9 @@ from .core import tds
 
 def tds_matrix(
     signals: np.ndarray,
-    params: TDSParams = None,
+    params: TDSParams | str | None = None,
     verbose: bool = False,
+    **adaptive_kwargs,
 ) -> np.ndarray:
     """
     Compute the full N×N TDS matrix for a dataset of N signals.
@@ -28,7 +29,10 @@ def tds_matrix(
     ----------
     signals : np.ndarray
         Shape (T, N) — T time points, N signals (columns).
-    params : TDSParams, optional
+    params : TDSParams or "adaptive", optional
+        ``"adaptive"`` derives one aTDS parameter set from all N signals
+        (see ``pyTDS.adaptive.adaptive_params``; extra keyword arguments such
+        as ``max_window`` are passed to it).
     verbose : bool
         Print progress for large N.
 
@@ -38,12 +42,17 @@ def tds_matrix(
         Shape (N, N). Element [i, j] = TDS score between signal i and j.
         Diagonal is 0. Matrix is symmetrized (average of [i,j] and [j,i]).
     """
-    if params is None:
-        params = TDSParams()
-
     signals = np.asarray(signals, dtype=float)
     if signals.ndim == 1:
         raise ValueError("signals must be 2-D (T x N). Got 1-D array.")
+
+    if isinstance(params, str):
+        if params != "adaptive":
+            raise ValueError("params must be a TDSParams, None or 'adaptive'")
+        from .adaptive import adaptive_params
+        params = adaptive_params(signals, **adaptive_kwargs)
+    elif params is None:
+        params = TDSParams()
 
     T, N = signals.shape
     mat = np.zeros((N, N), dtype=float)
