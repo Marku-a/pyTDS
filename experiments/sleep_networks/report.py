@@ -320,8 +320,9 @@ that machine; raw signals and the <code>cache/</code> folder stay under the data
 def ch_stages(R):
     out = f"""
 <p><b>Question.</b> Do the stage differences of Bashan et al. (Nat. Commun. 2012) appear with the published
-parameters, and do they become sharper or weaker with aTDS? The paper reports networks that are sparsest in deep
-sleep (DS), densest in light sleep (LS) and wake (W), with REM in between. Per subject and stage the score is the
+parameters, and do they become sharper or weaker with aTDS? As we recall the paper, networks are sparsest in deep
+sleep (DS), densest in light sleep (LS) and wake (W), with REM in between (this summary was not re-checked against
+the paper text here, because the journal site was not reachable from the analysis machine). Per subject and stage the score is the
 number of links whose TDS exceeds the 95th percentile of the stage-matched cross-subject null (as in the paper),
 and the mean TDS over all links. Stage contrasts are paired over subjects with both stages (≥ 3 windows each,
 windows ≥ 80&nbsp;% one stage). <b>Effect size</b> is Cohen's dz (mean paired difference / SD of the differences),
