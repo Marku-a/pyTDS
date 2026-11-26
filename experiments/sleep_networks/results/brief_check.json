@@ -1,0 +1,97 @@
+{
+ "systems": {
+  "data-delta+sigma": {
+   "pytds": {
+    "window": 1760,
+    "step": 880,
+    "max_lag": 879,
+    "tolerance": 103,
+    "calibration_failed": false
+   },
+   "brief_current_core": {
+    "window": 1760,
+    "step": 880,
+    "max_lag": 879,
+    "tolerance": 103,
+    "calibration_failed": false
+   },
+   "brief_own_core": {
+    "window": 1760,
+    "step": 880,
+    "max_lag": 879,
+    "tolerance": 103,
+    "calibration_failed": false
+   }
+  },
+  "SC00": {
+   "pytds": {
+    "window": 2523,
+    "step": 1261,
+    "max_lag": 1261,
+    "tolerance": 139,
+    "calibration_failed": false
+   },
+   "brief_current_core": {
+    "window": 2523,
+    "step": 1261,
+    "max_lag": 1261,
+    "tolerance": 139,
+    "calibration_failed": false
+   },
+   "brief_own_core": {
+    "window": 2523,
+    "step": 1261,
+    "max_lag": 1261,
+    "tolerance": 139,
+    "calibration_failed": false
+   }
+  },
+  "SC20": {
+   "pytds": {
+    "window": 3069,
+    "step": 1534,
+    "max_lag": 1534,
+    "tolerance": 196,
+    "calibration_failed": false
+   },
+   "brief_current_core": {
+    "window": 3069,
+    "step": 1534,
+    "max_lag": 1534,
+    "tolerance": 196,
+    "calibration_failed": false
+   },
+   "brief_own_core": {
+    "window": 3069,
+    "step": 1534,
+    "max_lag": 1534,
+    "tolerance": 196,
+    "calibration_failed": false
+   }
+  },
+  "SC50": {
+   "pytds": {
+    "window": 3978,
+    "step": 1989,
+    "max_lag": 1988,
+    "tolerance": 225,
+    "calibration_failed": false
+   },
+   "brief_current_core": {
+    "window": 3978,
+    "step": 1989,
+    "max_lag": 1988,
+    "tolerance": 225,
+    "calibration_failed": false
+   },
+   "brief_own_core": {
+    "window": 3978,
+    "step": 1989,
+    "max_lag": 1988,
+    "tolerance": 225,
+    "calibration_failed": false
+   }
+  }
+ },
+ "note": "2026-11-26. Brief = adaptive.py (window_rule=bartlett, min_window=61) + exp4.calib (z=2, 20 rotations, seed 0), branch claude/atds-algorithm-summary-dtc8ng @ 6dfe79d; same calibration pairs as pyTDS. Sleep-EDF nights SC00, SC20, SC50 (13 nodes; window at the 10 % ceiling). Script: brief_check.py."
+}
