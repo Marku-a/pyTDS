@@ -655,6 +655,10 @@ null then tests the links. The stage-matched null is independent of the calibrat
 <li><b>Apnea windows.</b> Event windows contain the large, quasi-periodic swings in breathing, heart rate and
 arousal-related EEG power that the events cause. Higher TDS there may reflect this common drive as much as a
 change of network coupling. With longer windows, fewer event-free light-sleep windows remain in severe subjects.</li>
+<li><b>Deep-sleep coverage.</b> A stage counts for a subject only with ≥ 3 windows that are ≥ 80 % that stage. Longer
+windows lose short DS bouts: on Sleep-EDF 56 of 78 subjects have DS at 60 s, 42 at 220 s. Contrasts are paired on
+subjects that have both stages under every setting compared (37 for DS contrasts on Sleep-EDF), and older subjects
+drop out first, which matters for the age analysis in DS.</li>
 <li><b>Stage classification</b> has no CI, and the number of subjects with all four stages differs between settings.</li>
 </ul>
 <p>Data: PhysioNet Sleep-EDF Expanded 1.0.0 (sleep-cassette, first available night per subject) and UCDDB 1.0.0;

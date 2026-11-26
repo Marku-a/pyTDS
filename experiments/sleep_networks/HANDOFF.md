@@ -1,21 +1,23 @@
-# Handoff: Ronny Bartsch's requests on aTDS (status 2026-11-26)
+# Handoff: Ronny Bartsch's requests on aTDS (status 2026-11-26, evening)
 
-Branch: `ccr-c5014f09-j2n4fg`. The raw data, the 1-Hz caches and the unfinished run outputs were in a temporary
-scratchpad and are gone. Rerun from the steps below.
+Branch: `ccr-c5014f09-j2n4fg`. Raw data and 1-Hz caches are never committed (rerun the download/prepare steps below).
+**Cohort results exist now:** `results/sleepedf.json` (78 subjects), `results/ucddb.json` (25 subjects),
+`results/brief_check.json`; the report is `results/report.html` (`python report.py results`), with the
+hand-written readings in `report_notes.json` (revise them when the numbers change, e.g. after SHHS).
 
 ## Ronny's requests and status
 
 | # | Request | Status |
 |---|---|---|
 | 1 | Run aTDS on SHHS (NSRR) | **Blocked here**: sleepdata.org is refused by the cloud network, and an NSRR data-access token is needed. Pipeline is ready (`prepare.py shhs`, `select_shhs.py`); tested only on synthetic SHHS-layout files. Run it locally, see README. |
-| 2 | Does aTDS reproduce the NComm 2012 sleep-stage differences, sharper or weaker than published params? | Code done (`analysis.py`: contrasts LS-DS, W-DS, REM-DS, LS-REM; paired dz + bootstrap CI; gain vs published; link-level FDR; stage classification). **No results yet.** Open stand-in: Sleep-EDF SC (78 subjects). |
+| 2 | Does aTDS reproduce the NComm 2012 sleep-stage differences, sharper or weaker than published params? | Code done (`analysis.py`: contrasts LS-DS, W-DS, REM-DS, LS-REM; paired dz + bootstrap CI; gain vs published; link-level FDR; stage classification). Done on Sleep-EDF SC (78) and UCDDB (25); see report ch. 2. |
 | 3 | Stage-matched surrogates across subjects + rotation null | Done: `pyTDS.stages.stage_matched_surrogate` / `stage_matched_null` (y of subject b rebuilt on a's hypnogram). Both nulls are in `analysis.py`. |
 | 4 | Upper limit for the window (11-min delta-sigma example) | Done: `pyTDS.stage_window_cap(hypnograms)` (largest L for which, in every stage, >= 50 % of the stage's time lies in bouts >= L + 4*(L//2)); `adaptive_params(..., max_window=)`; `hypnograms=` option measures the Bartlett factor inside stage bouts. Cap sweep 90/120/300/600 s in `analysis.py`. |
-| 5 | Age dependence | Code done (Spearman with age per stage, with bootstrap CI). Stand-in: Sleep-EDF ages 25-101. No results yet. |
-| 6 | Sleep apnea | Code done (Spearman with AHI, partial on age; within-subject LS windows with vs without events, excess over rotation null). Stand-in: UCDDB, 25 subjects with AHI 2-91. No results yet. |
-| 7 | aTDS as an option inside the package (pyTDS, per the user) | Done: `pyTDS.adaptive`, `pyTDS.stages`, `tds(..., params="adaptive")`, `tds_matrix(..., params="adaptive")`. Core vectorized (~10x), identical to the loop reference (`tests/_loop_reference.py`). 119 tests pass. |
+| 5 | Age dependence | Code done (Spearman with age per stage, with bootstrap CI). Done on Sleep-EDF (ages 25-101); report ch. 5. |
+| 6 | Sleep apnea | Code done (Spearman with AHI, partial on age; within-subject LS windows with vs without events, excess over rotation null). Done on UCDDB (25 subjects, AHI 2-91); report ch. 6. |
+| 7 | aTDS as an option inside the package (pyTDS, per the user) | Done: `pyTDS.adaptive`, `pyTDS.stages`, `tds(..., params="adaptive")`, `tds_matrix(..., params="adaptive")`. Core vectorized (~10x), identical to the loop reference (`tests/_loop_reference.py`). Reproduces the brief exactly with the additions off (`tests/test_brief_reproduction.py`). 123 tests pass. |
 
-## Findings so far (from parameter derivation and a smoke test, not final)
+## Earlier notes (parameter derivation and smoke test; superseded by the report)
 
 - The whole-night Bartlett factor of the slowest channel is ~1000 samples on Sleep-EDF and ~350 on UCDDB, because
   sleep-stage cycling dominates the ACF. That is the source of the too-long window. The brief's rule gives
