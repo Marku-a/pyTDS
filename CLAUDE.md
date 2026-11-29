@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Install for development
 pip install -e ".[dev]"
 
-# Run all tests (46 total)
+# Run all tests (114 passed, 5 skipped)
 python -m pytest tests/
 
 # Run a single test file
@@ -51,6 +51,10 @@ The algorithm is split into three stages and five modules:
 - `build_surrogate_subject()` mixes signals across subjects to destroy inter-signal coupling while preserving each signal's temporal structure (autocorrelation/spectrum).
 - `surrogate_tds()` pools null TDS scores from many surrogate subjects.
 - `significance_threshold()` derives a percentile-based cutoff for `apply_threshold()`.
+
+**Adaptive parameters — aTDS** (`adaptive.py`, `stages.py`):
+- `adaptive_params()` derives `TDSParams` from data: window = 30 × Bartlett factor of the slowest signal, step = window//2, max_lag capped by rhythm period, tolerance calibrated on rotation nulls; `max_window` is the user's time resolution.
+- `stages.py` adds stage-wise TDS and stage-matched surrogates for sleep data. `tds()`/`tds_matrix()` accept `params="adaptive"`.
 
 **Configuration** (`params.py`):
 - `TDSParams` dataclass is the single source of truth for all algorithm parameters: `window`, `overlap`, `max_lag`, `tolerance`, `n_surrogates`, `alpha`. It is passed through all functions.

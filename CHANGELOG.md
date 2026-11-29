@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- **aTDS (adaptive TDS)**: `pyTDS.adaptive` (`adaptive_params`,
+  `calibrate_tolerance`, `bartlett_factor`) and `pyTDS.stages` (stage-wise
+  TDS, `stage_window_cap`, stage-matched surrogates); `tds(..., params="adaptive")`
+  and `tds_matrix(..., params="adaptive")`. The core is vectorized (about 10x
+  faster) and matches the loop reference in `tests/_loop_reference.py`.
 - MIT `LICENSE` file; `license`, `license-files` and `authors` metadata in
   `pyproject.toml` (build backend now requires `setuptools>=77`).
 

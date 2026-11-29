@@ -215,6 +215,36 @@ threshold = significance_threshold(null_scores, params)
 
 ---
 
+### `pyTDS.adaptive` — aTDS (adaptive parameters)
+
+aTDS derives the parameters from the data instead of using fixed defaults,
+so results no longer depend on the sampling rate or on how slow the signals are.
+
+| Parameter | Rule |
+|---|---|
+| `window` | about 30 independent samples of the slowest signal: `30 × B`, where `B` is the Bartlett factor (`1 + 2·Σ r(k)²`) |
+| `overlap` (step) | `window // 2` |
+| `max_lag` | `(window - 1) // 2`, capped at half the dominant rhythm period |
+| `tolerance` | the largest value whose chance stability on time-rotated (uncoupled) copies stays ≤ 5 % (mean + 2 SE) |
+
+The longest window you accept is your time resolution, which the data cannot
+decide for you. Set it with `max_window=`.
+
+```python
+from pyTDS import tds, adaptive_params
+from pyTDS.network import tds_matrix
+
+r = tds(s1, s2, params="adaptive")          # r["params"] holds the derived TDSParams
+p = adaptive_params(signals, max_window=600) # one system (T×N) or a cohort (list of T×N)
+M = tds_matrix(signals, params=p)
+```
+
+Sleep-stage tools (`pyTDS.stages`): `stage_window_cap(hypnograms)` gives the
+largest window that fits inside stage bouts, `adaptive_params(..., hypnograms=)`
+measures the Bartlett factor inside bouts, and `stage_tds`, `stage_tds_matrix`,
+`stage_matched_null` compute stage-wise scores and a stage-matched surrogate null.
+See `experiments/sleep_networks/` for a full pipeline (Sleep-EDF, UCDDB, SHHS).
+
 ### `pyTDS.viz` — Visualization
 
 #### `plot_tau_series(tau, t_vec, stbl_lbl=None, title="", ax=None)`
