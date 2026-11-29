@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use aTDS (adaptive Time Delay Stability) or pyTDS, please cite it as below, and cite Bashan et al. (2012) for the TDS method."
+title: "pyTDS: Time Delay Stability and adaptive TDS (aTDS)"
+authors:
+  - alias: "Marku-a"
+version: 0.2.1
+date-released: 2026-10-04
+license: MIT
+repository-code: "https://github.com/Marku-a/pyTDS"
+keywords: [time delay stability, adaptive TDS, aTDS, physiological networks, coupling]
+references:
+  - type: article
+    title: "Network physiology reveals relations between network topology and physiological function"
+    authors: [{family-names: Bashan, given-names: Amir}, {family-names: Bartsch, given-names: Ronny P.}, {family-names: Kantelhardt, given-names: Jan W.}, {family-names: Havlin, given-names: Shlomo}, {family-names: Ivanov, given-names: Plamen Ch.}]
+    journal: "Nature Communications"
+    volume: 3
+    start: 702
+    year: 2012
+    doi: 10.1038/ncomms1705

@@ -1,0 +1,23 @@
+pyTDS — notices on authorship and scope of the license
+
+1. Code. The pyTDS source code (the pyTDS/ package, tests, examples and
+   experiment scripts) is Copyright (c) 2026 Marku-a and is licensed under
+   the MIT License (see LICENSE).
+
+2. The TDS method. Time Delay Stability is the method of
+   Bashan et al., Nature Communications 3:702 (2012) and
+   Bartsch et al., PLoS ONE 10(11):e0142143 (2015).
+   pyTDS is an independent implementation; no rights in the method are
+   claimed. Please cite those papers when you use TDS.
+
+3. The aTDS method. Adaptive Time Delay Stability (aTDS), the derivation of
+   the TDS parameters from the data (window from the Bartlett effective
+   sample size, step and maximum delay derived from the window, tolerance
+   calibrated on rotation nulls, stage-bout window cap and stage-matched
+   surrogates), was devised by Marku-a and first published in this
+   repository on 2026-10-04. Please cite it as given in CITATION.cff when you
+   use aTDS or results obtained with it.
+
+4. Data. The files in data/ are third-party data. They are NOT covered by
+   the MIT License, and their use is subject to the terms of their original
+   source.

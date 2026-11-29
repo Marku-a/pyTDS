@@ -373,4 +373,8 @@ pyTDS/
 
 ## License
 
-Released under the [MIT License](LICENSE).
+The pyTDS code is released under the [MIT License](LICENSE).
+The TDS method is by Bashan et al. (2012) and Bartsch et al. (2015). The aTDS
+(adaptive TDS) method is by Marku-a; please cite it as given in
+[CITATION.cff](CITATION.cff). The files in `data/` are third-party data and are
+not covered by the MIT License. See [NOTICE](NOTICE).
