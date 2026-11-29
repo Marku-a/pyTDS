@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- MIT `LICENSE` file; `license`, `license-files` and `authors` metadata in
+  `pyproject.toml` (build backend now requires `setuptools>=77`).
+
 ## [0.2.1] - 2026-09-25
 
 ### Fixed

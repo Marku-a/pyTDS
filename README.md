@@ -340,3 +340,7 @@ pyTDS/
 - Bartsch, R.P. et al. (2015). *Phase transitions in physiologic coupling.* PNAS 109, 10181.
 - Rulkov, N.F. (2001). *Regularization of synchronized chaotic bursts.* Physical Review Letters 86, 183.
 - Markuza, A. (2024). *MSc Thesis — TDS applied to polysomnography data for sleep apnea classification.*
+
+## License
+
+Released under the [MIT License](LICENSE).
