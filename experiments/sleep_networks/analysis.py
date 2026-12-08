@@ -471,7 +471,7 @@ def _mean_se(v):
 def _dataset_of(cache, subs):
     n = subs[0]["X"].shape[1]
     base = os.path.basename(os.path.normpath(cache)).lower()
-    for k in ("sleepedf", "ucddb", "shhs"):
+    for k in ("sleepedf", "ucddb", "shhs", "cinc2018"):
         if k in base:
             return k
     return "sleepedf" if n == 13 else "shhs"

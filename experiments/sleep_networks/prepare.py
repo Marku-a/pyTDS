@@ -28,7 +28,8 @@ def _job(args):
     if os.path.exists(out):
         return out, "cached"
     try:
-        d = {"sleepedf": D.load_sleepedf, "ucddb": D.load_ucddb, "shhs": D.load_shhs}[kind](*files, meta=meta)
+        d = {"sleepedf": D.load_sleepedf, "ucddb": D.load_ucddb, "shhs": D.load_shhs,
+             "cinc2018": D.load_cinc2018}[kind](*files, meta=meta)
         D.save(d, out)
         return out, "ok"
     except Exception as e:  # keep going; report at the end
@@ -100,9 +101,29 @@ def jobs_shhs(raw, cache, visit="shhs1", max_n=None, ids=None):
     return out
 
 
+def jobs_cinc2018(raw, cache, ids=None):
+    """raw/<id>/<id>.{hea,mat,arousal} plus raw/age-sex.csv. A record is listed if its cache exists or its
+    .mat is present (so raw files can be deleted after preparing, batch by batch)."""
+    import pandas as pd
+    info = pd.read_csv(os.path.join(raw, "age-sex.csv")).set_index("Record")
+    rec = sorted(open(ids).read().split()) if ids else sorted(
+        d for d in os.listdir(raw) if os.path.isdir(os.path.join(raw, d)))
+    out = []
+    for r in rec:
+        base, npz = os.path.join(raw, r, r), os.path.join(cache, r + ".npz")
+        if not (os.path.exists(npz) or os.path.exists(base + ".mat")):
+            continue
+        meta = {"subject": r}
+        if r in info.index:
+            meta["age"] = float(info.loc[r, "Age"])
+            meta["female"] = int(str(info.loc[r, "Sex"]).strip().upper() == "F")
+        out.append(("cinc2018", (base,), meta, npz))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("dataset", choices=["sleepedf", "ucddb", "shhs"])
+    ap.add_argument("dataset", choices=["sleepedf", "ucddb", "shhs", "cinc2018"])
     ap.add_argument("raw")
     ap.add_argument("cache")
     ap.add_argument("--visit", default="shhs1")
@@ -112,7 +133,8 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.cache, exist_ok=True)
     jobs = {"sleepedf": lambda: jobs_sleepedf(a.raw, a.cache), "ucddb": lambda: jobs_ucddb(a.raw, a.cache),
-            "shhs": lambda: jobs_shhs(a.raw, a.cache, a.visit, a.max, a.ids)}[a.dataset]()
+            "shhs": lambda: jobs_shhs(a.raw, a.cache, a.visit, a.max, a.ids),
+            "cinc2018": lambda: jobs_cinc2018(a.raw, a.cache, a.ids)}[a.dataset]()
     print(f"{len(jobs)} recordings")
     with Pool(a.workers) as p:
         for out, status in p.imap_unordered(_job, jobs):

@@ -2,7 +2,8 @@
 
     python report.py results [--out results/report.html]
 
-Reads every cohort file that exists among results/{shhs_stage,shhs_apnea,sleepedf,ucddb}.json and
+Reads every cohort file that exists among results/{shhs_stage,shhs_apnea,cinc2018_stage,cinc2018_apnea,sleepedf,
+ucddb}.json and
 results/brief_check.json. All numbers and figures come from those files; the short "Reading" paragraphs
 in NOTES are hand-written for the runs of 2026-11-26 (Sleep-EDF, UCDDB) and must be revised when the
 results change (e.g. once SHHS is run).
@@ -18,6 +19,7 @@ import os
 STAGES = ["W", "LS", "DS", "REM"]
 CONTRASTS = ["LS-DS", "W-DS", "REM-DS", "LS-REM"]
 COHORTS = [("shhs_stage", "SHHS (stage, age)"), ("shhs_apnea", "SHHS (apnea)"),
+           ("cinc2018_stage", "Challenge 2018, AHI < 5 (stage, age)"), ("cinc2018_apnea", "Challenge 2018, AHI groups (apnea)"),
            ("sleepedf", "Sleep-EDF SC"), ("ucddb", "UCDDB")]
 ABL = ["published", "pub_caltol", "atds_tol1", "atds"]
 ABL_LABEL = {"published": "published", "pub_caltol": "published window, calibrated tol.",
@@ -330,7 +332,7 @@ with a 95&nbsp;% percentile-bootstrap CI over subjects (5000 resamples). <b>Gain
 the same subjects, with a paired bootstrap CI. Nothing here is corrected for the number of contrasts, metrics and
 settings, except the link-level FDR.</p>"""
     for key, name in COHORTS:
-        if key not in R or key == "shhs_apnea":
+        if key not in R or key.endswith("_apnea"):
             continue
         r = R[key]
         out += f"<h3>{esc(name)}</h3>"
@@ -528,7 +530,7 @@ def ch_age(R):
 age, 95 % bootstrap CI (1000 resamples), p from the t approximation. Uncorrected for the 4 stages × metrics ×
 settings.</p>"""
     for key, name in COHORTS:
-        if key not in R or key == "shhs_apnea":
+        if key not in R or key.endswith("_apnea"):
             continue
         r = R[key]
         rows = [x for x in r["correlations"] if x["covariate"] == "age" and x["setting"] in ("published", "atds")
@@ -560,7 +562,7 @@ windows. For (b) the score is the TDS excess over the rotation null in the same 
 and the effect is the paired dz (event − event-free) over subjects.</p>"""
     found = False
     for key, name in COHORTS:
-        if key not in R or "apnea_events" not in R[key]:
+        if key not in R or "apnea_events" not in R[key] or key.endswith("_stage"):
             continue
         found = True
         r = R[key]

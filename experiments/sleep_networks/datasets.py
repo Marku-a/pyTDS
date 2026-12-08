@@ -15,6 +15,9 @@ ucddb    : PhysioNet St. Vincent's / UCD Sleep Apnea Database (open). EEG C3-A2,
 shhs     : NSRR Sleep Heart Health Study (needs an NSRR data-access token; not run here).
            EEG C4-A1 ("EEG"), C3-A2 ("EEG(sec)"); EOG(L); chin EMG; ECG -> HR; THOR RES.  14 nodes,
            same as ucddb.
+cinc2018 : PhysioNet/CinC Challenge 2018 "You Snooze You Win" (open; MGH sleep clinic, training set with
+           scored stages, apneas/hypopneas and arousals; age and sex in age-sex.csv). EEG C3-M2, C4-M1; E1-M2;
+           chin EMG; ECG -> HR; chest belt.  14 nodes, same as shhs. Open stand-in for SHHS.
 """
 from __future__ import annotations
 
@@ -31,6 +34,7 @@ NAMES = {
     "sleepedf": [f"Fpz_{b}" for b in BAND_NAMES] + [f"Pz_{b}" for b in BAND_NAMES] + ["EOG", "Chin", "Resp"],
     "ucddb": [f"C3_{b}" for b in BAND_NAMES] + [f"C4_{b}" for b in BAND_NAMES] + ["EOG", "Chin", "HR", "Resp"],
     "shhs": [f"C3_{b}" for b in BAND_NAMES] + [f"C4_{b}" for b in BAND_NAMES] + ["EOG", "Chin", "HR", "Resp"],
+    "cinc2018": [f"C3_{b}" for b in BAND_NAMES] + [f"C4_{b}" for b in BAND_NAMES] + ["EOG", "Chin", "HR", "Resp"],
 }
 
 
@@ -198,6 +202,60 @@ def load_shhs(edf: str, xml: str, meta=None) -> dict:
     meta = dict(meta or {})
     meta["hr_coverage"] = cov
     return _assemble("shhs", parts, st, ev, meta)
+
+
+# ── PhysioNet/CinC Challenge 2018 ────────────────────────────────────────────
+
+CINC_STAGE = {"W": 0, "N1": 1, "N2": 1, "N3": 2, "R": 3}
+CINC_RESP = re.compile(r"^resp_(centralapnea|obstructiveapnea|mixedapnea|hypopnea)$")
+CINC_CHANNELS = {"c3": "C3-M2", "c4": "C4-M1", "eog": "E1-M2", "emg": "Chin1-Chin2", "ecg": "ECG", "resp": "CHEST"}
+
+
+def cinc_annotations(base: str, n_sec: int, fs: float) -> tuple[np.ndarray, np.ndarray, int]:
+    """<base>.arousal: per-second stages, respiratory-event mask and the number of apneas + hypopneas.
+
+    Stage labels (W, N1, N2, N3, R; anything else -> -1) mark stage changes; '(name' / 'name)' mark the start
+    and end of an event. Seconds before the first stage label are -1."""
+    import wfdb
+    a = wfdb.rdann(base, "arousal")
+    st = np.full(n_sec, -1, dtype=np.int8)
+    ev = np.zeros(n_sec, bool)
+    cur, t_cur, opened, n_ev = -1, 0, {}, 0
+    for smp, lab in zip(a.sample, a.aux_note):
+        t = min(n_sec, int(smp // fs))
+        lab = lab.strip()
+        if lab.startswith("("):
+            opened[lab[1:]] = t
+        elif lab.endswith(")"):
+            t0 = opened.pop(lab[:-1], None)
+            if t0 is not None and CINC_RESP.match(lab[:-1]):
+                ev[t0:max(t0 + 1, t)] = True
+                n_ev += 1
+        else:
+            st[t_cur:t] = cur
+            cur, t_cur = CINC_STAGE.get(lab, -1), t
+    st[t_cur:] = cur
+    return st, ev, n_ev
+
+
+def load_cinc2018(base: str, meta=None) -> dict:
+    """base = path without extension (…/tr03-0005/tr03-0005); needs .hea, .mat and .arousal."""
+    import wfdb
+    rec = wfdb.rdrecord(base, channel_names=list(CINC_CHANNELS.values()))
+    fs = float(rec.fs)
+    sig = {k: (rec.p_signal[:, rec.sig_name.index(v)].astype(float), fs) for k, v in CINC_CHANNELS.items()}
+    n_sec = int(rec.sig_len / fs)
+    st, ev, n_ev = cinc_annotations(base, n_sec, fs)
+    parts = list(F.eeg_bands(*sig["c3"])) + list(F.eeg_bands(*sig["c4"]))
+    parts += [F.amplitude(*sig["eog"]), F.amplitude(*sig["emg"], highpass=10)]
+    hr, cov = F.heart_rate(*sig["ecg"], n_sec=n_sec)
+    parts += [hr, F.resp_amplitude(*sig["resp"])]
+    meta = dict(meta or {})
+    meta["hr_coverage"] = cov
+    sleep_h = float((st >= 1).sum()) / 3600
+    meta["n_resp_events"] = n_ev
+    meta["ahi"] = n_ev / sleep_h if sleep_h > 0 else None
+    return _assemble("cinc2018", parts, st, ev, meta)
 
 
 def save(d: dict, path: str) -> None:

@@ -8,6 +8,7 @@ These scripts answer Ronny Bartsch's comments on the aTDS brief. Everything runs
 | `features.py` | Turns raw PSG channels into 1-Hz signals: EEG band powers (δ θ α σ β, Bashan et al. 2012 bands), EOG and chin-EMG amplitude, heart rate from R peaks, breathing amplitude |
 | `datasets.py` | Loaders for Sleep-EDF Expanded (open), UCDDB (open) and SHHS (NSRR); stages 0 W, 1 LS (N1+N2), 2 DS (N3/S3+S4), 3 REM |
 | `prepare.py` | Builds one cached `.npz` of 1-Hz signals per subject (raw data never enter git) |
+| `select_cinc2018.py` | Picks PhysioNet/CinC Challenge 2018 records the same way as `select_shhs.py` (open stand-in for SHHS) |
 | `select_shhs.py` | Picks SHHS-1 ids for the stage/age analysis (AHI < 5, spread over age) and the apnea analysis (AHI groups matched on age and sex) |
 | `analysis.py` | Per-stage TDS for all links under each parameter setting, stage-matched cross-subject surrogates, rotation null, stage contrasts, link-level tests, stage classification, age/AHI correlations, within-subject apnea-event analysis |
 | `report.py` | Figures and tables for the report from `results/*.json` |
@@ -47,6 +48,25 @@ python report.py results                                         # figures + tab
 `prepare.py shhs` expects the NSRR folder layout (`polysomnography/edfs/shhs1`,
 `polysomnography/annotations-events-nsrr/shhs1`, `datasets/`). The SHHS code path was tested on synthetic files
 with SHHS channel labels, sampling rates and NSRR XML, not on real SHHS recordings.
+
+## Open SHHS stand-in: PhysioNet/CinC Challenge 2018
+
+SHHS needs an NSRR account with an institutional email. The closest open dataset is the training set of the
+PhysioNet/CinC Challenge 2018 ("You Snooze You Win", https://physionet.org/content/challenge-2018/1.0.0/,
+ODC-BY): 994 MGH sleep-clinic PSGs with the SHHS-like montage (C3-M2, C4-M1, EOG, chin EMG, ECG, chest belt),
+scored stages, apneas/hypopneas and arousals, and age/sex. It is a clinical, not a community sample.
+
+```bash
+pip install wfdb
+# raw/: age-sex.csv, SHA256SUMS.txt and training/<id>/<id>.hea + .arousal for all 994 records (small)
+python select_cinc2018.py raw ids_cinc            # summary.csv, ids_stage.txt (AHI < 5), ids_apnea.txt
+# download <id>/<id>.mat only for the selected ids (~134 MB each), then
+python prepare.py cinc2018 raw cache/cinc2018_all --ids ids_cinc/ids_stage.txt
+python prepare.py cinc2018 raw cache/cinc2018_all --ids ids_cinc/ids_apnea.txt
+# link the two id lists into cache/cinc2018_stage and cache/cinc2018_apnea, then
+python analysis.py cache/cinc2018_stage results/cinc2018_stage.json
+python analysis.py cache/cinc2018_apnea results/cinc2018_apnea.json
+```
 
 ## Open stand-ins run here
 
