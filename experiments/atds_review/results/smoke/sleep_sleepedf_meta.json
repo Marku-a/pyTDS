@@ -1,0 +1,201 @@
+{
+ "git_head": "a83d62edf0829e6a6cb0590b24832759d25a59e0",
+ "command": "python experiments/atds_review/sleep.py analyse sleepedf --smoke",
+ "wall_time_s": 131.5788848400116,
+ "analysis_runtime_s": 131.5644383430481,
+ "workers": 4,
+ "n_draws": 20,
+ "n_rot": 2,
+ "caps_null": "both",
+ "smoke": true,
+ "nulls": {
+  "both (stage-matched + rotation)": [
+   "published",
+   "pub_caltol",
+   "atds",
+   "atds_nolimit",
+   "atds_limit",
+   "win_only",
+   "atds_cap60",
+   "atds_cap90",
+   "atds_cap180",
+   "atds_cap300",
+   "atds_cap600"
+  ],
+  "rotation only": []
+ },
+ "variants": {
+  "published": {
+   "window": 60,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 1,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 60,
+   "window_capped": null,
+   "window_uncapped": null,
+   "window_ceiling": null
+  },
+  "pub_caltol": {
+   "window": 60,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 5,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 60,
+   "window_capped": null,
+   "window_uncapped": null,
+   "window_ceiling": null
+  },
+  "atds": {
+   "window": 170,
+   "step": 85,
+   "max_lag": 84,
+   "tolerance": 16,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 170,
+   "window_capped": true,
+   "window_uncapped": 399,
+   "window_ceiling": 170
+  },
+  "atds_nolimit": {
+   "window": 399,
+   "step": 199,
+   "max_lag": 199,
+   "tolerance": 38,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 399,
+   "window_capped": false,
+   "window_uncapped": 399,
+   "window_ceiling": 2965
+  },
+  "atds_limit": {
+   "window": 120,
+   "step": 60,
+   "max_lag": 59,
+   "tolerance": 11,
+   "fs": 1.0,
+   "max_window_seconds": 120,
+   "window_s": 120,
+   "window_capped": true,
+   "window_uncapped": 399,
+   "window_ceiling": 120
+  },
+  "win_only": {
+   "window": 120,
+   "step": 60,
+   "max_lag": 59,
+   "tolerance": 1,
+   "fs": 1.0,
+   "max_window_seconds": 120,
+   "window_s": 120,
+   "window_capped": true,
+   "window_uncapped": 399,
+   "window_ceiling": 120
+  },
+  "atds_cap60": {
+   "window": 60,
+   "step": 30,
+   "max_lag": 29,
+   "tolerance": 5,
+   "fs": 1.0,
+   "max_window_seconds": 60,
+   "window_s": 60,
+   "window_capped": true,
+   "window_uncapped": 399,
+   "window_ceiling": 60
+  },
+  "atds_cap90": {
+   "window": 90,
+   "step": 45,
+   "max_lag": 44,
+   "tolerance": 8,
+   "fs": 1.0,
+   "max_window_seconds": 90,
+   "window_s": 90,
+   "window_capped": true,
+   "window_uncapped": 399,
+   "window_ceiling": 90
+  },
+  "atds_cap180": {
+   "window": 180,
+   "step": 90,
+   "max_lag": 89,
+   "tolerance": 17,
+   "fs": 1.0,
+   "max_window_seconds": 180,
+   "window_s": 180,
+   "window_capped": true,
+   "window_uncapped": 399,
+   "window_ceiling": 180
+  },
+  "atds_cap300": {
+   "window": 300,
+   "step": 150,
+   "max_lag": 149,
+   "tolerance": 29,
+   "fs": 1.0,
+   "max_window_seconds": 300,
+   "window_s": 300,
+   "window_capped": true,
+   "window_uncapped": 399,
+   "window_ceiling": 300
+  },
+  "atds_cap600": {
+   "window": 399,
+   "step": 199,
+   "max_lag": 199,
+   "tolerance": 38,
+   "fs": 1.0,
+   "max_window_seconds": 600,
+   "window_s": 399,
+   "window_capped": false,
+   "window_uncapped": 399,
+   "window_ceiling": 600
+  }
+ },
+ "stage_window_cap": 170,
+ "old_to_new_names": {
+  "published": "published",
+  "pub_caltol": "pub_caltol",
+  "atds": "atds (stage cap, same rule)",
+  "atds_nocap": "atds_nolimit (NOT identical: old = whole-night Bartlett, tol 1, real scores only; new = hypnogram-bout Bartlett, calibrated tol, both nulls)",
+  "atds_tol1": "win_only (NOT identical: old = stage-cap window, tol 1; new = 120 s limit window, tol 1)",
+  "atds_cap90": "atds_cap90",
+  "atds_cap120": "atds_limit (same rule via max_window_seconds=120)",
+  "atds_cap300": "atds_cap300",
+  "atds_cap600": "atds_cap600",
+  "(new)": "atds_cap60, atds_cap180"
+ },
+ "limit_s": 120,
+ "stability_anchor": "end",
+ "subjects": [
+  "SC00",
+  "SC01",
+  "SC02",
+  "SC03"
+ ],
+ "n_subjects": 4,
+ "files": {
+  "SC-subjects.xls": 24064,
+  "SC4001E0-PSG.edf": 48338048,
+  "SC4001EC-Hypnogram.edf": 4620,
+  "SC4011E0-PSG.edf": 51110528,
+  "SC4011EH-Hypnogram.edf": 3896,
+  "SC4021E0-PSG.edf": 51147008,
+  "SC4021EH-Hypnogram.edf": 4804,
+  "SC4031E0-PSG.edf": 51438848,
+  "SC4031EC-Hypnogram.edf": 3700
+ },
+ "files_total_bytes": 202075516,
+ "cache_files": {
+  "SC00.npz": 1120669,
+  "SC01.npz": 1462158,
+  "SC02.npz": 1354749,
+  "SC03.npz": 1261019
+ }
+}

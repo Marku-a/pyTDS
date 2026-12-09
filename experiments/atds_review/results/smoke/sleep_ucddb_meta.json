@@ -1,0 +1,200 @@
+{
+ "git_head": "9e3a064e9e141df8bf4632e380853575c3f02f07",
+ "command": "python experiments/atds_review/sleep.py analyse ucddb --smoke",
+ "wall_time_s": 149.60692405700684,
+ "analysis_runtime_s": 149.59317755699158,
+ "workers": 4,
+ "n_draws": 20,
+ "n_rot": 2,
+ "caps_null": "both",
+ "smoke": true,
+ "nulls": {
+  "both (stage-matched + rotation)": [
+   "published",
+   "pub_caltol",
+   "atds",
+   "atds_nolimit",
+   "atds_limit",
+   "win_only",
+   "atds_cap60",
+   "atds_cap90",
+   "atds_cap180",
+   "atds_cap300",
+   "atds_cap600"
+  ],
+  "rotation only": []
+ },
+ "variants": {
+  "published": {
+   "window": 60,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 1,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 60,
+   "window_capped": null,
+   "window_uncapped": null,
+   "window_ceiling": null
+  },
+  "pub_caltol": {
+   "window": 60,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 5,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 60,
+   "window_capped": null,
+   "window_uncapped": null,
+   "window_ceiling": null
+  },
+  "atds": {
+   "window": 170,
+   "step": 85,
+   "max_lag": 84,
+   "tolerance": 15,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 170,
+   "window_capped": true,
+   "window_uncapped": 377,
+   "window_ceiling": 170
+  },
+  "atds_nolimit": {
+   "window": 377,
+   "step": 188,
+   "max_lag": 188,
+   "tolerance": 35,
+   "fs": 1.0,
+   "max_window_seconds": null,
+   "window_s": 377,
+   "window_capped": false,
+   "window_uncapped": 377,
+   "window_ceiling": 2461
+  },
+  "atds_limit": {
+   "window": 120,
+   "step": 60,
+   "max_lag": 59,
+   "tolerance": 10,
+   "fs": 1.0,
+   "max_window_seconds": 120,
+   "window_s": 120,
+   "window_capped": true,
+   "window_uncapped": 377,
+   "window_ceiling": 120
+  },
+  "win_only": {
+   "window": 120,
+   "step": 60,
+   "max_lag": 59,
+   "tolerance": 1,
+   "fs": 1.0,
+   "max_window_seconds": 120,
+   "window_s": 120,
+   "window_capped": true,
+   "window_uncapped": 377,
+   "window_ceiling": 120
+  },
+  "atds_cap60": {
+   "window": 60,
+   "step": 30,
+   "max_lag": 29,
+   "tolerance": 5,
+   "fs": 1.0,
+   "max_window_seconds": 60,
+   "window_s": 60,
+   "window_capped": true,
+   "window_uncapped": 377,
+   "window_ceiling": 60
+  },
+  "atds_cap90": {
+   "window": 90,
+   "step": 45,
+   "max_lag": 44,
+   "tolerance": 8,
+   "fs": 1.0,
+   "max_window_seconds": 90,
+   "window_s": 90,
+   "window_capped": true,
+   "window_uncapped": 377,
+   "window_ceiling": 90
+  },
+  "atds_cap180": {
+   "window": 180,
+   "step": 90,
+   "max_lag": 89,
+   "tolerance": 16,
+   "fs": 1.0,
+   "max_window_seconds": 180,
+   "window_s": 180,
+   "window_capped": true,
+   "window_uncapped": 377,
+   "window_ceiling": 180
+  },
+  "atds_cap300": {
+   "window": 300,
+   "step": 150,
+   "max_lag": 149,
+   "tolerance": 28,
+   "fs": 1.0,
+   "max_window_seconds": 300,
+   "window_s": 300,
+   "window_capped": true,
+   "window_uncapped": 377,
+   "window_ceiling": 300
+  },
+  "atds_cap600": {
+   "window": 377,
+   "step": 188,
+   "max_lag": 188,
+   "tolerance": 35,
+   "fs": 1.0,
+   "max_window_seconds": 600,
+   "window_s": 377,
+   "window_capped": false,
+   "window_uncapped": 377,
+   "window_ceiling": 600
+  }
+ },
+ "stage_window_cap": 170,
+ "old_to_new_names": {
+  "published": "published",
+  "pub_caltol": "pub_caltol",
+  "atds": "atds (stage cap, same rule)",
+  "atds_nocap": "atds_nolimit (NOT identical: old = whole-night Bartlett, tol 1, real scores only; new = hypnogram-bout Bartlett, calibrated tol, both nulls)",
+  "atds_tol1": "win_only (NOT identical: old = stage-cap window, tol 1; new = 120 s limit window, tol 1)",
+  "atds_cap90": "atds_cap90",
+  "atds_cap120": "atds_limit (same rule via max_window_seconds=120)",
+  "atds_cap300": "atds_cap300",
+  "atds_cap600": "atds_cap600",
+  "(new)": "atds_cap60, atds_cap180"
+ },
+ "limit_s": 120,
+ "stability_anchor": "end",
+ "subjects": [
+  "ucddb002",
+  "ucddb003",
+  "ucddb005"
+ ],
+ "n_subjects": 3,
+ "files": {
+  "SubjectDetails.xls": 11264,
+  "ucddb002.rec": 28765440,
+  "ucddb002_stage.txt": 2244,
+  "ucddb002_respevt.txt": 9960,
+  "ucddb003.rec": 33895680,
+  "ucddb003_stage.txt": 2646,
+  "ucddb003_respevt.txt": 24448,
+  "ucddb005.rec": 31745280,
+  "ucddb005_stage.txt": 2478,
+  "ucddb005_respevt.txt": 4624
+ },
+ "files_total_bytes": 94464064,
+ "cache_files": {
+  "ucddb002.npz": 1147803,
+  "ucddb003.npz": 1252604,
+  "ucddb005.npz": 1256135
+ }
+}
