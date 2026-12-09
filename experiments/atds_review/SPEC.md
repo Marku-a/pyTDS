@@ -79,6 +79,9 @@ gap-free segment.
   delay vs beat-wise reference (R peak → SCG maximum 20–150 ms after R).
 - P4 PTT-PPG: all records (sit/walk/run), ECG → PPG at 125 Hz; within vs cross-record AUC; delay vs beat-wise
   pulse arrival (R peak → PPG foot).
+- P6 BIDMC ICU (added v1.1, physionet.org became reachable): 53 records, ECG (lead II) → PPG (PLETH), 125 Hz,
+  first 8 min; field "beat-level cardiac timing", limit 60 s; design and metrics identical to P4 (within vs
+  cross-record AUC, detection, FPR, delay vs beat-wise R → PPG foot). Old reference: PAPER AUC 0.686 vs 0.96.
 - P5 Treadmill: up to 200 tests (selection as the old GT SPEC), speed → HR at 0.5 Hz, **linear detrend only**
   (the old 120-s high-pass removed the ramp — old design flaw); direction-correct detection; cross-test control.
 
@@ -115,5 +118,6 @@ TDS but a simpler method does as well".
 
 ## Changelog
 - v0 / v0.1 (2026-12-09): drafts (strong-baseline plan, LEDGER datasets).
+- v1.1 (2026-12-09, before any BIDMC data was downloaded): P6 BIDMC added (host now reachable).
 - v1 (2026-12-09): owner redirected the scope to "redo all past aTDS research with a field-appropriate max window";
   field limits §2 fixed; TE/CCM and markets dropped (not reachable / not aTDS).
