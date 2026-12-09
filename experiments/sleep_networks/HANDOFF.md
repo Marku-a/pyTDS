@@ -1,7 +1,9 @@
 # Handoff: Ronny Bartsch's requests on aTDS (status 2026-11-26, evening)
 
 Branch: `ccr-c5014f09-j2n4fg`. Raw data and 1-Hz caches are never committed (rerun the download/prepare steps below).
-**Cohort results exist now:** `results/sleepedf.json` (78 subjects), `results/ucddb.json` (25 subjects),
+**Cohort results exist now:** `results/cinc2018_stage.json` (112, AHI < 5) and `results/cinc2018_apnea.json` (157,
+AHI groups) from the open PhysioNet/CinC Challenge 2018 set (main SHHS stand-in; NSRR needs an institutional account),
+`results/sleepedf.json` (78 subjects), `results/ucddb.json` (25 subjects),
 `results/brief_check.json`; the report is `results/report.html` (`python report.py results`), with the
 hand-written readings in `report_notes.json` (revise them when the numbers change, e.g. after SHHS).
 

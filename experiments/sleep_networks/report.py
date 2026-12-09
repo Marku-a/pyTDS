@@ -684,7 +684,7 @@ def bottom_line():
         return ""
     body = "".join(
         f'<tr><td><b>{r["n"]}. {r["request"]}</b></td><td>{r["did"]}</td><td>{r["result"]}</td>'
-        f'<td><span class="verdict {VERDICT_CLASS.get(r["verdict"].split()[0].lower(), "v-mixed")}">{r["verdict"]}</span></td></tr>'
+        f'<td><span class="verdict {VERDICT_CLASS.get(r["verdict"].split()[0].lower().strip(":"), "v-mixed")}">{r["verdict"]}</span></td></tr>'
         for r in rows)
     return ('<h2 id="bottom">Bottom line, request by request</h2><div class="tw"><table class="bl"><thead><tr>'
             '<th>Ronny asked</th><th>What we did</th><th>Result</th><th>Verdict</th></tr></thead>'
