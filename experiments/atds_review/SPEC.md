@@ -82,6 +82,16 @@ gap-free segment.
 - P6 BIDMC ICU (added v1.1, physionet.org became reachable): 53 records, ECG (lead II) → PPG (PLETH), 125 Hz,
   first 8 min; field "beat-level cardiac timing", limit 60 s; design and metrics identical to P4 (within vs
   cross-record AUC, detection, FPR, delay vs beat-wise R → PPG foot). Old reference: PAPER AUC 0.686 vs 0.96.
+- P7–P10 (added v1.2; the old paper's "other physiology" sets, preprocessing and references exactly as the old
+  SPECs on branch ccr-e180a963-0ftaji `experiments/physio_new/SPEC_{gait,cves,prcp,apnea}.md`; variants, nulls and
+  metrics as P4: within vs cross-subject AUC, detection, FPR, delay vs the old SPEC's reference):
+  - P7 Gait (gaitpdb): left → right total force; heel → toe (left foot); 100 Hz; limit **60 s** (stride-level timing,
+    ~50 strides).
+  - P8 Cerebral vasoregulation (cves): CO2 → CBFV, ABP → CBFV; 4 Hz; limit **300 s** (5-min segments are the standard
+    unit for dynamic autoregulation analysis).
+  - P9 Posture change / baroreflex (prcp): SBP → RR; 4 Hz; limit **120 s** (one posture lasts a few minutes; a 6-min
+    stable run must not span posture changes).
+  - P10 Apnea (UCDDB): breathing envelope → SpO2; 8 Hz; limit **120 s** (sleep field); event vs non-event stable fraction.
 - P5 Treadmill: up to 200 tests (selection as the old GT SPEC), speed → HR at 0.5 Hz, **linear detrend only**
   (the old 120-s high-pass removed the ramp — old design flaw); direction-correct detection; cross-test control.
 
@@ -118,6 +128,7 @@ TDS but a simpler method does as well".
 
 ## Changelog
 - v0 / v0.1 (2026-12-09): drafts (strong-baseline plan, LEDGER datasets).
+- v1.2 (2026-12-09, before any download of these sets): P7–P10 added (old paper's other physiological datasets).
 - v1.1 (2026-12-09, before any BIDMC data was downloaded): P6 BIDMC added (host now reachable).
 - v1 (2026-12-09): owner redirected the scope to "redo all past aTDS research with a field-appropriate max window";
   field limits §2 fixed; TE/CCM and markets dropped (not reachable / not aTDS).
