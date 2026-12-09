@@ -1,0 +1,31 @@
+{
+  "git_head": "f1b9486570b7bec330a788986e79c8ea45dc69c1",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic_extra.py --jobs 2",
+  "wall_time_s": 16.2,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S7",
+  "smoke": false,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 40,
+  "T": 20000,
+  "H": [
+    0.6,
+    0.75,
+    0.9
+  ],
+  "a": 0.2,
+  "d": 20,
+  "B": 2000,
+  "cal_realisations": 10,
+  "hit": "median stable tau within +-2 of -d",
+  "seeds": "stable_seed(S7,H,coupled,rep); calibration stable_seed(S7cal,H,i)"
+}

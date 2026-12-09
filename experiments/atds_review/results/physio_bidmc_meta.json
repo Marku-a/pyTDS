@@ -1,0 +1,1003 @@
+{
+ "dataset": "bidmc",
+ "git_head": "f1b9486570b7bec330a788986e79c8ea45dc69c1",
+ "command": "experiments/atds_review/physio_extra.py --datasets bidmc,gait,cves,prcp,apnea --jobs 2",
+ "wall_time_s": 873.6560635566711,
+ "K": 99,
+ "fs": 125.0,
+ "limit_s": 60.0,
+ "x": "ECG II (1-40 Hz)",
+ "y": "PLETH (0.5-10 Hz)",
+ "reference": "R peak -> PPG foot (100-500 ms), as P4",
+ "ref_tol_s": 0.1,
+ "records": [
+  "bidmc01",
+  "bidmc02",
+  "bidmc03",
+  "bidmc04",
+  "bidmc05",
+  "bidmc06",
+  "bidmc07",
+  "bidmc08",
+  "bidmc09",
+  "bidmc10",
+  "bidmc11",
+  "bidmc12",
+  "bidmc13",
+  "bidmc14",
+  "bidmc15",
+  "bidmc16",
+  "bidmc17",
+  "bidmc18",
+  "bidmc19",
+  "bidmc20",
+  "bidmc21",
+  "bidmc22",
+  "bidmc23",
+  "bidmc24",
+  "bidmc25",
+  "bidmc26",
+  "bidmc27",
+  "bidmc28",
+  "bidmc29",
+  "bidmc30",
+  "bidmc31",
+  "bidmc32",
+  "bidmc33",
+  "bidmc34",
+  "bidmc35",
+  "bidmc36",
+  "bidmc37",
+  "bidmc38",
+  "bidmc39",
+  "bidmc40",
+  "bidmc41",
+  "bidmc42",
+  "bidmc43",
+  "bidmc44",
+  "bidmc45",
+  "bidmc46",
+  "bidmc47",
+  "bidmc48",
+  "bidmc49",
+  "bidmc50",
+  "bidmc51",
+  "bidmc52",
+  "bidmc53"
+ ],
+ "skipped": {},
+ "selection": {
+  "n_listed": 53
+ },
+ "record_info": {
+  "bidmc01": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 729,
+   "median_rr_s": 0.656
+  },
+  "bidmc02": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 730,
+   "median_rr_s": 0.656
+  },
+  "bidmc03": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 619,
+   "median_rr_s": 0.784
+  },
+  "bidmc04": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 817,
+   "median_rr_s": 0.632
+  },
+  "bidmc05": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 784,
+   "median_rr_s": 0.608
+  },
+  "bidmc06": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 653,
+   "median_rr_s": 0.736
+  },
+  "bidmc07": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 721,
+   "median_rr_s": 0.664
+  },
+  "bidmc08": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 797,
+   "median_rr_s": 0.6
+  },
+  "bidmc09": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 614,
+   "median_rr_s": 0.784
+  },
+  "bidmc10": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 655,
+   "median_rr_s": 0.736
+  },
+  "bidmc11": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 742,
+   "median_rr_s": 0.648
+  },
+  "bidmc12": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 743,
+   "median_rr_s": 0.648
+  },
+  "bidmc13": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 534,
+   "median_rr_s": 0.896
+  },
+  "bidmc14": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 760,
+   "median_rr_s": 0.632
+  },
+  "bidmc15": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 857,
+   "median_rr_s": 0.56
+  },
+  "bidmc16": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 875,
+   "median_rr_s": 0.544
+  },
+  "bidmc17": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 646,
+   "median_rr_s": 0.784
+  },
+  "bidmc18": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 717,
+   "median_rr_s": 0.664
+  },
+  "bidmc19": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 587,
+   "median_rr_s": 0.816
+  },
+  "bidmc20": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 703,
+   "median_rr_s": 0.68
+  },
+  "bidmc21": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 991,
+   "median_rr_s": 0.48
+  },
+  "bidmc22": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 652,
+   "median_rr_s": 0.744
+  },
+  "bidmc23": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 514,
+   "median_rr_s": 0.96
+  },
+  "bidmc24": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 770,
+   "median_rr_s": 0.624
+  },
+  "bidmc25": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 992,
+   "median_rr_s": 0.48
+  },
+  "bidmc26": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 720,
+   "median_rr_s": 0.672
+  },
+  "bidmc27": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 706,
+   "median_rr_s": 0.68
+  },
+  "bidmc28": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 660,
+   "median_rr_s": 0.752
+  },
+  "bidmc29": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 723,
+   "median_rr_s": 0.664
+  },
+  "bidmc30": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 705,
+   "median_rr_s": 0.68
+  },
+  "bidmc31": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 918,
+   "median_rr_s": 0.512
+  },
+  "bidmc32": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 648,
+   "median_rr_s": 0.736
+  },
+  "bidmc33": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 360,
+   "median_rr_s": 1.248
+  },
+  "bidmc34": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 651,
+   "median_rr_s": 0.736
+  },
+  "bidmc35": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 807,
+   "median_rr_s": 0.584
+  },
+  "bidmc36": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 583,
+   "median_rr_s": 0.824
+  },
+  "bidmc37": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 719,
+   "median_rr_s": 0.664
+  },
+  "bidmc38": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 668,
+   "median_rr_s": 0.72
+  },
+  "bidmc39": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 602,
+   "median_rr_s": 0.808
+  },
+  "bidmc40": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 881,
+   "median_rr_s": 0.544
+  },
+  "bidmc41": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 698,
+   "median_rr_s": 0.744
+  },
+  "bidmc42": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 669,
+   "median_rr_s": 0.72
+  },
+  "bidmc43": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 714,
+   "median_rr_s": 0.664
+  },
+  "bidmc44": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 717,
+   "median_rr_s": 0.664
+  },
+  "bidmc45": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 486,
+   "median_rr_s": 0.956
+  },
+  "bidmc46": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 848,
+   "median_rr_s": 0.56
+  },
+  "bidmc47": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 686,
+   "median_rr_s": 0.72
+  },
+  "bidmc48": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 805,
+   "median_rr_s": 0.592
+  },
+  "bidmc49": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 675,
+   "median_rr_s": 0.712
+  },
+  "bidmc50": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 610,
+   "median_rr_s": 0.784
+  },
+  "bidmc51": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 719,
+   "median_rr_s": 0.664
+  },
+  "bidmc52": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 912,
+   "median_rr_s": 0.52
+  },
+  "bidmc53": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 740,
+   "median_rr_s": 0.648
+  }
+ },
+ "params": {
+  "published": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 125,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 535,
+   "step": 267,
+   "max_lag": 267,
+   "tolerance": 9,
+   "window_s": 4.28,
+   "step_s": 2.136,
+   "max_lag_s": 2.136,
+   "tolerance_s": 0.072,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 659,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 5.272,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 535,
+   "step": 267,
+   "max_lag": 42,
+   "tolerance": 125,
+   "window_s": 4.28,
+   "step_s": 2.136,
+   "max_lag_s": 0.336,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 535,
+   "step": 267,
+   "max_lag": 42,
+   "tolerance": 0,
+   "window_s": 4.28,
+   "step_s": 2.136,
+   "max_lag_s": 0.336,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 535,
+   "step": 267,
+   "max_lag": 42,
+   "tolerance": 0,
+   "window_s": 4.28,
+   "step_s": 2.136,
+   "max_lag_s": 0.336,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "RECORDS": 424,
+  "bidmc01.hea": 595,
+  "bidmc01.dat": 600010,
+  "bidmc02.hea": 598,
+  "bidmc02.dat": 600010,
+  "bidmc03.hea": 665,
+  "bidmc03.dat": 720012,
+  "bidmc04.hea": 659,
+  "bidmc04.dat": 720012,
+  "bidmc05.hea": 593,
+  "bidmc05.dat": 600010,
+  "bidmc06.hea": 728,
+  "bidmc06.dat": 840014,
+  "bidmc07.hea": 722,
+  "bidmc07.dat": 840014,
+  "bidmc08.hea": 735,
+  "bidmc08.dat": 840014,
+  "bidmc09.hea": 671,
+  "bidmc09.dat": 720012,
+  "bidmc10.hea": 656,
+  "bidmc10.dat": 720012,
+  "bidmc11.hea": 599,
+  "bidmc11.dat": 600010,
+  "bidmc12.hea": 605,
+  "bidmc12.dat": 600010,
+  "bidmc13.hea": 600,
+  "bidmc13.dat": 600010,
+  "bidmc14.hea": 601,
+  "bidmc14.dat": 600010,
+  "bidmc15.hea": 599,
+  "bidmc15.dat": 600010,
+  "bidmc16.hea": 599,
+  "bidmc16.dat": 600010,
+  "bidmc17.hea": 597,
+  "bidmc17.dat": 600010,
+  "bidmc18.hea": 604,
+  "bidmc18.dat": 600010,
+  "bidmc19.hea": 606,
+  "bidmc19.dat": 600010,
+  "bidmc20.hea": 590,
+  "bidmc20.dat": 600010,
+  "bidmc21.hea": 594,
+  "bidmc21.dat": 600010,
+  "bidmc22.hea": 721,
+  "bidmc22.dat": 840014,
+  "bidmc23.hea": 657,
+  "bidmc23.dat": 720012,
+  "bidmc24.hea": 733,
+  "bidmc24.dat": 840014,
+  "bidmc25.hea": 602,
+  "bidmc25.dat": 600010,
+  "bidmc26.hea": 591,
+  "bidmc26.dat": 600010,
+  "bidmc27.hea": 599,
+  "bidmc27.dat": 600010,
+  "bidmc28.hea": 661,
+  "bidmc28.dat": 720012,
+  "bidmc29.hea": 660,
+  "bidmc29.dat": 720012,
+  "bidmc30.hea": 607,
+  "bidmc30.dat": 600010,
+  "bidmc31.hea": 599,
+  "bidmc31.dat": 600010,
+  "bidmc32.hea": 607,
+  "bidmc32.dat": 600010,
+  "bidmc33.hea": 597,
+  "bidmc33.dat": 600010,
+  "bidmc34.hea": 598,
+  "bidmc34.dat": 600010,
+  "bidmc35.hea": 593,
+  "bidmc35.dat": 600010,
+  "bidmc36.hea": 604,
+  "bidmc36.dat": 600010,
+  "bidmc37.hea": 598,
+  "bidmc37.dat": 600010,
+  "bidmc38.hea": 594,
+  "bidmc38.dat": 600010,
+  "bidmc39.hea": 598,
+  "bidmc39.dat": 600010,
+  "bidmc40.hea": 598,
+  "bidmc40.dat": 600010,
+  "bidmc41.hea": 660,
+  "bidmc41.dat": 720012,
+  "bidmc42.hea": 601,
+  "bidmc42.dat": 600010,
+  "bidmc43.hea": 597,
+  "bidmc43.dat": 600010,
+  "bidmc44.hea": 665,
+  "bidmc44.dat": 720012,
+  "bidmc45.hea": 603,
+  "bidmc45.dat": 600010,
+  "bidmc46.hea": 601,
+  "bidmc46.dat": 600010,
+  "bidmc47.hea": 664,
+  "bidmc47.dat": 720012,
+  "bidmc48.hea": 603,
+  "bidmc48.dat": 600010,
+  "bidmc49.hea": 594,
+  "bidmc49.dat": 600010,
+  "bidmc50.hea": 593,
+  "bidmc50.dat": 600010,
+  "bidmc51.hea": 605,
+  "bidmc51.dat": 600010,
+  "bidmc52.hea": 604,
+  "bidmc52.dat": 600010,
+  "bidmc53.hea": 608,
+  "bidmc53.dat": 600010
+ },
+ "total_bytes": 34234025,
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params",
+ "preprocessing": "wfdb read of bidmcNN (II, PLETH), first 8 min, 125 Hz; NaN gaps <= 2 s interpolated; ECG band-pass 1-40 Hz, PPG 0.5-10 Hz (4th order Butterworth, filtfilt)"
+}

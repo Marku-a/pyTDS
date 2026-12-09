@@ -1,0 +1,25 @@
+{
+  "git_head": "f1b9486570b7bec330a788986e79c8ea45dc69c1",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic_extra.py --jobs 2",
+  "wall_time_s": 26.9,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S9",
+  "smoke": false,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 40,
+  "T": 20000,
+  "a": 0.3,
+  "B": 2000,
+  "cal_realisations": 10,
+  "note": "one parameter set per 4-signal system (calibration cohort of 10 systems, all pairs); delay_hit = within +-max(1, tc/2) of -d (S1 rule), delay_hit_pm2 stricter",
+  "seeds": "stable_seed(S9,coupled,rep); calibration stable_seed(S9cal,i)"
+}

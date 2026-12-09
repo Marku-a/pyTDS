@@ -1,0 +1,29 @@
+{
+  "git_head": "f1b9486570b7bec330a788986e79c8ea45dc69c1",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic_extra.py --jobs 2",
+  "wall_time_s": 8.9,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S8",
+  "smoke": false,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 30,
+  "T": 20000,
+  "d": [
+    8,
+    30
+  ],
+  "a": 0.3,
+  "B": 2000,
+  "cal_realisations": 10,
+  "hit": "median stable tau within +-1 of -d; alias = within +-1 of -d+40; antiphase = -d+20",
+  "seeds": "stable_seed(S8,d,coupled,rep); calibration stable_seed(S8cal,d,i)"
+}
