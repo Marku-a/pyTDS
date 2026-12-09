@@ -1,0 +1,23 @@
+{
+  "git_head": "e8f416ccf17ca42de10531faadf6a80c9eb1665b",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic.py --jobs 4 --only S4",
+  "wall_time_s": 2.3,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S4",
+  "smoke": false,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 50,
+  "T": 20000,
+  "B": 2000,
+  "seeds": "stable_seed(S4a|S4b,rep); calibration stable_seed(S4acal|S4bcal,i)",
+  "note": "4b: windows entirely after T/2; tracked = |tau+15|<=tolerance from window i to the end"
+}

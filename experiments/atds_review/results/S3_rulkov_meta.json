@@ -1,0 +1,29 @@
+{
+  "git_head": "e8f416ccf17ca42de10531faadf6a80c9eb1665b",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic.py --jobs 4 --only S3",
+  "wall_time_s": 5.4,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S3",
+  "smoke": false,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 50,
+  "n": 6000,
+  "delay": [
+    8,
+    16,
+    32
+  ],
+  "g": 0.12,
+  "B": 2000,
+  "note": "example generator is deterministic; reps use seeded alpha jitter +-0.05; delay hit uses |tau| because coupling is bidirectional",
+  "seeds": "stable_seed(S3,delay,rep) (same jitter for coupled and uncoupled rep)"
+}

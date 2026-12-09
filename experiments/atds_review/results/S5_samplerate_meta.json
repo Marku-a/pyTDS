@@ -1,0 +1,30 @@
+{
+  "git_head": "e8f416ccf17ca42de10531faadf6a80c9eb1665b",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic.py --jobs 4 --only S5",
+  "wall_time_s": 21.0,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S5",
+  "smoke": false,
+  "limit_s": 120.0,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit",
+    "atds_limit"
+  ],
+  "fs": [
+    0.5,
+    1,
+    2,
+    4
+  ],
+  "K": 199,
+  "physiological": true,
+  "x": "sigma",
+  "y": "delta",
+  "seeds": "stable_seed(S5,fs) params; stable_seed(S5null,fs) null"
+}
