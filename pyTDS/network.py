@@ -20,6 +20,8 @@ def tds_matrix(
     signals: np.ndarray,
     params: TDSParams | str | None = None,
     verbose: bool = False,
+    *,
+    base: TDSParams | None = None,
     **adaptive_kwargs,
 ) -> np.ndarray:
     """
@@ -33,6 +35,10 @@ def tds_matrix(
         ``"adaptive"`` derives one aTDS parameter set from all N signals
         (see ``pyTDS.adaptive.adaptive_params``; extra keyword arguments such
         as ``max_window`` are passed to it).
+    base : TDSParams, optional
+        Only with ``params="adaptive"``: starting params forwarded to
+        ``adaptive_params`` (e.g. ``TDSParams(fs=256, max_window_seconds=120)``
+        to cap the aTDS window at 2 minutes). Ignored otherwise.
     verbose : bool
         Print progress for large N.
 
@@ -50,7 +56,7 @@ def tds_matrix(
         if params != "adaptive":
             raise ValueError("params must be a TDSParams, None or 'adaptive'")
         from .adaptive import adaptive_params
-        params = adaptive_params(signals, **adaptive_kwargs)
+        params = adaptive_params(signals, base=base, **adaptive_kwargs)
     elif params is None:
         params = TDSParams()
 

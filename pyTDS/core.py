@@ -219,6 +219,8 @@ def tds(
     s1: np.ndarray,
     s2: np.ndarray,
     params: TDSParams | str | None = None,
+    *,
+    base: TDSParams | None = None,
     **adaptive_kwargs,
 ) -> dict:
     """
@@ -233,6 +235,10 @@ def tds(
         signals by ``pyTDS.adaptive.adaptive_params`` (extra keyword
         arguments such as ``max_window`` or ``d_max`` are passed to it) and
         returned under the key ``'params'``.
+    base : TDSParams, optional
+        Only with ``params="adaptive"``: starting params forwarded to
+        ``adaptive_params`` (e.g. ``TDSParams(fs=256, max_window_seconds=120)``
+        to cap the aTDS window at 2 minutes). Ignored otherwise.
 
     Returns
     -------
@@ -257,7 +263,7 @@ def tds(
         if params != "adaptive":
             raise ValueError("params must be a TDSParams, None or 'adaptive'")
         from .adaptive import adaptive_params
-        params = adaptive_params([s1, s2], **adaptive_kwargs)
+        params = adaptive_params([s1, s2], base=base, **adaptive_kwargs)
     elif params is None:
         params = TDSParams()
 

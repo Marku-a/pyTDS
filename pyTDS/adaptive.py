@@ -15,7 +15,9 @@ window ``L``    ``n_eff * B`` where ``B = 1 + 2 * sum_k r(k)^2`` (Bartlett
                 Floor: ``min_window`` (61) or ``2 * d_max + 1``.
                 Ceiling: ``max_window`` if given (e.g. from
                 :func:`pyTDS.stages.stage_window_cap` for stage-wise
-                networks), else ``max_window_frac`` (10 %) of the record.
+                networks), else ``max_window_frac`` (10 %) of the record,
+                lowered to ``int(base.max_window_seconds * base.fs)`` if
+                the base params set a limit in seconds.
 step            ``L // 2``
 max lag         ``(L - 1) // 2``, capped at half the shortest detected
                 rhythm period (beyond that the cross-correlation aliases).
@@ -219,6 +221,7 @@ def adaptive_params(
         Upper limit for the window in samples (your time resolution). Use
         this for stage-wise networks, e.g. ``stage_window_cap(hypnograms)``.
         Overrides ``max_window_frac`` and the ``min_window`` floor.
+        Cannot be combined with ``base.max_window_seconds``.
     n_eff : float
         Target number of independent samples per window (30).
     min_window : int
@@ -233,7 +236,13 @@ def adaptive_params(
         Calibration settings (rotations per pair, pairs used, SE multiplier,
         chance-score budget as a fraction, random seed).
     base : TDSParams, optional
-        Starting params (stability rule, anchors). Default ``TDSParams()``.
+        Starting params (stability rule, anchors, sampling rate). Default
+        ``TDSParams()``. If ``base.max_window_seconds`` is set, the window is
+        capped at ``int(base.max_window_seconds * base.fs)`` samples: if that
+        is below the default ``max_window_frac`` ceiling it is applied exactly
+        as if passed as ``max_window``; otherwise nothing changes (the limit
+        never makes the window longer). The returned params
+        keep ``base.fs`` and ``base.max_window_seconds``.
     hypnograms : 1-D int array or list of them, optional
         One stage array per system (same length). If given, the Bartlett
         factor is measured inside stage bouts of at least ``min_bout``
@@ -246,9 +255,23 @@ def adaptive_params(
 
     Returns
     -------
-    TDSParams, or (TDSParams, dict) if ``return_info``.
+    TDSParams, or (TDSParams, dict) if ``return_info``. The info dict's
+    ``window_capped`` is True when the user's upper limit (``max_window``,
+    or ``base.max_window_seconds`` if it is below the default
+    ``max_window_frac`` ceiling) lowered the window below the Bartlett-based
+    ``window_uncapped``.
     """
     base = base or TDSParams()
+    limit = None  # upper window limit in samples from base.max_window_seconds
+    if base.max_window_seconds is not None:
+        if max_window is not None:
+            raise ValueError("pass either max_window (samples) or "
+                             "base.max_window_seconds (seconds), not both")
+        limit = int(base.max_window_seconds * base.fs)
+        if limit < 1:
+            raise ValueError(
+                f"max_window_seconds={base.max_window_seconds} at fs={base.fs} "
+                f"is less than one sample")
     cohort = _as_cohort(signals)
     lengths = [len(s[0]) for s in cohort]
     T = float(np.median(lengths))
@@ -266,6 +289,10 @@ def adaptive_params(
     lo = int(min_window)
     if d_max is not None:
         lo = max(lo, 2 * int(d_max) + 1)
+    if limit is not None:
+        # A limit in seconds only lowers the default ceiling, then goes
+        # through the max_window branch below like a limit in samples.
+        max_window = min(limit, max(lo, int(max_window_frac * T)))
     if max_window is not None:
         if d_max is not None and 2 * int(d_max) + 1 > max_window:
             raise ValueError(f"max_window={max_window} is shorter than 2*d_max+1={2 * d_max + 1}")
@@ -307,6 +334,8 @@ def adaptive_params(
         "window_floor": lo,
         "window_ceiling": hi,
         "window_clipped": L != L_raw,
+        "window_capped": max_window is not None and L_raw > hi
+                         and (limit is None or limit == hi),
     }
 
     if calibrate:

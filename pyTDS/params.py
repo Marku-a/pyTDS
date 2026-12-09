@@ -58,6 +58,15 @@ class TDSParams:
         Number of surrogate subjects for null distribution. Default 1000.
     alpha : float
         Significance level for threshold (1-alpha percentile). Default 0.05.
+    fs : float
+        Sampling rate in Hz. Default 1.0. Informational for the fixed-window
+        algorithm: ``window``, ``overlap``, ``max_lag`` and ``tolerance``
+        stay in samples. Used to convert ``max_window_seconds`` to samples.
+    max_window_seconds : float or None
+        Optional upper limit, in seconds, on the window chosen by aTDS
+        (:func:`pyTDS.adaptive.adaptive_params`); the cap in samples is
+        ``int(max_window_seconds * fs)``. Default None (no limit). Has no
+        effect on fixed-parameter TDS.
     """
 
     window: int = 60
@@ -70,6 +79,8 @@ class TDSParams:
     alpha: float = 0.05
     window_anchor: str = "center"  # "center" → start + L//2; "end" → start + L
     stability_anchor: str = "any"  # "any" → any point in a stable window; "end" → causal, last point only
+    fs: float = 1.0  # sampling rate (Hz); window/overlap/max_lag/tolerance stay in samples
+    max_window_seconds: float | None = None  # optional aTDS window limit in seconds; None → off
 
     def __post_init__(self) -> None:
         if self.window_anchor not in VALID_WINDOW_ANCHORS:
@@ -81,4 +92,10 @@ class TDSParams:
             raise ValueError(
                 f"stability_anchor must be one of {VALID_STABILITY_ANCHORS}, "
                 f"got {self.stability_anchor!r}"
+            )
+        if not self.fs > 0:
+            raise ValueError(f"fs must be > 0, got {self.fs!r}")
+        if self.max_window_seconds is not None and not self.max_window_seconds > 0:
+            raise ValueError(
+                f"max_window_seconds must be > 0 or None, got {self.max_window_seconds!r}"
             )

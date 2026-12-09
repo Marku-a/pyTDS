@@ -74,6 +74,33 @@ params = TDSParams(
 result = pyTDS.tds(s1, s2, params)
 ```
 
+### Sampling rate and the aTDS window limit
+
+`TDSParams.fs` records the sampling rate (Hz, default `1.0`). The fixed parameters
+(`window`, `overlap`, `max_lag`, `tolerance`) stay in **samples**, so existing code is unaffected.
+
+Adaptive TDS (`params="adaptive"`) picks its window from the signals' autocorrelation. For
+slow signals that can be very long (tens of minutes). Set `max_window_seconds` to cap it.
+The limit is off by default (`None`):
+
+```python
+from pyTDS import TDSParams, tds
+from pyTDS.network import tds_matrix
+
+base = TDSParams(fs=256, max_window_seconds=120)   # never longer than 2 minutes
+
+r = tds(s1, s2, params="adaptive", base=base)
+r["params"].window                                 # <= 120 * 256 = 30720 samples
+
+mat = tds_matrix(signals, params="adaptive", base=base)
+```
+
+With `pyTDS.adaptive.adaptive_params(..., base=base, return_info=True)`, `info["window_capped"]`
+tells you whether the limit shortened the window, and `info["window_uncapped"]` gives the window aTDS
+would have chosen. The limit only ever shortens the window. A limit above the default ceiling
+(10 % of the record) changes nothing. Passing both `max_window` (samples) and
+`max_window_seconds` raises `ValueError`.
+
 ---
 
 ## Full API Reference
@@ -94,6 +121,8 @@ All algorithm parameters in one place. Pass a single instance through all functi
 | `stability_anchor` | `"any"` | Which points inside a stable window get labeled: `"any"` (default) = original Bashan et al. definition, **uses look-ahead**; `"end"` = causal, only the window's last point — safe for real-time / walk-forward use |
 | `n_surrogates` | `1000` | Number of surrogate subjects for null distribution |
 | `alpha` | `0.05` | Significance level — threshold = (1−α) percentile of null scores |
+| `fs` | `1.0` | Sampling rate (Hz). Window/lag/tolerance stay in samples |
+| `max_window_seconds` | `None` | Optional upper limit on the aTDS window, in seconds (`int(max_window_seconds * fs)` samples). Off by default |
 
 > **Order-independent labelling (since 0.2.0).** Within each stability window, *every* candidate delay is evaluated (not just the first one in ascending order), and a point is labeled stable if *any* qualifying candidate covers it. Versions <= 0.1.0 stopped at the first qualifying candidate in ascending order, which made results depend on that arbitrary order and biased labeling toward negative lags. The new labels are always a superset of the old ones (scores can only go up after upgrading). See `CHANGELOG.md` for details.
 
