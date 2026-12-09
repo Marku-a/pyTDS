@@ -1,0 +1,150 @@
+{
+ "dataset": "ptt",
+ "git_head": "a83d62edf0829e6a6cb0590b24832759d25a59e0",
+ "command": "experiments/atds_review/physio.py --smoke --datasets fantasia,ptt,treadmill",
+ "wall_time_s": 17.890811681747437,
+ "K": 19,
+ "fs": 125.0,
+ "limit_s": 60.0,
+ "x": "ecg",
+ "y": "pleth_1",
+ "records": [
+  "s1_run",
+  "s1_sit",
+  "s1_walk",
+  "s2_run"
+ ],
+ "skipped": {},
+ "selection": {},
+ "record_info": {
+  "s1_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 671,
+   "dur_s": 490.552
+  },
+  "s1_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 613,
+   "dur_s": 508.056
+  },
+  "s1_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 771,
+   "dur_s": 491.808
+  },
+  "s2_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 1092,
+   "dur_s": 493.16
+  }
+ },
+ "params": {
+  "published": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 125,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 921,
+   "step": 460,
+   "max_lag": 460,
+   "tolerance": 15,
+   "window_s": 7.368,
+   "step_s": 3.68,
+   "max_lag_s": 3.68,
+   "tolerance_s": 0.12,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 577,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 4.616,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 921,
+   "step": 460,
+   "max_lag": 460,
+   "tolerance": 125,
+   "window_s": 7.368,
+   "step_s": 3.68,
+   "max_lag_s": 3.68,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 921,
+   "step": 460,
+   "max_lag": 460,
+   "tolerance": 77,
+   "window_s": 7.368,
+   "step_s": 3.68,
+   "max_lag_s": 3.68,
+   "tolerance_s": 0.616,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 921,
+   "step": 460,
+   "max_lag": 460,
+   "tolerance": 77,
+   "window_s": 7.368,
+   "step_s": 3.68,
+   "max_lag_s": 3.68,
+   "tolerance_s": 0.616,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "RECORDS": 523,
+  "s1_run.hea": 1534,
+  "s1_run.dat": 6622398,
+  "s1_run.atr": 1320,
+  "s1_sit.hea": 1532,
+  "s1_sit.dat": 6858702,
+  "s1_sit.atr": 1228,
+  "s1_walk.hea": 1543,
+  "s1_walk.dat": 6639354,
+  "s1_walk.atr": 1536,
+  "s2_run.hea": 1528,
+  "s2_run.dat": 6657606,
+  "s2_run.atr": 2298
+ },
+ "total_bytes": 26791102,
+ "source": "https://physionet-open.s3.amazonaws.com/pulse-transit-time-ppg/1.1.0/",
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params"
+}

@@ -1,0 +1,119 @@
+{
+ "dataset": "treadmill",
+ "git_head": "a83d62edf0829e6a6cb0590b24832759d25a59e0",
+ "command": "experiments/atds_review/physio.py --smoke --datasets fantasia,ptt,treadmill",
+ "wall_time_s": 1.9213852882385254,
+ "K": 19,
+ "fs": 0.5,
+ "limit_s": 180.0,
+ "x": "Speed",
+ "y": "HR",
+ "records": [
+  "100_1",
+  "293_1",
+  "487_1",
+  "67_1"
+ ],
+ "skipped": {},
+ "selection": {
+  "n_tests": 992,
+  "n_qualifying": 987,
+  "n_selected": 4
+ },
+ "record_info": {
+  "100_1": {
+   "dur_s": 1022.0
+  },
+  "293_1": {
+   "dur_s": 988.0
+  },
+  "487_1": {
+   "dur_s": 1004.0
+  },
+  "67_1": {
+   "dur_s": 792.0
+  }
+ },
+ "params": {
+  "published": {
+   "window": 30,
+   "step": 15,
+   "max_lag": 15,
+   "tolerance": 1,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 2.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 61,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 1,
+   "window_s": 122.0,
+   "step_s": 60.0,
+   "max_lag_s": 60.0,
+   "tolerance_s": 2.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 30,
+   "step": 15,
+   "max_lag": 15,
+   "tolerance": 0,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": true
+  },
+  "win_only": {
+   "window": 61,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 1,
+   "window_s": 122.0,
+   "step_s": 60.0,
+   "max_lag_s": 60.0,
+   "tolerance_s": 2.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 61,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 0,
+   "window_s": 122.0,
+   "step_s": 60.0,
+   "max_lag_s": 60.0,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": true
+  },
+  "atds_limit": {
+   "window": 61,
+   "step": 30,
+   "max_lag": 30,
+   "tolerance": 0,
+   "window_s": 122.0,
+   "step_s": 60.0,
+   "max_lag_s": 60.0,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": true
+  }
+ },
+ "files": {
+  "test_measure.csv": 23145166,
+  "subject-info.csv": 33045
+ },
+ "total_bytes": 23178211,
+ "source": "https://physionet-open.s3.amazonaws.com/treadmill-exercise-cardioresp/1.0.1/",
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params"
+}

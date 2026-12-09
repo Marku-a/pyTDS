@@ -1,0 +1,134 @@
+{
+ "dataset": "cebs",
+ "git_head": "a83d62edf0829e6a6cb0590b24832759d25a59e0",
+ "command": "experiments/atds_review/physio.py --smoke --datasets cebs",
+ "wall_time_s": 18.7546808719635,
+ "K": 19,
+ "fs": 250.0,
+ "limit_s": 60.0,
+ "x": "ECG (lead II)",
+ "y": "SCG",
+ "records": [
+  "b001",
+  "b002",
+  "p001",
+  "p002"
+ ],
+ "skipped": {},
+ "selection": {},
+ "record_info": {
+  "b001": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 299,
+   "dur_s": 272.012
+  },
+  "b002": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 308,
+   "dur_s": 300.0
+  },
+  "p001": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 325,
+   "dur_s": 300.0
+  },
+  "p002": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 308,
+   "dur_s": 300.0
+  }
+ },
+ "params": {
+  "published": {
+   "window": 15000,
+   "step": 7500,
+   "max_lag": 7500,
+   "tolerance": 250,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 214,
+   "step": 107,
+   "max_lag": 106,
+   "tolerance": 4,
+   "window_s": 0.856,
+   "step_s": 0.428,
+   "max_lag_s": 0.424,
+   "tolerance_s": 0.016,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 15000,
+   "step": 7500,
+   "max_lag": 7500,
+   "tolerance": 1814,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 7.256,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 214,
+   "step": 107,
+   "max_lag": 106,
+   "tolerance": 250,
+   "window_s": 0.856,
+   "step_s": 0.428,
+   "max_lag_s": 0.424,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 214,
+   "step": 107,
+   "max_lag": 106,
+   "tolerance": 5,
+   "window_s": 0.856,
+   "step_s": 0.428,
+   "max_lag_s": 0.424,
+   "tolerance_s": 0.02,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 214,
+   "step": 107,
+   "max_lag": 106,
+   "tolerance": 5,
+   "window_s": 0.856,
+   "step_s": 0.428,
+   "max_lag_s": 0.424,
+   "tolerance_s": 0.02,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "RECORDS": 300,
+  "b001.hea": 253,
+  "b001.dat": 10880400,
+  "b002.hea": 251,
+  "b002.dat": 12000000,
+  "p001.hea": 262,
+  "p001.dat": 12000000,
+  "p002.hea": 263,
+  "p002.dat": 12000000
+ },
+ "total_bytes": 46881729,
+ "source": "https://physionet-open.s3.amazonaws.com/cebsdb/1.0.0/",
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params"
+}
