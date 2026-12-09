@@ -1,0 +1,23 @@
+{
+  "git_head": "a83d62edf0829e6a6cb0590b24832759d25a59e0",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic.py --smoke",
+  "wall_time_s": 1.5,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S4",
+  "smoke": true,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 3,
+  "T": 8000,
+  "B": 100,
+  "seeds": "stable_seed(S4a|S4b,rep); calibration stable_seed(S4acal|S4bcal,i)",
+  "note": "4b: windows entirely after T/2; tracked = |tau+15|<=tolerance from window i to the end"
+}

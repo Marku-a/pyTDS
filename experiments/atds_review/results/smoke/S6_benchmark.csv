@@ -1,0 +1,5 @@
+exp,anchor,order,score,n_windows,n_stable_windows,median_stable_tau,matlab_reference
+S6,end,sigma->delta,43.53059177532598,997,434,0.0,43.6
+S6,end,delta->sigma,43.53059177532598,997,434,0.0,43.6
+S6,any,sigma->delta,58.07422266800402,997,579,0.0,43.6
+S6,any,delta->sigma,58.07422266800402,997,579,0.0,43.6

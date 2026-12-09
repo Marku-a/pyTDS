@@ -1,0 +1,29 @@
+{
+  "git_head": "9e3a064e9e141df8bf4632e380853575c3f02f07",
+  "command": "/usr/local/bin/python synthetic.py --smoke --only S5,S6 --jobs 2",
+  "wall_time_s": 0.3,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S5",
+  "smoke": true,
+  "limit_s": 120.0,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit",
+    "atds_limit"
+  ],
+  "fs": [
+    0.5,
+    1,
+    2
+  ],
+  "K": 9,
+  "physiological": true,
+  "x": "sigma",
+  "y": "delta",
+  "seeds": "stable_seed(S5,fs) params; stable_seed(S5null,fs) null"
+}

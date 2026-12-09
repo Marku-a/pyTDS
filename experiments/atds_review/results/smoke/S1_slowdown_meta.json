@@ -1,0 +1,27 @@
+{
+  "git_head": "a83d62edf0829e6a6cb0590b24832759d25a59e0",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic.py --smoke",
+  "wall_time_s": 1.0,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S1",
+  "smoke": true,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 4,
+  "T": 6000,
+  "r": [
+    2,
+    8
+  ],
+  "cal_realisations": 10,
+  "B": 100,
+  "seeds": "stable_seed(S1,r,coupled,rep); calibration stable_seed(S1cal,r,i)"
+}
