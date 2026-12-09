@@ -93,9 +93,9 @@ review check, **PAP** = Phase 4, **BLK** = blocked (needs owner; see bottom), **
 | D14 | CEBS ECG→SCG 40 records, 250 Hz | AUC 0.57 vs 0.97 (rescaled .968, xcorr 1.0); 38/39 within 50 ms | PAPER 9bf76b56 | R2 ✓ (cebsdb on mirror) |
 | D15 | PTT-PPG sit/walk/run 66 records | AUC 0.67 vs 1.00 (xcorr 1.0); 18-ms shortening not detected | PAPER f71a0e1c | R2 ✓ |
 | D16 | Negative/neutral sets: gait, baroreflex, CO2→CBFV, ABP→CBFV (fixed better) | see PAPER cec65bfd | PAPER | R2 secondary (only those on mirror) |
-| D17 | Bashan-2012 35-subject cohort (All_data_clean.mat): H1–H6 | H6 AUC 0.778 vs 0.736; H5 inconclusive; wake undefined in 25/35 at 300 s | VS 92446ccf | **BLK** — private data on owner's GitLab |
-| D18 | Charité EMBLA apnea cohort (thesis) | stored outputs only; ρ=0.52 links vs AHI | VS 3f4e3dc1 | **BLK** — no 1-Hz inputs |
-| D19 | Garmin runs speed→HR | aTDS 8/30 vs fixed 4/30 (McNemar p 0.29); false links 1/30 vs 0/30; held-out 2/4 vs 0/4 | VS bi1fzy (local work, GAR cloud copy incomplete) | **BLK** — needs owner's Garmin export |
+| D17 | Bashan-2012 35-subject cohort (All_data_clean.mat): H1–H6 | H6 AUC 0.778 vs 0.736; H5 inconclusive; wake undefined in 25/35 at 300 s | VS 92446ccf | **DROP** (owner 2026-12-09: not needed) — private data on owner's GitLab |
+| D18 | Charité EMBLA apnea cohort (thesis) | stored outputs only; ρ=0.52 links vs AHI | VS 3f4e3dc1 | **DROP** (owner 2026-12-09: not needed) — no 1-Hz inputs |
+| D19 | Garmin runs speed→HR | aTDS 8/30 vs fixed 4/30 (McNemar p 0.29); false links 1/30 vs 0/30; held-out 2/4 vs 0/4 | VS bi1fzy (local work, GAR cloud copy incomplete) | **DROP** (owner 2026-12-09: not needed) — needs owner's Garmin export |
 | D20 | SHHS (NSRR) | never run (token / TLS / no university account) | RONNY; SHHS | **BLK**; open `shhpsgdb` on PhysioNet has 1 record only (format check) |
 
 ## E. Review points (→ Phase 3 check against new results)
@@ -138,3 +138,7 @@ review check, **PAP** = Phase 4, **BLK** = blocked (needs owner; see bottom), **
 | G3 | Regret test (grid search with train/test split, resampled 0.5/2/4 Hz) | VS 6ccb379d | R1 E5-fs + oracle grid on training reps |
 | G4 | MATLAB labelling code for the stability anchor (ask Ronny) | RONNY | not redone; owner |
 | G5 | Apnea effect = shared response to events? | RONNY | D9 event-locked control |
+
+
+Owner decision 2026-12-09: D17 (Bashan 35-subject cohort), D18 (Charité apnea), D19 (Garmin) are dropped; new
+versions of briefs/reports mark their old claims as "not redone (owner decision)".
