@@ -292,7 +292,8 @@ def adaptive_params(
     if limit is not None:
         # A limit in seconds only lowers the default ceiling, then goes
         # through the max_window branch below like a limit in samples.
-        max_window = min(limit, max(lo, int(max_window_frac * T)))
+        default_hi = max(lo, int(max_window_frac * T))
+        max_window = min(limit, default_hi)
     if max_window is not None:
         if d_max is not None and 2 * int(d_max) + 1 > max_window:
             raise ValueError(f"max_window={max_window} is shorter than 2*d_max+1={2 * d_max + 1}")
@@ -335,7 +336,7 @@ def adaptive_params(
         "window_ceiling": hi,
         "window_clipped": L != L_raw,
         "window_capped": max_window is not None and L_raw > hi
-                         and (limit is None or limit == hi),
+                         and (limit is None or limit < default_hi),
     }
 
     if calibrate:

@@ -51,13 +51,13 @@ def test_results_bit_identical_to_previous_commit():
 
 # ── validation ──────────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("fs", [0, -1.0, float("nan")])
+@pytest.mark.parametrize("fs", [0, -1.0, float("nan"), float("inf")])
 def test_fs_must_be_positive(fs):
     with pytest.raises(ValueError):
         TDSParams(fs=fs)
 
 
-@pytest.mark.parametrize("sec", [0, -5.0])
+@pytest.mark.parametrize("sec", [0, -5.0, float("nan"), float("inf")])
 def test_max_window_seconds_must_be_positive(sec):
     with pytest.raises(ValueError):
         TDSParams(max_window_seconds=sec)
@@ -154,5 +154,13 @@ def test_limit_never_lengthens_window(ar1):
     p1, info = adaptive_params(ar1, calibrate=False, return_info=True,
                                base=TDSParams(max_window_seconds=3000))
     assert p0.window == 2000
+    assert _key_params(p1) == _key_params(p0)
+    assert info["window_capped"] is False
+
+
+def test_limit_equal_to_default_ceiling_is_not_capped(ar1):
+    p0 = adaptive_params(ar1, calibrate=False)
+    p1, info = adaptive_params(ar1, calibrate=False, return_info=True,
+                               base=TDSParams(max_window_seconds=p0.window))
     assert _key_params(p1) == _key_params(p0)
     assert info["window_capped"] is False

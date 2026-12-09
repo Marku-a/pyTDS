@@ -5,6 +5,7 @@ All parameters have defaults matching the original NCOM paper
 (Bashan et al., Nature Communications 2012).
 """
 
+import math
 from dataclasses import dataclass
 
 VALID_WINDOW_ANCHORS = ("center", "end")
@@ -93,9 +94,10 @@ class TDSParams:
                 f"stability_anchor must be one of {VALID_STABILITY_ANCHORS}, "
                 f"got {self.stability_anchor!r}"
             )
-        if not self.fs > 0:
-            raise ValueError(f"fs must be > 0, got {self.fs!r}")
-        if self.max_window_seconds is not None and not self.max_window_seconds > 0:
+        if not (self.fs > 0 and math.isfinite(self.fs)):
+            raise ValueError(f"fs must be finite and > 0, got {self.fs!r}")
+        if self.max_window_seconds is not None and not (
+                self.max_window_seconds > 0 and math.isfinite(self.max_window_seconds)):
             raise ValueError(
-                f"max_window_seconds must be > 0 or None, got {self.max_window_seconds!r}"
+                f"max_window_seconds must be finite and > 0, or None, got {self.max_window_seconds!r}"
             )
