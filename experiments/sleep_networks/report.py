@@ -334,6 +334,27 @@ windows ≥ 80&nbsp;% one stage). <b>Effect size</b> is Cohen's dz (mean paired 
 with a 95&nbsp;% percentile-bootstrap CI over subjects (5000 resamples). <b>Gain</b> = dz(aTDS) − dz(published) on
 the same subjects, with a paired bootstrap CI. Nothing here is corrected for the number of contrasts, metrics and
 settings, except the link-level FDR.</p>"""
+    out += """
+<p><b>Same algorithm, same data.</b> “Published” means the TDS algorithm of the papers, not just their parameters:
+window 60 s, step 30 s, max lag 30 s, tolerance 1, and the stability rule of the original MATLAB code (a delay
+is labeled stable when it ends a run of 5 consecutive delays of which at least 4 agree within the tolerance). On the delta/sigma benchmark
+pyTDS gives 43.5 % with this rule (434 of 997 windows), against 43.6 % from the MATLAB code; a test pins this
+(<code>tests/test_core.py::test_benchmark_matches_matlab</code>). The previous version of this report used the
+package default rule (any 5-point run containing the delay), which gives 58.1 % on the benchmark. All settings were
+rerun with the MATLAB rule, so published and aTDS now differ only in their parameters. Both are run by the same code
+on the same recordings, and no number here is compared with a number from the paper.</p>"""
+    out += note("params_vs_published")
+    prow = []
+    for key, name in COHORTS:
+        if key not in R:
+            continue
+        r = R[key]
+        prow.append([esc(name), pstr(r, "published"), pstr(r, "pub_caltol"), pstr(r, "atds"),
+                     f"{r['params']['atds_nocap']['window']} ({r['params']['atds_nocap']['window'] / 60:.0f} min)"])
+    out += table(["cohort", "published", "published window, calibrated tolerance", "aTDS (with upper limit)",
+                  "aTDS window without limit"], prow,
+                 caption="Parameters as window/step/max lag/tolerance in seconds (1 Hz). aTDS derives them from the "
+                         "data; it was not tuned to reproduce the published values.")
     for key, name in COHORTS:
         if key not in R or key.endswith("_apnea"):
             continue
