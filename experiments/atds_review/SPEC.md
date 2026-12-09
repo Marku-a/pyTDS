@@ -1,6 +1,6 @@
 # SPEC — Pre-registered re-evaluation of adaptive TDS (aTDS)
 
-Status: **DRAFT v0, not yet approved.** No full run may start before the owner approves this file and it is
+Status: **DRAFT v0.1, not yet approved.** No full run may start before the owner approves this file and it is
 committed as `SPEC v1`. Any later change is a new version with a dated changelog entry at the bottom; results
 are reported against the version they were run under.
 
@@ -46,7 +46,9 @@ leave-subject-out (cohort parameters from all *other* subjects, applied to the h
 | B1 | `wxcorr` | windowed cross-correlation over the **same** windows as V0 (and, separately, V4): mean over windows of max_|lag|≤max_lag |r(lag)| |
 | B2 | `xcorr` | whole-record max_|lag|≤max_lag |r(lag)| after prewhitening each series with its own AR(p), p by BIC ≤ 20 |
 | B3 | `granger` | bivariate Granger F statistic x→y (VAR order by BIC ≤ 20 at the working fs), both directions reported |
-| B4+ | measures from the old coupling benchmark (session_01TMe5cFH89jUrZquHJJkSox) — **list to be fixed from LEDGER before v1** |
+| B4 | `rescaled` | fixed TDS with every parameter scaled by r̂ (60r̂/30r̂/30r̂/±r̂), r̂ = B(data)/B(reference 1-Hz sleep) estimated on **independent** calibration data (answers LEDGER E1/E2) |
+| B5 | `gccphat` | whole-record generalised cross-correlation with phase transform, peak height (as in the old paper) |
+| B6 | `te`, `ccm` (optional) | transfer entropy (KSG) and CCM from the old benchmark design (LEDGER B16) — only if the owner wants them (needs packages from PyPI) |
 
 All baselines are tested with the same nulls (`iaaft` primary, `rot` secondary). numpy/scipy only, unless a
 package is named in v1.
@@ -63,9 +65,14 @@ Unless stated, T = 10 000 samples, fs = 1 Hz, 200 coupled + 200 uncoupled realis
 | E3 | **uncoupled** independent AR(1), both φ | no coupling | φ ∈ {0, 0.5, 0.9, 0.99, 0.995, 0.999}; FPR only |
 | E4 | nonstationary: coupling on/off in blocks of 600/1 800/5 400 s; delay step 5→15 at T/2; delay ramp 5→15 | per-window coupled label and delay | time resolution metrics |
 | E5 | sweeps on E2 (φ 0.9, d 5, c 0.1): SNR {−10, −5, 0, 5, 10, 20 dB} white measurement noise; fs factor {1, 2, 4, 10} (same physical system, resampled); T {1 000, 3 000, 10 000, 30 000} | as E2 | |
-| E6 | known-lag real controls **if** the LEDGER shows they were used before and the data is reachable (river gauges, markets) | documented physical/calendar lag | — |
+| E0 | benchmark: data/ delta–sigma with master defaults and anchor "end" | MATLAB 43.6 % | reproduction check only |
+| E6 | real known-lag controls from LEDGER C1–C9 that are reachable (airGR rain→flow hourly/daily via raw.githubusercontent.com; others only from a reachable mirror) | documented physical lag | V0 expressed in **physical units** (60 s ↔ the field's equivalent is *not* assumed: V0 = pyTDS defaults in samples, plus B4 rescaled), as the owner's objection LEDGER C10 requires |
+| E7 | 8-node network with direct, indirect (common-driver / chain) and absent edges (LEDGER B6, B8) | direct edges true; indirect edges counted as false links | edge AUC, FDP after BH |
+| E4b | exploratory: equal run-span stability (300 s 2-of-3 vs 150 s 4-of-5), LEDGER A5 | as E4 | exploratory only |
+| E5d | d_max mis-specified (×0.5, ×1, ×2 of the true delay), LEDGER B10 | as E2 | |
 
-Metrics per variant/baseline and cell: AUC; FPR under each null (`rot`, `iaaft`, true null); power at FPR 0.05;
+Metrics per variant/baseline and cell: AUC; **power at matched FPR** (each method's threshold set at its own
+5 % point on the true null, so wide tolerances cannot buy power — LEDGER E3/E10); FPR under each null (`rot`, `iaaft`, true null); power at FPR 0.05;
 delay bias and SD (median stable τ vs truth, over detected realisations); time resolution (E4: delay in seconds
 from a block or delay change to the first correct window label; per-window balanced accuracy); calibrated
 tolerance (samples and seconds) and window/max lag chosen; window cap and n_eff sensitivity (V5, V6).
@@ -77,9 +84,21 @@ variants V0–V5, baselines B1–B3 (+B4…), nulls `rot`, `xsubj`, `stage` (sle
 effect (Cohen's dz) with 5 000-resample subject bootstrap 95 % CI; gain = dz(variant) − dz(V0), paired bootstrap
 CI; leave-subject-out for every derived parameter; window-cap sweep V5.
 
-Candidate datasets, carried over from the LEDGER (each conditional on the data being available):
-sleep-stage network contrasts LS>DS, W>DS, REM>DS (Bashan 2012); age decline; apnea; cardio-respiratory
-coupling young>elderly (Fantasia); exercise speed→HR (treadmill / Garmin).
+Candidate datasets (LEDGER D), reachable on the PhysioNet S3 mirror unless marked:
+
+| id | data | known effect / ground truth | primary outcome |
+|---|---|---|---|
+| P1 | Sleep-EDF SC (78 subj) | TDS links LS > DS, W > DS, REM > DS (Bashan 2012) | gain in paired dz per contrast |
+| P2 | UCDDB (25) | same + apnea events | as P1; apnea within-subject dz |
+| P3 | CinC 2018 (≤ 150 subj, selection rule fixed in v1 before download) | stage contrasts; age decline; AHI | as P1; Spearman ρ age |
+| P4 | Fantasia (40) | resp→HR coupling weaker in elderly | group d young vs elderly |
+| P5 | CEBS ECG→SCG (40 rec) | electromechanical delay ~ 50 ms | AUC vs xsubj null; delay error |
+| P6 | PTT-PPG sit/walk/run (66 rec) | ECG→PPG pulse arrival | AUC; delay error vs beat-wise PAT |
+| P7 | Treadmill CPET | speed (imposed) leads HR by 10–60 s | direction-correct detection; **design fixed**: no 120-s high-pass that removes the ramp (old flaw, LEDGER D12) |
+| P8 | owner-provided (if given): new data, SHHS, Bashan cohort, Garmin, BIDMC | as LEDGER D13, D17–D20 | defined in v1 once known |
+
+Apnea control (LEDGER G5): event-locked shuffle — event windows of subject A paired with event-free windows
+time-aligned to A's event times in subject B, to separate coupling from a shared response to events.
 
 ## 5. Hypotheses (primary, confirmatory)
 
@@ -124,3 +143,4 @@ Old numbers appear only in the "then vs now" column with their source.
 
 ## Changelog
 - v0 (2026-12-09): draft for owner review.
+- v0.1 (2026-12-09): baselines B4–B6, E0/E4b/E5d/E6/E7, matched-FPR power, physiology datasets P1–P8 from LEDGER.
