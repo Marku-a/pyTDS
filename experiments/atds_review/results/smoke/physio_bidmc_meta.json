@@ -1,0 +1,170 @@
+{
+ "dataset": "bidmc",
+ "git_head": "8524d0efc82160e6cf76b5a69e2dd80f8d9161a9",
+ "command": "experiments/atds_review/physio_extra.py --smoke",
+ "wall_time_s": 37.43719959259033,
+ "K": 19,
+ "fs": 125.0,
+ "limit_s": 60.0,
+ "x": "ECG II (1-40 Hz)",
+ "y": "PLETH (0.5-10 Hz)",
+ "reference": "R peak -> PPG foot (100-500 ms), as P4",
+ "ref_tol_s": 0.1,
+ "records": [
+  "bidmc01",
+  "bidmc02",
+  "bidmc03",
+  "bidmc04"
+ ],
+ "skipped": {},
+ "selection": {
+  "n_listed": 53
+ },
+ "record_info": {
+  "bidmc01": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 729,
+   "median_rr_s": 0.656
+  },
+  "bidmc02": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 730,
+   "median_rr_s": 0.656
+  },
+  "bidmc03": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 619,
+   "median_rr_s": 0.784
+  },
+  "bidmc04": {
+   "channels": [
+    "II",
+    "PLETH"
+   ],
+   "fs0": 125.0,
+   "dur_s": 480.0,
+   "nan_longest_s": {
+    "II": 0.0,
+    "PLETH": 0.0
+   },
+   "n_beats": 817,
+   "median_rr_s": 0.632
+  }
+ },
+ "params": {
+  "published": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 125,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 511,
+   "step": 255,
+   "max_lag": 255,
+   "tolerance": 9,
+   "window_s": 4.088,
+   "step_s": 2.04,
+   "max_lag_s": 2.04,
+   "tolerance_s": 0.072,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 766,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 6.128,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 511,
+   "step": 255,
+   "max_lag": 41,
+   "tolerance": 125,
+   "window_s": 4.088,
+   "step_s": 2.04,
+   "max_lag_s": 0.328,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 511,
+   "step": 255,
+   "max_lag": 41,
+   "tolerance": 0,
+   "window_s": 4.088,
+   "step_s": 2.04,
+   "max_lag_s": 0.328,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 511,
+   "step": 255,
+   "max_lag": 41,
+   "tolerance": 0,
+   "window_s": 4.088,
+   "step_s": 2.04,
+   "max_lag_s": 0.328,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "RECORDS": 424,
+  "bidmc01.hea": 595,
+  "bidmc01.dat": 600010,
+  "bidmc02.hea": 598,
+  "bidmc02.dat": 600010,
+  "bidmc03.hea": 665,
+  "bidmc03.dat": 720012,
+  "bidmc04.hea": 659,
+  "bidmc04.dat": 720012
+ },
+ "total_bytes": 2642985,
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params",
+ "preprocessing": "wfdb read of bidmcNN (II, PLETH), first 8 min, 125 Hz; NaN gaps <= 2 s interpolated; ECG band-pass 1-40 Hz, PPG 0.5-10 Hz (4th order Butterworth, filtfilt)"
+}

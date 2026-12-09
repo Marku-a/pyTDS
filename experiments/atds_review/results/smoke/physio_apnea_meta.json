@@ -1,0 +1,138 @@
+{
+ "dataset": "apnea",
+ "git_head": "8524d0efc82160e6cf76b5a69e2dd80f8d9161a9",
+ "command": "experiments/atds_review/physio_extra.py --smoke",
+ "wall_time_s": 109.64155340194702,
+ "K": 19,
+ "fs": 8.0,
+ "limit_s": 120.0,
+ "x": "breathing envelope",
+ "y": "SpO2",
+ "reference": "(a) median per-event SpO2-minimum minus envelope-minimum time; ref2 = (b) event-period xcorr lag",
+ "ref_tol_s": 5.0,
+ "records": [
+  "ucddb002",
+  "ucddb003",
+  "ucddb005"
+ ],
+ "skipped": {
+  "ucddb006": "SpO2 invalid gap 361 s > 300 s"
+ },
+ "selection": {
+  "n_records_listed": 25
+ },
+ "record_info": {
+  "ucddb002": {
+   "dur_s": 22470.0,
+   "n_events": 124,
+   "n_events_ref": 124,
+   "spo2_nan_longest_s": 36.375,
+   "spo2_nan_frac": 0.0016188251001335112,
+   "event_mask_frac": 0.29127725856697817
+  },
+  "ucddb003": {
+   "dur_s": 26478.0,
+   "n_events": 305,
+   "n_events_ref": 305,
+   "spo2_nan_longest_s": 17.375,
+   "spo2_nan_frac": 0.0006562051514464839,
+   "event_mask_frac": 0.49546793564468616
+  },
+  "ucddb005": {
+   "dur_s": 24798.0,
+   "n_events": 57,
+   "n_events_ref": 57,
+   "spo2_nan_longest_s": 162.125,
+   "spo2_nan_frac": 0.006744495523832567,
+   "event_mask_frac": 0.14323735785143962
+  }
+ },
+ "params": {
+  "published": {
+   "window": 480,
+   "step": 240,
+   "max_lag": 240,
+   "tolerance": 8,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 960,
+   "step": 480,
+   "max_lag": 479,
+   "tolerance": 16,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.875,
+   "tolerance_s": 2.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 480,
+   "step": 240,
+   "max_lag": 240,
+   "tolerance": 44,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 5.5,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 960,
+   "step": 480,
+   "max_lag": 479,
+   "tolerance": 8,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.875,
+   "tolerance_s": 1.0,
+   "window_capped": true,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 2874,
+   "step": 1437,
+   "max_lag": 1436,
+   "tolerance": 259,
+   "window_s": 359.25,
+   "step_s": 179.625,
+   "max_lag_s": 179.5,
+   "tolerance_s": 32.375,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 960,
+   "step": 480,
+   "max_lag": 479,
+   "tolerance": 90,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.875,
+   "tolerance_s": 11.25,
+   "window_capped": true,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "ucddb002.rec": 28765440,
+  "ucddb002_respevt.txt": 9960,
+  "ucddb003.rec": 33895680,
+  "ucddb003_respevt.txt": 24448,
+  "ucddb005.rec": 31745280,
+  "ucddb005_respevt.txt": 4624,
+  "ucddb006.rec": 31065600,
+  "ucddb006_respevt.txt": 17328
+ },
+ "total_bytes": 125528360,
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params",
+ "preprocessing": "Flow band-pass 0.05-2 Hz, envelope sqrt(movmean(flow^2, 4 s)); SpO2 <50 or >100 -> NaN -> linear interpolation of gaps <= 300 s (longer: record dropped); 300-s moving average removed from both; 8 Hz; events +-30 s"
+}

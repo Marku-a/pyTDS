@@ -1,0 +1,163 @@
+{
+ "dataset": "prcp",
+ "git_head": "8524d0efc82160e6cf76b5a69e2dd80f8d9161a9",
+ "command": "experiments/atds_review/physio_extra.py --smoke",
+ "wall_time_s": 10.259493350982666,
+ "K": 19,
+ "fs": 4.0,
+ "limit_s": 120.0,
+ "x": "SBP",
+ "y": "RR",
+ "reference": "beat-domain xcorr SBP_n vs RR_{n+j}, j = 0..5, lag * median RR",
+ "ref_tol_s": 1.0,
+ "records": [
+  "12726",
+  "12734",
+  "12744",
+  "12754"
+ ],
+ "skipped": {},
+ "selection": {},
+ "record_info": {
+  "12726": {
+   "dur_s": 3300.0,
+   "n_qrs": 3649,
+   "frac_sbp_rejected": 0.0,
+   "frac_rr_rejected": 0.002467105263157854,
+   "median_rr_s": 0.9080000000000155,
+   "ref_lag_beats": 4,
+   "ref_r_max": 0.3067903385460983,
+   "n_stand_episodes": 2
+  },
+  "12734": {
+   "dur_s": 3300.0,
+   "n_qrs": 3270,
+   "frac_sbp_rejected": 0.0,
+   "frac_rr_rejected": 0.018660140715815232,
+   "median_rr_s": 1.0,
+   "ref_lag_beats": 1,
+   "ref_r_max": 0.2547580541427835,
+   "n_stand_episodes": 2
+  },
+  "12744": {
+   "dur_s": 3720.0,
+   "n_qrs": 4946,
+   "frac_sbp_rejected": 0.00041562759767244106,
+   "frac_rr_rejected": 0.0004044489383215888,
+   "median_rr_s": 0.7599999999999909,
+   "ref_lag_beats": 3,
+   "ref_r_max": 0.21334849151585147,
+   "n_stand_episodes": 2
+  },
+  "12754": {
+   "dur_s": 3480.0,
+   "n_qrs": 5223,
+   "frac_sbp_rejected": 0.0,
+   "frac_rr_rejected": 0.0,
+   "median_rr_s": 0.6680000000000064,
+   "ref_lag_beats": 2,
+   "ref_r_max": 0.1594039042787074,
+   "n_stand_episodes": 2
+  }
+ },
+ "params": {
+  "published": {
+   "window": 240,
+   "step": 120,
+   "max_lag": 120,
+   "tolerance": 4,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 480,
+   "step": 240,
+   "max_lag": 239,
+   "tolerance": 8,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.75,
+   "tolerance_s": 2.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 240,
+   "step": 120,
+   "max_lag": 120,
+   "tolerance": 19,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 4.75,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 480,
+   "step": 240,
+   "max_lag": 239,
+   "tolerance": 4,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.75,
+   "tolerance_s": 1.0,
+   "window_capped": true,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 615,
+   "step": 307,
+   "max_lag": 307,
+   "tolerance": 51,
+   "window_s": 153.75,
+   "step_s": 76.75,
+   "max_lag_s": 76.75,
+   "tolerance_s": 12.75,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 480,
+   "step": 240,
+   "max_lag": 239,
+   "tolerance": 41,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.75,
+   "tolerance_s": 10.25,
+   "window_capped": true,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "12726.hea": 307,
+  "12726.dat": 4950000,
+  "12726.wabp": 50824,
+  "12726.wqrs": 57120,
+  "12726.anI": 698,
+  "12734.hea": 299,
+  "12734.dat": 4950000,
+  "12734.wabp": 45522,
+  "12734.wqrs": 52372,
+  "12734.anI": 554,
+  "12744.hea": 304,
+  "12744.dat": 5580000,
+  "12744.wabp": 67552,
+  "12744.wqrs": 79220,
+  "12744.anI": 728,
+  "12754.hea": 302,
+  "12754.dat": 5220000,
+  "12754.wabp": 71346,
+  "12754.wqrs": 83584,
+  "12754.anI": 672
+ },
+ "total_bytes": 21211404,
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params",
+ "preprocessing": "SBP per pulse (wabp onsets), RR from wqrs, outlier rejection, interpolated to 4 Hz, 60-s moving average removed"
+}

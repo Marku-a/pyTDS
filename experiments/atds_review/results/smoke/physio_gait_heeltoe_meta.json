@@ -1,0 +1,141 @@
+{
+ "dataset": "gait_heeltoe",
+ "git_head": "8524d0efc82160e6cf76b5a69e2dd80f8d9161a9",
+ "command": "experiments/atds_review/physio_extra.py --smoke",
+ "wall_time_s": 5.91281533241272,
+ "K": 19,
+ "fs": 100.0,
+ "limit_s": 60.0,
+ "x": "left heel sensor",
+ "y": "left toe sensor",
+ "reference": "median heel-sensor rise -> toe-sensor rise within stance (20 % of sensor max), mod stride",
+ "ref_tol_s": 0.05,
+ "records": [
+  "GaCo01_01",
+  "GaCo02_01",
+  "GaPt03_01",
+  "GaPt04_01"
+ ],
+ "skipped": {},
+ "selection": {
+  "n_first_trials": 165
+ },
+ "record_info": {
+  "GaCo01_01": {
+   "n_strides": 99,
+   "stride_s": 1.22,
+   "dur_s": 121.19
+  },
+  "GaCo02_01": {
+   "n_strides": 111,
+   "stride_s": 1.1,
+   "dur_s": 121.19
+  },
+  "GaPt03_01": {
+   "n_strides": 81,
+   "stride_s": 1.535,
+   "dur_s": 121.19
+  },
+  "GaPt04_01": {
+   "n_strides": 93,
+   "stride_s": 1.275,
+   "dur_s": 121.19
+  }
+ },
+ "params": {
+  "published": {
+   "window": 6000,
+   "step": 3000,
+   "max_lag": 3000,
+   "tolerance": 100,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 730,
+   "step": 365,
+   "max_lag": 364,
+   "tolerance": 12,
+   "window_s": 7.3,
+   "step_s": 3.65,
+   "max_lag_s": 3.64,
+   "tolerance_s": 0.12,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 6000,
+   "step": 3000,
+   "max_lag": 3000,
+   "tolerance": 750,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 7.5,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 730,
+   "step": 365,
+   "max_lag": 62,
+   "tolerance": 100,
+   "window_s": 7.3,
+   "step_s": 3.65,
+   "max_lag_s": 0.62,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 730,
+   "step": 365,
+   "max_lag": 62,
+   "tolerance": 3,
+   "window_s": 7.3,
+   "step_s": 3.65,
+   "max_lag_s": 0.62,
+   "tolerance_s": 0.03,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 730,
+   "step": 365,
+   "max_lag": 62,
+   "tolerance": 3,
+   "window_s": 7.3,
+   "step_s": 3.65,
+   "max_lag_s": 0.62,
+   "tolerance_s": 0.03,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "GaCo01_01.txt": 1116032,
+  "GaCo02_01.txt": 1058168,
+  "GaPt03_01.txt": 1118496,
+  "GaPt04_01.txt": 1150901
+ },
+ "total_bytes": 4443597,
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params",
+ "preprocessing": "z-score only, 100 Hz, first trial _01 of every subject (Ga/Ju/Si); heel/toe sensor = earliest/latest rise after left heel strike (median over subjects)",
+ "heel_sensor_L": 1,
+ "toe_sensor_L": 8,
+ "median_rise_offset_per_sensor_samples": [
+  0.0,
+  1.5,
+  1.5,
+  14.5,
+  10.5,
+  19.5,
+  18.0,
+  28.0
+ ]
+}
