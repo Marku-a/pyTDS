@@ -1,0 +1,29 @@
+{
+  "git_head": "e8834d06a0dd6a50113ce7278b2f83de52c09d36",
+  "command": "/usr/local/bin/python synthetic_extra.py --smoke --jobs 4 --only S7",
+  "wall_time_s": 0.9,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S7",
+  "smoke": true,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 4,
+  "T": 4000,
+  "H": [
+    0.75
+  ],
+  "a": 0.2,
+  "d": 20,
+  "B": 100,
+  "cal_realisations": 10,
+  "hit": "median stable tau within +-2 of -d",
+  "seeds": "stable_seed(S7,H,coupled,rep); calibration stable_seed(S7cal,H,i)"
+}

@@ -1,0 +1,25 @@
+{
+  "git_head": "e8834d06a0dd6a50113ce7278b2f83de52c09d36",
+  "command": "/usr/local/bin/python synthetic_extra.py --smoke --jobs 4",
+  "wall_time_s": 6.8,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S9",
+  "smoke": true,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 4,
+  "T": 4000,
+  "a": 0.3,
+  "B": 100,
+  "cal_realisations": 10,
+  "note": "one parameter set per 4-signal system (calibration cohort of 10 systems, all pairs); delay_hit = within +-max(1, tc/2) of -d (S1 rule), delay_hit_pm2 stricter",
+  "seeds": "stable_seed(S9,coupled,rep); calibration stable_seed(S9cal,i)"
+}

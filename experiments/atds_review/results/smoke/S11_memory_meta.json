@@ -1,0 +1,30 @@
+{
+  "git_head": "e8834d06a0dd6a50113ce7278b2f83de52c09d36",
+  "command": "/usr/local/bin/python synthetic_extra.py --smoke --jobs 4",
+  "wall_time_s": 1.6,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S11",
+  "smoke": true,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 4,
+  "T": 4000,
+  "a": 0.3,
+  "d": 5,
+  "tc": [
+    4,
+    16
+  ],
+  "B": 100,
+  "cal_realisations": 10,
+  "note": "params from whole-record calibration; halves scored separately (T/2 samples each) with the same params; delay hit = median stable tau within +-2 of -5",
+  "seeds": "stable_seed(S11,coupled,rep); calibration stable_seed(S11cal,i)"
+}
