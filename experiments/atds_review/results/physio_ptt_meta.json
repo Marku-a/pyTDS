@@ -1,0 +1,956 @@
+{
+ "dataset": "ptt",
+ "git_head": "0eef10a8afe9d5566f49f2bbf38039d9e15212e5",
+ "command": "experiments/atds_review/physio.py --datasets ptt,treadmill --jobs 4",
+ "wall_time_s": 1237.363647222519,
+ "K": 99,
+ "fs": 125.0,
+ "limit_s": 60.0,
+ "x": "ecg",
+ "y": "pleth_1",
+ "records": [
+  "s1_run",
+  "s1_sit",
+  "s1_walk",
+  "s2_run",
+  "s2_sit",
+  "s2_walk",
+  "s3_run",
+  "s3_sit",
+  "s3_walk",
+  "s4_run",
+  "s4_sit",
+  "s4_walk",
+  "s5_run",
+  "s5_sit",
+  "s5_walk",
+  "s6_run",
+  "s6_sit",
+  "s6_walk",
+  "s7_run",
+  "s7_sit",
+  "s7_walk",
+  "s8_run",
+  "s8_sit",
+  "s8_walk",
+  "s9_run",
+  "s9_sit",
+  "s9_walk",
+  "s10_run",
+  "s10_sit",
+  "s10_walk",
+  "s11_run",
+  "s11_sit",
+  "s11_walk",
+  "s12_run",
+  "s12_sit",
+  "s12_walk",
+  "s13_run",
+  "s13_sit",
+  "s13_walk",
+  "s14_run",
+  "s14_sit",
+  "s14_walk",
+  "s15_run",
+  "s15_sit",
+  "s15_walk",
+  "s16_run",
+  "s16_sit",
+  "s16_walk",
+  "s17_run",
+  "s17_sit",
+  "s17_walk",
+  "s18_run",
+  "s18_sit",
+  "s18_walk",
+  "s19_run",
+  "s19_sit",
+  "s19_walk",
+  "s20_run",
+  "s20_sit",
+  "s20_walk",
+  "s21_run",
+  "s21_sit",
+  "s21_walk",
+  "s22_run",
+  "s22_sit",
+  "s22_walk"
+ ],
+ "skipped": {},
+ "selection": {},
+ "record_info": {
+  "s1_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 671,
+   "dur_s": 490.552
+  },
+  "s1_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 613,
+   "dur_s": 508.056
+  },
+  "s1_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 771,
+   "dur_s": 491.808
+  },
+  "s2_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 1092,
+   "dur_s": 493.16
+  },
+  "s2_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 990,
+   "dur_s": 492.416
+  },
+  "s2_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 1055,
+   "dur_s": 493.728
+  },
+  "s3_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 689,
+   "dur_s": 487.456
+  },
+  "s3_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 603,
+   "dur_s": 492.304
+  },
+  "s3_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 704,
+   "dur_s": 493.176
+  },
+  "s4_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 737,
+   "dur_s": 491.496
+  },
+  "s4_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 681,
+   "dur_s": 493.912
+  },
+  "s4_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 736,
+   "dur_s": 506.408
+  },
+  "s5_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 862,
+   "dur_s": 551.312
+  },
+  "s5_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 636,
+   "dur_s": 494.392
+  },
+  "s5_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 748,
+   "dur_s": 491.688
+  },
+  "s6_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 745,
+   "dur_s": 497.44
+  },
+  "s6_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 643,
+   "dur_s": 499.008
+  },
+  "s6_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 721,
+   "dur_s": 515.36
+  },
+  "s7_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 693,
+   "dur_s": 497.256
+  },
+  "s7_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 543,
+   "dur_s": 506.016
+  },
+  "s7_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 638,
+   "dur_s": 491.952
+  },
+  "s8_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 730,
+   "dur_s": 485.088
+  },
+  "s8_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 699,
+   "dur_s": 489.544
+  },
+  "s8_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 713,
+   "dur_s": 487.296
+  },
+  "s9_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 671,
+   "dur_s": 488.496
+  },
+  "s9_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 556,
+   "dur_s": 486.84
+  },
+  "s9_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 621,
+   "dur_s": 487.472
+  },
+  "s10_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 828,
+   "dur_s": 485.632
+  },
+  "s10_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 603,
+   "dur_s": 485.688
+  },
+  "s10_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 708,
+   "dur_s": 485.72
+  },
+  "s11_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 720,
+   "dur_s": 493.784
+  },
+  "s11_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 587,
+   "dur_s": 487.176
+  },
+  "s11_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 675,
+   "dur_s": 486.536
+  },
+  "s12_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 744,
+   "dur_s": 484.672
+  },
+  "s12_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 588,
+   "dur_s": 485.92
+  },
+  "s12_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 719,
+   "dur_s": 485.776
+  },
+  "s13_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 706,
+   "dur_s": 486.232
+  },
+  "s13_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 616,
+   "dur_s": 487.096
+  },
+  "s13_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 685,
+   "dur_s": 486.88
+  },
+  "s14_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 583,
+   "dur_s": 487.624
+  },
+  "s14_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 445,
+   "dur_s": 496.152
+  },
+  "s14_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 543,
+   "dur_s": 487.688
+  },
+  "s15_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 835,
+   "dur_s": 495.0
+  },
+  "s15_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 684,
+   "dur_s": 484.376
+  },
+  "s15_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 821,
+   "dur_s": 484.568
+  },
+  "s16_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 611,
+   "dur_s": 494.0
+  },
+  "s16_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 524,
+   "dur_s": 487.992
+  },
+  "s16_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 592,
+   "dur_s": 487.272
+  },
+  "s17_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 795,
+   "dur_s": 484.92
+  },
+  "s17_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 622,
+   "dur_s": 485.88
+  },
+  "s17_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 750,
+   "dur_s": 485.088
+  },
+  "s18_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 731,
+   "dur_s": 484.256
+  },
+  "s18_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 617,
+   "dur_s": 484.544
+  },
+  "s18_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 773,
+   "dur_s": 485.256
+  },
+  "s19_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 819,
+   "dur_s": 484.76
+  },
+  "s19_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 678,
+   "dur_s": 499.192
+  },
+  "s19_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 771,
+   "dur_s": 492.528
+  },
+  "s20_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 755,
+   "dur_s": 497.368
+  },
+  "s20_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 645,
+   "dur_s": 495.448
+  },
+  "s20_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 702,
+   "dur_s": 484.52
+  },
+  "s21_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 746,
+   "dur_s": 485.064
+  },
+  "s21_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 632,
+   "dur_s": 489.88
+  },
+  "s21_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 745,
+   "dur_s": 486.392
+  },
+  "s22_run": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 794,
+   "dur_s": 489.352
+  },
+  "s22_sit": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 657,
+   "dur_s": 485.272
+  },
+  "s22_walk": {
+   "channels": [
+    "ecg",
+    "pleth_1"
+   ],
+   "fs0": 500.0,
+   "n_beats": 780,
+   "dur_s": 485.32
+  }
+ },
+ "params": {
+  "published": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 125,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 936,
+   "step": 468,
+   "max_lag": 467,
+   "tolerance": 16,
+   "window_s": 7.488,
+   "step_s": 3.744,
+   "max_lag_s": 3.736,
+   "tolerance_s": 0.128,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 7500,
+   "step": 3750,
+   "max_lag": 3750,
+   "tolerance": 800,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 6.4,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 936,
+   "step": 468,
+   "max_lag": 467,
+   "tolerance": 125,
+   "window_s": 7.488,
+   "step_s": 3.744,
+   "max_lag_s": 3.736,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 936,
+   "step": 468,
+   "max_lag": 467,
+   "tolerance": 82,
+   "window_s": 7.488,
+   "step_s": 3.744,
+   "max_lag_s": 3.736,
+   "tolerance_s": 0.656,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 936,
+   "step": 468,
+   "max_lag": 467,
+   "tolerance": 82,
+   "window_s": 7.488,
+   "step_s": 3.744,
+   "max_lag_s": 3.736,
+   "tolerance_s": 0.656,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "RECORDS": 523,
+  "s1_run.hea": 1534,
+  "s1_run.dat": 6622398,
+  "s1_run.atr": 1320,
+  "s1_sit.hea": 1532,
+  "s1_sit.dat": 6858702,
+  "s1_sit.atr": 1228,
+  "s1_walk.hea": 1543,
+  "s1_walk.dat": 6639354,
+  "s1_walk.atr": 1536,
+  "s2_run.hea": 1528,
+  "s2_run.dat": 6657606,
+  "s2_run.atr": 2298,
+  "s2_sit.hea": 1530,
+  "s2_sit.dat": 6647562,
+  "s2_sit.atr": 1984,
+  "s2_walk.hea": 1535,
+  "s2_walk.dat": 6665328,
+  "s2_walk.atr": 2148,
+  "s3_run.hea": 1527,
+  "s3_run.dat": 6580629,
+  "s3_run.atr": 1378,
+  "s3_sit.hea": 1523,
+  "s3_sit.dat": 6646023,
+  "s3_sit.atr": 1208,
+  "s3_walk.hea": 1542,
+  "s3_walk.dat": 6657849,
+  "s3_walk.atr": 1408,
+  "s4_run.hea": 1531,
+  "s4_run.dat": 6635196,
+  "s4_run.atr": 1478,
+  "s4_sit.hea": 1536,
+  "s4_sit.dat": 6667812,
+  "s4_sit.atr": 1364,
+  "s4_walk.hea": 1540,
+  "s4_walk.dat": 6836427,
+  "s4_walk.atr": 1476,
+  "s5_run.hea": 1527,
+  "s5_run.dat": 7442712,
+  "s5_run.atr": 1728,
+  "s5_sit.hea": 1525,
+  "s5_sit.dat": 6674292,
+  "s5_sit.atr": 1278,
+  "s5_walk.hea": 1541,
+  "s5_walk.dat": 6637734,
+  "s5_walk.atr": 1498,
+  "s6_run.hea": 1516,
+  "s6_run.dat": 6715386,
+  "s6_run.atr": 1492,
+  "s6_sit.hea": 1532,
+  "s6_sit.dat": 6736554,
+  "s6_sit.atr": 1288,
+  "s6_walk.hea": 1547,
+  "s6_walk.dat": 6957306,
+  "s6_walk.atr": 1446,
+  "s7_run.hea": 1520,
+  "s7_run.dat": 6712902,
+  "s7_run.atr": 1378,
+  "s7_sit.hea": 1532,
+  "s7_sit.dat": 6831162,
+  "s7_sit.atr": 1090,
+  "s7_walk.hea": 1545,
+  "s7_walk.dat": 6641352,
+  "s7_walk.atr": 1278,
+  "s8_run.hea": 1514,
+  "s8_run.dat": 6548661,
+  "s8_run.atr": 1450,
+  "s8_sit.hea": 1530,
+  "s8_sit.dat": 6608790,
+  "s8_sit.atr": 1398,
+  "s8_walk.hea": 1534,
+  "s8_walk.dat": 6578469,
+  "s8_walk.atr": 1428,
+  "s9_run.hea": 1522,
+  "s9_run.dat": 6594615,
+  "s9_run.atr": 1344,
+  "s9_sit.hea": 1515,
+  "s9_sit.dat": 6572259,
+  "s9_sit.atr": 1116,
+  "s9_walk.hea": 1532,
+  "s9_walk.dat": 6580818,
+  "s9_walk.atr": 1242,
+  "s10_run.hea": 1534,
+  "s10_run.dat": 6556005,
+  "s10_run.atr": 1660,
+  "s10_sit.hea": 1553,
+  "s10_sit.dat": 6556761,
+  "s10_sit.atr": 1210,
+  "s10_walk.hea": 1570,
+  "s10_walk.dat": 6557193,
+  "s10_walk.atr": 1418,
+  "s11_run.hea": 1533,
+  "s11_run.dat": 6666057,
+  "s11_run.atr": 1442,
+  "s11_sit.hea": 1542,
+  "s11_sit.dat": 6576849,
+  "s11_sit.atr": 1178,
+  "s11_walk.hea": 1561,
+  "s11_walk.dat": 6568182,
+  "s11_walk.atr": 1354,
+  "s12_run.hea": 1533,
+  "s12_run.dat": 6543072,
+  "s12_run.atr": 1458,
+  "s12_sit.hea": 1543,
+  "s12_sit.dat": 6559920,
+  "s12_sit.atr": 1180,
+  "s12_walk.hea": 1549,
+  "s12_walk.dat": 6557976,
+  "s12_walk.atr": 1422,
+  "s13_run.hea": 1542,
+  "s13_run.dat": 6564105,
+  "s13_run.atr": 1414,
+  "s13_sit.hea": 1549,
+  "s13_sit.dat": 6575742,
+  "s13_sit.atr": 1208,
+  "s13_walk.hea": 1553,
+  "s13_walk.dat": 6572853,
+  "s13_walk.atr": 1370,
+  "s14_run.hea": 1538,
+  "s14_run.dat": 6582897,
+  "s14_run.atr": 1168,
+  "s14_sit.hea": 1555,
+  "s14_sit.dat": 6697971,
+  "s14_sit.atr": 890,
+  "s14_walk.hea": 1553,
+  "s14_walk.dat": 6583707,
+  "s14_walk.atr": 1088,
+  "s15_run.hea": 1552,
+  "s15_run.dat": 6682419,
+  "s15_run.atr": 1674,
+  "s15_sit.hea": 1548,
+  "s15_sit.dat": 6539076,
+  "s15_sit.atr": 1372,
+  "s15_walk.hea": 1571,
+  "s15_walk.dat": 6541668,
+  "s15_walk.atr": 1646,
+  "s16_run.hea": 1539,
+  "s16_run.dat": 6668973,
+  "s16_run.atr": 1214,
+  "s16_sit.hea": 1545,
+  "s16_sit.dat": 6587811,
+  "s16_sit.atr": 1050,
+  "s16_walk.hea": 1560,
+  "s16_walk.dat": 6578145,
+  "s16_walk.atr": 1186,
+  "s17_run.hea": 1540,
+  "s17_run.dat": 6546393,
+  "s17_run.atr": 1592,
+  "s17_sit.hea": 1552,
+  "s17_sit.dat": 6559299,
+  "s17_sit.atr": 1248,
+  "s17_walk.hea": 1563,
+  "s17_walk.dat": 6548607,
+  "s17_walk.atr": 1502,
+  "s18_run.hea": 1543,
+  "s18_run.dat": 6537402,
+  "s18_run.atr": 1456,
+  "s18_sit.hea": 1544,
+  "s18_sit.dat": 6541263,
+  "s18_sit.atr": 1234,
+  "s18_walk.hea": 1556,
+  "s18_walk.dat": 6550929,
+  "s18_walk.atr": 1552,
+  "s19_run.hea": 1536,
+  "s19_run.dat": 6544233,
+  "s19_run.atr": 1640,
+  "s19_sit.hea": 1540,
+  "s19_sit.dat": 6739038,
+  "s19_sit.atr": 1360,
+  "s19_walk.hea": 1559,
+  "s19_walk.dat": 6649101,
+  "s19_walk.atr": 1546,
+  "s20_run.hea": 1537,
+  "s20_run.dat": 6714414,
+  "s20_run.atr": 1504,
+  "s20_sit.hea": 1551,
+  "s20_sit.dat": 6688548,
+  "s20_sit.atr": 1294,
+  "s20_walk.hea": 1552,
+  "s20_walk.dat": 6541020,
+  "s20_walk.atr": 1408,
+  "s21_run.hea": 1542,
+  "s21_run.dat": 6548364,
+  "s21_run.atr": 1494,
+  "s21_sit.hea": 1546,
+  "s21_sit.dat": 6613326,
+  "s21_sit.atr": 1268,
+  "s21_walk.hea": 1578,
+  "s21_walk.dat": 6566211,
+  "s21_walk.atr": 1490,
+  "s22_run.hea": 1531,
+  "s22_run.dat": 6606252,
+  "s22_run.atr": 1592,
+  "s22_sit.hea": 1546,
+  "s22_sit.dat": 6551118,
+  "s22_sit.atr": 1316,
+  "s22_walk.hea": 1567,
+  "s22_walk.dat": 6551766,
+  "s22_walk.atr": 1564
+ },
+ "total_bytes": 438057768,
+ "source": "https://physionet-open.s3.amazonaws.com/pulse-transit-time-ppg/1.1.0/",
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params"
+}
