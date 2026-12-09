@@ -72,13 +72,14 @@ def node_kind(name):
     return "brain" if "_" in name else "organ"
 
 
-def make_settings(subs, caps=()):
+def make_settings(subs, caps=(), stability_anchor="end"):
     X = [s["X"] for s in subs]
     H = [s["stages"] for s in subs]
     cap = stage_window_cap(H, codes=CODES)
-    pa, ia = pyTDS.adaptive_params(X, hypnograms=H, max_window=cap, seed=SEED, return_info=True)
-    pn, inn = pyTDS.adaptive_params(X, seed=SEED, calibrate=False, return_info=True)
-    pub = TDSParams()
+    base = TDSParams(stability_anchor=stability_anchor)
+    pa, ia = pyTDS.adaptive_params(X, hypnograms=H, max_window=cap, seed=SEED, base=base, return_info=True)
+    pn, inn = pyTDS.adaptive_params(X, seed=SEED, calibrate=False, base=base, return_info=True)
+    pub = base
     pc, ic = pyTDS.calibrate_tolerance(pub, _calib_pairs(X), seed=SEED)
     settings = {
         "published": pub,
@@ -88,7 +89,7 @@ def make_settings(subs, caps=()):
         "atds_tol1": replace(pa, tolerance=1),
     }
     for c in caps:
-        pc_, ic_ = pyTDS.adaptive_params(X, hypnograms=H, max_window=int(c), seed=SEED, return_info=True)
+        pc_, ic_ = pyTDS.adaptive_params(X, hypnograms=H, max_window=int(c), seed=SEED, base=base, return_info=True)
         settings[f"atds_cap{int(c)}"] = pc_
     info = {"stage_window_cap": cap, "atds": _clean(ia), "atds_nocap": _clean(inn), "pub_caltol": _clean(ic)}
     return settings, info
@@ -338,6 +339,8 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-subjects", type=int, default=None)
     ap.add_argument("--caps", default="90,120,300,600", help="extra fixed window caps for the sensitivity sweep")
+    ap.add_argument("--stability-anchor", default="end", choices=["end", "any"],
+                    help="stability rule for every setting; 'end' reproduces the MATLAB benchmark (43.6 %%)")
     a = ap.parse_args()
     caps = [int(c) for c in a.caps.split(",") if c]
     t0 = time.time()
@@ -346,7 +349,7 @@ def main():
     names = D.NAMES[_dataset_of(a.cache, subs)]
     P = len(names)
     pairs = list(combinations(range(P), 2))
-    settings, pinfo = make_settings(subs, caps)
+    settings, pinfo = make_settings(subs, caps, a.stability_anchor)
     print("params:", {k: (v.window, v.overlap, v.max_lag, v.tolerance) for k, v in settings.items()},
           "cap", pinfo["stage_window_cap"], f"{time.time() - t0:.0f}s", flush=True)
     G.update(subs=subs, settings=settings, pairs=pairs, n_rot=a.n_rot, n_draws=a.n_draws,
@@ -397,7 +400,7 @@ def main():
 
     out = {
         "cache": os.path.basename(os.path.normpath(a.cache)), "n_subjects": S, "nodes": names,
-        "n_pairs": len(pairs), "n_draws": a.n_draws, "n_rot": a.n_rot,
+        "n_pairs": len(pairs), "n_draws": a.n_draws, "n_rot": a.n_rot, "stability_anchor": a.stability_anchor,
         "subjects": [s["meta"] for s in subs],
         "params": {k: asdict(v) for k, v in settings.items()}, "param_info": pinfo,
         "stage_minutes": np.stack([[(s["stages"] == c).sum() / 60 for c in CODES] for s in subs]).tolist(),

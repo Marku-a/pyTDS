@@ -277,6 +277,24 @@ def test_benchmark():
     assert 0.0 <= score <= 100.0
 
 
+def test_benchmark_matches_matlab():
+    """
+    Ronny's original MATLAB implementation gives TDS = 43.6 % on delta/sigma with the published
+    parameters (60/30/30/1). pyTDS reproduces it with the causal stability rule
+    (stability_anchor="end"): 434 of 997 windows = 43.53 %, i.e. within one window. The default
+    stability_anchor="any" gives 58.07 % and does not match the MATLAB result.
+    """
+    delta, sigma = load_ronny_data()
+    if delta is None:
+        pytest.skip("Benchmark data not found in data/ folder")
+    p = TDSParams(stability_anchor="end")
+    for a, b in ((sigma, delta), (delta, sigma)):
+        score = tds(a, b, p)["score"]
+        n_win = len(tds(a, b, p)["tau"])
+        assert abs(score - 43.6) <= 100.0 / n_win + 1e-9, score
+    assert abs(tds(sigma, delta)["score"] - 43.6) > 10  # the default rule is not the MATLAB rule
+
+
 def test_tds_sign_convention_planted_lead():
     """
     End-to-end pin of the τ sign convention through tds():
