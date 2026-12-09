@@ -34,7 +34,7 @@
   {
    "n": 3,
    "request": "“use stage-matched surrogates across subjects in addition to your rotation null”",
-   "did": "Implemented the stage-matched cross-subject null in the package; both nulls run for every cohort and setting.",
+   "did": "Built a stage-matched cross-subject null (each link tested against the same two signals from different subjects, in the same sleep stage); both nulls run for every cohort and setting.",
    "result": "The two nulls agree: thresholds within about 1.5 TDS points, link counts within 2 links, same conclusions everywhere.",
    "verdict": "Done"
   },
