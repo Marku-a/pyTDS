@@ -1,0 +1,1 @@
+ad-hoc check run in session on 2026-12-09: per record, ECG band-pass 1-40 Hz, PPG 0.5-10 Hz at 125 Hz, R peaks, per-beat argmin/argmax of PPG in [R+50 ms, R+600 ms]; records s10_*, s11_*
