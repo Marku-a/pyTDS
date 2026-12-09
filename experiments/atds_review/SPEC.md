@@ -59,6 +59,20 @@ Garmin runs, BIDMC ICU (not on the mirror), market known-lag controls (Yahoo/Sto
   balanced accuracy of stable labels vs truth; (b) delay step 5 → 15 at T/2: windows to track the new delay.
 - S5 sampling rate: `data/` δ–σ resampled ×0.5, 1, 2, 4 (fs 0.5–4 Hz), sleep limit 120 s in seconds; score, p
   (rotation, K = 199).
+- S7–S11 (added v1.3; the old paper's other signal classes, definitions from `paper/simple/atds_simple.tex`
+  App. E on branch ccr-e180a963-0ftaji; no field limit; same variants/metrics as S1; parameters per cell from 10
+  independent calibration realisations; T = 20 000 unless stated):
+  - S7 fGn (circulant embedding), H ∈ {0.6, 0.75, 0.9}; y = 0.2·x_{t−20} + √(1−0.04)·z (z independent fGn, same H);
+    40 coupled + 40 uncoupled.
+  - S8 rhythms: AR(2) with period 40, pole radius 0.97; y = 0.3·x_{t−d} + √(1−0.09)·z, d ∈ {8, 30}; 30 + 30. Delay
+    beyond half a period (d = 30) is expected to be reported wrong (rhythm lag cap).
+  - S9 mixed speeds: one system of 4 signals, slow pair (τc 32, d 40) and fast pair (τc 2, d 5), a = 0.3; one parameter
+    set per system; AUC and tolerance per pair type; 40 + 40 systems.
+  - S10 networks: 6 AR(1) nodes (τc 8, T = 10 000), 15 candidate links, coupling 0.4; designs (a) 3 disjoint driven
+    links, (b) common driver 0→1 (d 10), 0→2 (d 20) with indirect 1–2; 10 coupled + 10 uncoupled networks per design;
+    rotation null K = 199 per link, BH q = 0.05; true links found, FDP, indirect link reported, false links in
+    uncoupled networks.
+  - S11 changing memory: τc 4 → 16 at T/2, a = 0.3, d = 5; 40 + 40; AUC and delay hit per half.
 - S6 benchmark: `data/` δ–σ with `published` → expect 43.5 % (MATLAB 43.6 %).
 
 **F — other fields** (§2 table): per field, every variant: score, chance95, p (rotation K = 199; IAAFT K = 99),
@@ -128,6 +142,7 @@ TDS but a simpler method does as well".
 
 ## Changelog
 - v0 / v0.1 (2026-12-09): drafts (strong-baseline plan, LEDGER datasets).
+- v1.3 (2026-12-09, before running them): S7–S11 added (old paper's other synthetic signal classes).
 - v1.2 (2026-12-09, before any download of these sets): P7–P10 added (old paper's other physiological datasets).
 - v1.1 (2026-12-09, before any BIDMC data was downloaded): P6 BIDMC added (host now reachable).
 - v1 (2026-12-09): owner redirected the scope to "redo all past aTDS research with a field-appropriate max window";
