@@ -165,7 +165,7 @@ Bold = Holm p < 0.05.
 **Reading:**
 - The calibrated tolerance at the published window improves stage contrasts in 7 of 9 tests and never hurts.
 - aTDS with the 120 s limit improves 1 of 9 and hurts 1 of 9.
-- Without the limit, aTDS is significantly worse in 4 of 9 tests.
+- Without the limit, aTDS is significantly worse in 3 of 9 tests (UCDDB W−DS, CinC LS−DS, CinC W−DS).
 
 **Cap sweep and other notes:**
 - Sleep-EDF LS−DS gain by window cap: 60 s +1.63, 90 s +1.43, 180 s +0.15, 300 s +0.31, uncapped −0.18. Longer windows straddle stage bouts.

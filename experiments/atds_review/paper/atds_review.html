@@ -1180,7 +1180,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <p>The calibrated tolerance at the published window improves stage
 contrasts in 7 of 9 tests and never hurts significantly. aTDS with the
 120 s limit improves 1 of 9 and hurts 1 of 9. Without the limit, aTDS is
-significantly worse in 4 of 9 tests. On Sleep-EDF, the
+significantly worse in 3 of 9 tests. On Sleep-EDF, the
 LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
 gain falls with the window cap: 60 s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.63</mn></mrow><annotation encoding="application/x-tex">+1.63</annotation></semantics></math>,
@@ -1222,7 +1222,7 @@ class="header-section-number">4.0.0.2</span> What fails, and why.</h4>
 <li><p><em>Window–memory mismatch in the other direction.</em> When the
 signals’ memory is long relative to the questions asked of them (sleep
 stages, seasonal regimes), the Bartlett window grows past the duration
-of a stage bout. Without a limit, aTDS was significantly worse in 4 of 9
+of a stage bout. Without a limit, aTDS was significantly worse in 3 of 9
 sleep tests, and the Sleep-EDF cap sweep shows the gain disappearing
 beyond about 90 s. A field limit is then required, and the limit, not
 the Bartlett rule, sets the window.</p></li>

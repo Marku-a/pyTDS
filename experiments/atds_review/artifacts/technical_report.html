@@ -291,7 +291,7 @@ html { scroll-padding-top: 24px; }
       <tr><td>CinC 2018</td><td>REM−DS (82)</td><td class="n">0.99</td><td>+0.18, 0.45</td><td>−0.23</td><td>−0.20</td><td>+0.01, 1.0</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Bold = Holm p &lt; 0.05. The REPORT text says aTDS without a limit is significantly worse in 4 of 9 tests; its table bolds 3 (UCDDB W−DS, CinC LS−DS, CinC W−DS). Both are shown as given.</p>
+  <p class="note">Bold = Holm p &lt; 0.05. aTDS without a limit is significantly worse in 3 of 9 tests (UCDDB W−DS, CinC LS−DS, CinC W−DS).</p>
   <ul class="limits">
     <li><b>Cap sweep</b> (Sleep-EDF LS−DS gain by window cap): 60 s +1.63, 90 s +1.43, 180 s +0.15, 300 s +0.31, uncapped −0.18. Longer windows straddle stage bouts.</li>
     <li>Published and aTDS dz on Sleep-EDF and UCDDB reproduce the earlier sleep-network results exactly.</li>
@@ -433,7 +433,7 @@ if (f3) {
   const lo = -2.1, hi = 2.1, cols = ["var(--v1)", "var(--atds)", "var(--fixed)"], names = ["tolerance only", "aTDS 120 s", "aTDS no limit"];
   const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
   f3.innerHTML = SL.map(([n, a, b, c, s]) => `<div class="dr"><span>${n}</span><div class="trk"><span class="z" style="left:${pos(0, lo, hi)}"></span>${[a, b, c].map((v, k) => `<i style="left:${pos(v, lo, hi)};border-color:${cols[k]};background:${s[k] ? cols[k] : "var(--surface)"}" title="${names[k]}: ${sgn(v)}"></i>`).join("")}</div><span class="v">${sgn(a)}</span></div>`).join("")
-    + ticks(lo, hi, [-2, -1, 0, 1, 2], t => (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(t)) ;
+    + ticks(lo, hi, [-2, -1, 0, 1, 2], t => (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(t));
 }
 
 // Then vs now (REPORT §7; personal-name source label replaced by SLEEP)
