@@ -14,7 +14,7 @@ FIXED = TDSParams()
 def score(x, y, p):
     tau, _, _ = time_delay_interaction(x, y, p)
     lab = stable_label(tau, p)
-    return float(tds_score(lab)), tau, lab
+    return float(tds_score(lab, p)), tau, lab
 
 def auc(pos, neg):
     pos, neg = np.asarray(pos), np.asarray(neg)

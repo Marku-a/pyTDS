@@ -23,7 +23,7 @@ is the signals; the longest plausible delay `d_max` is optional.
 | Step | `L // 2` |
 | Lag range | `(L − 1) // 2`, capped at half the shortest detected rhythm period |
 | Tolerance | largest tol with mean + 2 SE of the chance score ≤ 5 %, chance score from circularly rotated copies pooled over all available recordings |
-| Stability rule | unchanged: 4 of 5 windows |
+| Stability rule | unchanged: a window is stable if it belongs to a group of 5 consecutive windows in which at least 4 delays agree within the tolerance (pyTDS default `stability_anchor="any"`) |
 
 The base code is `experiments/atds_code/adaptive.py` (copied from branch
 `claude/practical-mccarthy-n2mec6`, where it was written). The v2.1 changes
@@ -96,3 +96,20 @@ Approved as an idea by the AI referee (see `REVIEW.md`); not yet reviewed by a h
 cohorts with cross-subject, stage-matched surrogates; coupling that switches
 with the regime; stronger common drivers. See "Not tested here" and "Next
 steps" in the brief.
+
+## Revision, 10 December 2026 (pyTDS 0.3.0)
+
+All experiments were rerun on pyTDS 0.3.0 with its default `"any"` stability rule.
+Every result file is identical to the approved version, so the figures and tables
+are unchanged. Text corrections: the 43.6 % EEG reference value (not reproducible)
+was replaced by 58.1 % (this rule) and 41.9 % (Bartsch's TDS.m); the stability rule
+is described more precisely; a revision note was added to both pages.
+`experiments/tests.py` now passes the parameters to `tds_score`.
+
+`centred_rule_check/` keeps the robustness check with pyTDS's optional centred rule
+(`stability_anchor="center"`, Bartsch / TDS.m): the result files and the page text
+revised for that rule. With it the calibrated tolerances roughly double, aTDS still
+clearly beats the published setting and finds the right delay in all 90 pairs of
+Figure 4, but its lead over the hand-rescaled setting at r = 8 is no longer significant.
+To rebuild that version, copy its `results/*.json` and `page_source/*` over the main
+ones and run the two build scripts.

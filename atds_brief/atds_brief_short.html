@@ -131,14 +131,14 @@ ol.steps { margin: 4px 0; padding-left: 1.3em; display: grid; gap: 3px; }
 
 <main>
 <header>
-  <div class="eyebrow">Idea for review · Asaf Markuza · November 2026</div>
+  <div class="eyebrow">Idea for review · Asaf Markuza · November 2026 · revised 10 December 2026 (pyTDS 0.3.0)</div>
   <h1>Adaptive TDS: Time Delay Stability that sets its own parameters</h1>
   <p class="lede">TDS needs a window, a lag range and a tolerance, and for a new system nobody knows the right values. aTDS takes only the signals and measures all three from them.</p>
 </header>
 
 <section>
   <h2>1 · The problem</h2>
-  <p>Time Delay Stability (Bashan et al. 2012) links two signals when the delay τ₀ that best aligns them stays nearly constant from window to window: a window counts as stable when 4 of 5 neighbouring delays agree within a tolerance, and the TDS score is the share of stable windows.</p>
+  <p>Time Delay Stability (Bashan et al. 2012) links two signals when the delay τ₀ that best aligns them stays nearly constant from window to window: a window counts as stable when it belongs to a group of 5 consecutive windows in which at least 4 delays agree within a tolerance (so a whole stable segment is counted), and the TDS score is the share of stable windows. All results were rerun on pyTDS 0.3.0 and are unchanged.</p>
   <p>The published setting, window 60, lag ±30, tolerance ±1, was chosen for 1&#8209;Hz sleep recordings and is counted in samples. For a slower system, or the same system recorded faster, the same numbers mean something else, and TDS can miss a coupling that is plainly there.</p>
   <figure>
     <div class="fig-title">Figure 1 · One coupled pair, two parameter sets</div>

@@ -24,14 +24,15 @@ pre.algo .c { color: var(--ink-3); }
 
 <main>
 <header>
-  <div class="eyebrow">Idea for review · Asaf Markuza · 31 October 2026</div>
+  <div class="eyebrow">Idea for review · Asaf Markuza · 31 October 2026 · revised 10 December 2026 (pyTDS 0.3.0)</div>
   <h1>Adaptive TDS: Time Delay Stability that chooses its own parameters</h1>
   <p class="lede">TDS needs a window, a lag range and a tolerance, and nobody knows the right values for a new system. aTDS measures them from the signals. This brief tests each of the three rules against signals whose coupling and delay are known. It does not yet show whether aTDS changes or sharpens sleep-stage contrasts in real sleep networks; that is untested.</p>
+  <p class="verdict"><b>Revision, 10 December 2026.</b> Rerun on pyTDS 0.3.0 with its default stability rule, which counts the whole stable segment: a window is stable if it belongs to a group of 5 consecutive windows in which at least 4 delays agree within the tolerance. All results are identical to the earlier version. Robustness check: with the optional centred rule of Bartsch's TDS.m, which labels only the middle window of each group, the calibrated tolerances roughly double; aTDS still clearly beats the published setting and still reports the right delay in all 90 pairs of Figure 4, but its lead over the hand-rescaled setting at r = 8 is no longer significant. The EEG reference value has been corrected.</p>
 </header>
 
 <section>
   <h2>The idea</h2>
-  <p>Time Delay Stability (Bashan et al. 2012) links two signals when the delay τ₀ that best aligns them stays nearly constant over consecutive windows. A window counts as stable when at least 4 of 5 neighbouring delays agree within a tolerance. The TDS score is the percentage of stable windows.</p>
+  <p>Time Delay Stability (Bashan et al. 2012) links two signals when the delay τ₀ that best aligns them stays nearly constant over consecutive windows. A window counts as stable when it belongs to a group of 5 consecutive windows in which at least 4 delays agree within a tolerance, so a whole stable segment is counted, including its first and last windows. The TDS score is the percentage of stable windows.</p>
   <p>The result depends on three numbers: the <b>window</b>, the <b>lag range</b> searched and the <b>tolerance</b>. The published values (60 / ±30 / ±1 samples) were chosen for 1&#8209;Hz sleep recordings. They are counted in samples, so they mean something different for every system and every sampling rate. For a new system they are a guess.</p>
   <div class="claim">
     <p><strong>aTDS: you give it the signals, and it sets all three numbers itself.</strong></p>
@@ -166,7 +167,7 @@ pre.algo .c { color: var(--ink-3); }
   <dl class="status">
     <dt>Known answer</dt><dd>Most tests use synthetic signals that we generate ourselves. We decide whether a pair is coupled, and with what delay, so we can check whether a method gets it right. One test uses a real EEG pair, where only detection can be checked.</dd>
     <dt>Coupled / uncoupled pair</dt><dd>A coupled pair: y copies part of x with a delay d, y(t) = c · x(t − d) + noise, with coupling strength c between 0 and 1. An uncoupled pair is generated the same way with c = 0, so y has no link to x. Each test scores many coupled and many uncoupled pairs.</dd>
-    <dt>TDS score</dt><dd>The percentage of windows labelled stable (4 of 5 neighbouring delays agree within the tolerance). A score well above the chance score of the same data indicates a stable delay, and so coupling. The score alone says nothing about whether the delay is right (Figure 4), and aTDS scores are not comparable with published TDS scores.</dd>
+    <dt>TDS score</dt><dd>The percentage of windows labelled stable (the window belongs to a group of 5 consecutive windows in which at least 4 delays agree within the tolerance). A score well above the chance score of the same data indicates a stable delay, and so coupling. The score alone says nothing about whether the delay is right (Figure 4), and aTDS scores are not comparable with published TDS scores.</dd>
     <dt>Chance score</dt><dd>The TDS score a pair gets when the coupling is destroyed by rotating y in time (its end wraps to its start). It tells how high a score luck alone gives. "Chance" in the tables is the mean over many uncoupled pairs or rotated copies; "95th pct" is the value only 5 % of them exceed.</dd>
     <dt>AUC</dt><dd>How well the TDS score separates coupled from uncoupled pairs: the probability that a randomly chosen coupled pair scores higher than a randomly chosen uncoupled one. 1 = always (perfect), 0.5 = no better than a coin flip. Example: AUC 0.9 means a coupled pair outscores an uncoupled one 9 times out of 10.</dd>
     <dt>Delay found</dt><dd>The share of coupled pairs for which the method reports the right delay: at least 3 stable windows, and the median τ₀ of those windows within 10 % of the true delay (at least ±1 sample).</dd>
@@ -196,7 +197,7 @@ pre.algo .c { color: var(--ink-3); }
     <dt>fGn (long memory)</dt><dd>Fractional Gaussian noise: memory that fades slowly, like heart rate or EEG power. Its Hurst exponent H (0.5 = no memory, closer to 1 = long memory) equals the DFA exponent α used in physiology.</dd>
     <dt>AR(2) (rhythm)</dt><dd>A noisy oscillator with a period of about 40 samples, like breathing.</dd>
     <dt>Rulkov neurons</dt><dd>A standard model of two bursting neurons; neuron 0 drives neuron 1 with a delay.</dd>
-    <dt>EEG pair</dt><dd>Real sleep EEG δ- and σ-band power of one night at 1 Hz, from the pyTDS repository. The original MATLAB result on it, 43.6 %, is reproduced by pyTDS only with the causal stability anchor (43.5 %); the default anchor, used everywhere else in this brief, gives 58.1 %.</dd>
+    <dt>EEG pair</dt><dd>Real sleep EEG δ- and σ-band power of one night at 1 Hz, from the pyTDS repository. On the whole record the fixed 60 / ±30 / ±1 setting gives 58.1 % with the rule used throughout this brief. Bartsch's TDS.m, which labels only the middle window of each group, gives 41.9 % (pyTDS's optional centred rule: 42.0 %).</dd>
   </dl>
   <h3>Other terms</h3>
   <dl class="status">
@@ -329,7 +330,7 @@ pre.algo .c { color: var(--ink-3); }
       </tbody>
     </table>
   </div>
-  <p class="verdict">Long-memory signals: fractional Gaussian noise with Hurst exponent H (DFA α = H), 40 + 40 pairs. Rhythms: noisy AR(2) oscillators, 30 + 30 pairs. Rulkov: two Rulkov map neurons, neuron 1 driven by neuron 0 with the given delay (coupling 0.12 vs 0), 20 + 20 pairs. Changing dynamics, mixed system and fast–slow pair: 40 + 40. Intervals in brackets are bootstrap 95 %. The EEG reference value 43.6 % from the original MATLAB code is reproduced by pyTDS only with the causal stability anchor (43.5 % on the whole record); every other result on this page uses the default anchor.</p>
+  <p class="verdict">Long-memory signals: fractional Gaussian noise with Hurst exponent H (DFA α = H), 40 + 40 pairs. Rhythms: noisy AR(2) oscillators, 30 + 30 pairs. Rulkov: two Rulkov map neurons, neuron 1 driven by neuron 0 with the given delay (coupling 0.12 vs 0), 20 + 20 pairs. Changing dynamics, mixed system and fast–slow pair: 40 + 40. Intervals in brackets are bootstrap 95 %. Every result on this page uses the default stability rule of pyTDS 0.3.0 (whole stable segments counted).</p>
 
   <figure>
     <div class="fig-title">Table 3 · Links in a network: a per-link test with false-discovery-rate control</div>
@@ -406,7 +407,7 @@ pre.algo .c { color: var(--ink-3); }
     <p><b>Signals.</b> AR(1): x has correlation time τ<sub>c</sub> (φ = e<sup>−1/τc</sup>), z-scored; the coupled partner is y(t) = c · x(t − d) + √(1 − c²) · η(t), where η is an independent AR(1) process with the same τ<sub>c</sub>; uncoupled pairs use c = 0. Long memory: fractional Gaussian noise (exact circulant-embedding method) with Hurst exponent H. Rhythms: AR(2) with period 40 and pole radius 0.97. Rulkov: two Rulkov maps, neuron 1 driven by neuron 0 through delayed diffusive coupling. Changing dynamics: two AR(1) halves with τ<sub>c</sub> 4 and 16. Real data: the δ and σ power series in <code>pyTDS/data</code>. Records are 20 000 samples long unless stated (30 000 in Figures 1, 2 and 5; 40 000 in Figure 3b; 6 000 for Rulkov; 10 000 in Table 3). Every pair has its own fixed random seed.</p>
     <p><b>aTDS v2.1.</b> As in the algorithm section, with two changes made in this revision: the minimum window is 61 samples (was 20), optionally max(61, 2·d<sub>max</sub> + 1), and the tolerance is the largest value for which the mean chance score plus 2 standard errors, over rotations pooled across all available training recordings, stays ≤ 5 % (was: the mean over 20 rotations of one recording). In every figure and table, aTDS sets its parameters on separate training data that are not scored: 5 training pairs in the synthetic tests, the first half of the record for the EEG pair. In Table 3 the calibration is label-free on the scored network itself (rotations only, no knowledge of which links are true), as it would be in a real analysis.</p>
     <p><b>Baselines.</b> Published: window 60, step 30, lag ±30 (±29 effective), tolerance ±1. Rescaled by hand: window 60r, step 30r, lag ±30r, tolerance ±r, using the true slow-down factor r. Oracle: windows 30–1 920 × tolerances 0–135, chosen by AUC on 20 + 20 labelled training pairs.</p>
-    <p><b>TDS.</b> pyTDS, circular cross-correlation, z-scored windows, τ₀ = lag of the largest |C(τ)|, stability rule 4 of 5 windows, default (non-causal) stability anchor.</p>
+    <p><b>TDS.</b> pyTDS, circular cross-correlation, z-scored windows, τ₀ = lag of the largest |C(τ)|, stability rule: a window is stable if it belongs to a group of 5 consecutive windows in which at least 4 delays agree within the tolerance (pyTDS 0.3.0 default, <code>stability_anchor="any"</code>).</p>
     <p><b>Statistics.</b> AUC: probability that a coupled pair outscores an uncoupled one. Intervals: 1 000 bootstrap resamples of the pairs (paired across methods for differences); Wilson intervals for shares. Equivalence: two one-sided tests, i.e. the 90 % interval of the AUC difference inside ±0.05. Delay found: at least 3 stable windows and their median τ₀ within 10 % (at least ±1 sample) of the true delay. Network links: p = (1 + number of rotations scoring at least the real score) / 1 000, Benjamini–Hochberg at q = 0.05. Rulkov delay: median τ₀ of the stable windows, as for all other rows.</p>
     <p><b>Scope.</b> Synthetic signals with known answers and one real benchmark pair. No staged sleep cohort and no cross-subject surrogates.</p>
   </div>
