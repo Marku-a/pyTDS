@@ -1,159 +1,217 @@
 # aTDS re-evaluation: report (branch `ccr-ad593f4c-l8ax8p`, pyTDS master code)
 
+Revised after three blind reviews (REVIEWS.md). Every number below was computed in this session on master's
+pyTDS (`adaptive_params`, `TDSParams(fs, max_window_seconds)`); the command is given in §1. Old numbers appear
+only in the then-vs-now table (§7), with their source.
+
 ## Bottom line
 
-**aTDS does not work as a general replacement for published TDS. It helps in one situation: when the
-signals change more slowly than the fixed published window can resolve.** That covers slow synthetic
-signals, gait stride series where published TDS gets only 3 windows, and the hydrology record. Even
-there, a one-parameter rescaled window (window = 30 × Bartlett factor) does as well, and whole-record
-cross-correlation (xcorr) does as well or better. When the published settings already fit the signal
-(beat-level cardiac data, Fantasia, PTT), aTDS is equal or slightly worse. aTDS is worse on treadmill
-exercise and on the energy dataset. In sleep networks, the field-specific window limit (120 s) makes
-aTDS sharpen stage contrasts on Sleep-EDF. The calibrated tolerance alone, at the published 60 s
-window, does as well or better. The part of aTDS that carries its value is therefore the
-**null-calibrated tolerance**, not the adaptive window.
+**aTDS does not work as a general improvement on TDS. It works only when the published window is too short
+for the signals' memory**: slow synthetic signals, long-memory noise, slow pairs in mixed cohorts, and gait
+records where published TDS gets ≤ 4 windows and scores 0 by construction. **In each of those cases, a
+one-parameter rescaled window or plain cross-correlation does as well.** When the published settings
+already fit the signals, aTDS is equal or slightly worse: beat-level cardiac data, Fantasia, PTT, the non-physiological
+fields. It is clearly worse on treadmill exercise (a misspecified negative control) and on the energy series.
 
-Publishable? Not as "aTDS outperforms TDS". Possibly as an honest methods note: "When is windowed TDS
-needed, and how to set its scale". The main claims would be the scale rule and the calibrated tolerance
-as a significance-aware stability criterion, with the negative results reported (see §6).
+In sleep networks, the field-specific 120 s limit is needed: without it aTDS is significantly worse on
+UCDDB and CinC. Even with the limit, aTDS improves stage contrasts in only 1 of 9 Holm-corrected tests
+and loses in 1. The component that holds up in sleep is the **null-calibrated tolerance on its own, at the
+published 60 s window: 7 of 9 tests improve**. On synthetic data the same tolerance lowers AUC, so its value
+is setting-specific.
 
-Everything below was computed in this session on master's pyTDS (`adaptive_params`, `TDSParams`), with
-the command shown. Old numbers appear only in the then-vs-now table, with their source.
+The decisive test of whether windowed TDS adds anything over simpler estimators gives a negative answer
+(S12, time-varying delay). Sliding-window cross-correlation with a 5-window median filter tracks a changing
+delay better than every TDS variant in 18 of 18 cells. Windowed |r| detects intermittent coupling better than
+the TDS stability label in 6 of 6.
+
+**Publishable?** Not as "aTDS improves TDS". The evidence supports at most a methods/negative-results note
+(Paper, §8): (i) TDS needs a window long enough for the signals' memory, and a Bartlett-scaled window is a
+sufficient rule; (ii) a null-calibrated tolerance sharpens sleep-stage contrasts at fixed window; (iii)
+whole-record and sliding-window cross-correlation match or beat TDS on every known-answer test here.
 
 ## 1. What ran on which data
 
 | Block | Data | Command | Result files |
 |---|---|---|---|
 | Synthetic S1–S6 | AR slow-down, null AR(φ), Rulkov maps, delay switch, δ–σ EEG pair resampled, MATLAB benchmark (data/) | `python experiments/atds_review/synthetic.py --jobs 4 [--only Sx]` | results/S1–S6_*.csv |
-| Synthetic S7–S11 | fGn long memory, shared rhythm, mixed time scales, coupling-memory halves (S10 network: running) | `python experiments/atds_review/synthetic_extra.py --jobs 2/4 [--only Sx]` | results/S7–S11_*.csv |
-| Fields | 8 non-physiological systems: hydrology hourly + daily (airGR), electricity vs temperature (Victoria), Beijing air quality, Jena weather, ENSO→temperature (climate), Box–Jenkins gas furnace, WTI→gasoline | `python experiments/atds_review/fields.py --jobs 4` | results/fields.csv |
-| Physiology P2–P5 | Fantasia (resp→HR), CEBS (ECG→SCG), PTT-PPG (ECG→PPG), treadmill CPET (speed→HR) | `python experiments/atds_review/physio.py --datasets ...` | results/physio_{fantasia,cebs,ptt,treadmill}_* |
-| Physiology P6–P10 | BIDMC (ECG→PPG), gait PD (L/R stride, heel/toe), CVES (ABP/CO2→CBFV), prcp (posture), UCDDB apnea (breathing→SpO2) | `python experiments/atds_review/physio_extra.py --datasets bidmc,gait,cves,prcp,apnea --jobs 2` | results/physio_*_* |
-| Sleep networks | Sleep-EDF SC (78 nights; 37 with all stages), UCDDB (25), CinC 2018 (stage and apnea cohorts) | `python experiments/atds_review/sleep.py analyse <cohort> --workers 4` | results/sleep_*.json |
-| Verdicts | Holm-corrected SPEC §6 rule | `python experiments/atds_review/verdict.py`; `python experiments/atds_review/sleep_verdict.py` | results/verdict_physio.csv, verdict_sleep.csv |
-| Figures | all of the above | `python experiments/atds_review/figures.py` | paper/figures/*.png |
+| Synthetic S7–S11 | fGn long memory, shared rhythm, mixed time scales, changing memory | `python experiments/atds_review/synthetic_extra.py --jobs 2/4 [--only Sx]` | results/S7–S11_*.csv |
+| Synthetic S12 | time-varying delay (step, ramp, intermittent), TDS vs sliding-window xcorr (SPEC v1.4, added after review, before running) | `python experiments/atds_review/synthetic_s12.py --jobs 2` | results/S12_timevarying*.csv |
+| Fields | 8 non-physiological systems (hydrology hourly/daily, electricity–temperature, Beijing air, Jena weather, ENSO–temperature, Box–Jenkins gas furnace, WTI–gasoline) | `python experiments/atds_review/fields.py --jobs 4` | results/fields.csv |
+| Physiology P2–P5 | Fantasia, CEBS, PTT-PPG, treadmill CPET | `python experiments/atds_review/physio.py --datasets fantasia,cebs,ptt,treadmill --jobs 4` | results/physio_{fantasia,cebs,ptt,treadmill}_* |
+| Physiology P6–P10 | BIDMC, gait in PD, CVES, prcp, UCDDB apnea | `python experiments/atds_review/physio_extra.py --datasets bidmc,gait,cves,prcp,apnea --jobs 2` | results/physio_*_* |
+| Sleep networks | Sleep-EDF SC (78 nights), UCDDB (25), CinC 2018 stage cohort (AHI < 5) | `python experiments/atds_review/sleep.py analyse <cohort> --workers 4` | results/sleep_*.json |
+| Verdicts | SPEC §6 rule, Holm | `python experiments/atds_review/verdict.py`; `python experiments/atds_review/sleep_verdict.py` | results/verdict_physio.csv, verdict_sleep.csv |
+| Figures | all | `python experiments/atds_review/figures.py` | paper/figures/*.png |
 
-Variants: `published` (physiology: 60/30/30 s window/step/lag and ±1 s tolerance; fields: pyTDS
-defaults); `tol_only` (published window, calibrated tolerance); `win_only` (aTDS window, published
-tolerance); `rescaled` (window 30·B, tolerance max(1, L/60)); `atds_nolimit`; `atds_limit` (aTDS with
-the field's `max_window_seconds`); `xcorr` (whole-record max |r| within the max lag). Field limits are
-fixed in SPEC §2 *before* results: sleep 120 s, Fantasia 300 s, beat-level cardiac 60 s, treadmill
-180 s, gait 60 s, CVES 300 s, prcp 120 s, apnea 120 s, hydrology/energy/air/Jena 91 d, climate,
-furnace and WTI none.
+**Variants.**
+- `published`: physiology uses 60/30/30 s window/step/lag and a ±1 s tolerance; fields use the pyTDS defaults.
+- `tol_only` / `pub_caltol`: published window with the calibrated tolerance.
+- `win_only`: aTDS window with the published tolerance.
+- `rescaled`: window 30·B, tolerance max(1, L/60). B is aTDS's own Bartlett factor, so this is not an independent estimate.
+- `atds_nolimit`; `atds_limit` (aTDS with the field's `max_window_seconds`).
+- `xcorr`: whole-record max |r|. Caveat: in the synthetic scripts it used `atds_nolimit`'s max lag (fixed in S12).
+
+**Stability rule.** `stability_anchor="end"` reproduces MATLAB. It leaves the first 4 windows unlabelled, so the score can be at most (n − 4)/n, and a record with ≤ 4 windows scores 0.
+
+**Field limits** were set in SPEC §2 before any results:
+
+| Setting | Limit | Source | Binds? |
+|---|---|---|---|
+| Sleep | 120 s | old cap sweep on Sleep-EDF (RONNY; disclosed, not blind) | yes |
+| Fantasia | 300 s | Task Force 1996 (short-term HRV stationarity; not delay-specific) | yes |
+| CVES | 300 s | Claassen 2016 (TFA segment length) | yes |
+| Beat-level cardiac | 60 s | none | no (aTDS window 0.7–7.5 s) |
+| Gait | 60 s | none | no |
+| Treadmill | 180 s | none | yes |
+| prcp | 120 s | none | yes |
+| Apnea | 120 s | none (inherited from sleep) | yes |
+| Hydrology, energy, air, Jena | 91 d | none | partly |
+| Climate, furnace, WTI | no limit | — | — |
 
 ## 2. Synthetic known-answer results (AUC coupled vs uncoupled, 95 % bootstrap CI)
 
-- **Slow signals (S1, H2):** published AUC falls from 1.00 at r = 1 to 0.63 at r = 4 and 0.54 at
-  r = 16. aTDS gives 1.00 / 0.93 / 0.79. The gain at r = 4 is ΔAUC +0.30 [0.22, 0.38]; at r = 8, +0.26
-  [0.16, 0.35]; at r = 16, +0.25 [0.15, 0.35]. **H2 holds.** The gain comes from the window: win_only
-  and rescaled reach 0.98 at r = 4, and the calibrated tolerance *lowers* AUC (tol_only < published at
-  r = 2, ΔAUC −0.10 [−0.16, −0.04]). xcorr = 1.00 at every r.
-- **False positives (S2, H1):** every TDS variant has FPR ≤ 0.05 under both the rotation and IAAFT nulls,
-  for φ = 0.5 to 0.999 (max 0.07, Wilson upper bound ≤ 0.137). The raw aTDS score under the null is about
-  4–5 %, against 0.2–1 % for published. Raw aTDS scores are therefore not comparable to published TDS
-  scores; they must be read against a null. The rotation null for xcorr is anticonservative at φ ≥ 0.99
-  (FPR 0.13–0.17).
-- **Rulkov maps (S3):** published = 1.00 at delays 8 and 16, but 0.44 at delay 32 (outside its ±30
-  lag). aTDS = 0.77 / 0.96 / 0.99. At delay 8 the rhythm-based lag cap (13) costs aTDS AUC 0.23.
-- **Delay switch (S4):** aTDS tracks a changed delay in 64 % of runs, against 18 % for published.
-  Window-level balanced accuracy is weak for every variant (0.51 vs 0.62).
-- **Sampling rate (S5, δ–σ EEG):** every variant is significant against rotation (p = 0.005). Published
-  in seconds is 55 → 41 % from 0.5 to 4 Hz. aTDS without the limit hits the 10 % record cap (L ≈ 1760 s)
-  and scores 83–88 %, but its null 95th percentile is 8–12 %. With the 120 s limit it scores 72–74 %.
-- **Benchmark (S6):** MATLAB 43.6 % is reproduced as 43.531 % with `stability_anchor="end"`. The
-  default "any" gives 58.07 %.
-- **Long memory, rhythms, mixed scales, memory (S7–S9, S11):** aTDS beats published only when the
-  window has to grow (fGn H = 0.9: 0.89 vs 0.43; shared rhythm d = 8: 0.93 vs 0.47; slow pair in a
-  mixed cohort: 0.77 vs 0.62). One window per cohort did not hurt the fast pair (1.00). xcorr ≥ 0.98
-  everywhere. At rhythm delay 30, every method mislocates the delay (aliasing or antiphase).
+- **Slow signals (S1, H2 holds):**
+  - Published AUC falls from 1.00 (r = 1) to 0.63 (r = 4) and 0.54 (r = 16). aTDS gives 1.00 / 0.93 / 0.79.
+  - Gain vs published: +0.30 [0.22, 0.38] at r = 4, +0.26 [0.16, 0.35] at r = 8, +0.25 [0.15, 0.35] at r = 16.
+  - The window carries the gain: win_only and rescaled reach 0.98 at r = 4.
+  - The calibrated tolerance *lowers* AUC: tol_only at r = 2 is −0.10 [−0.16, −0.04].
+  - xcorr = 1.00 at every r.
+- **False positives (S2, H1):**
+  - Point FPR ≤ 0.05 for every TDS variant, for φ = 0.5–0.999 under both nulls. The one exception is tol_only, rotation null, φ = 0.999: 0.07.
+  - Literal H1 (Wilson upper ≤ 0.075) fails narrowly for several variants, e.g. atds_nolimit at φ = 0.9: upper bound 0.085, point 0.03.
+  - Raw aTDS scores under the null are 4–5 %, vs 0.2–1 % for published. They must be read against a null, not against published thresholds.
+  - xcorr's rotation FPR is 0.13–0.17 at φ ≥ 0.99.
+  - IAAFT size was checked only on Gaussian AR data.
+- **Rulkov (S3):**
+  - Published = 1.00 at delays 8 and 16, but 0.44 at delay 32, which is outside its ±30 lag.
+  - aTDS = 0.77 / 0.96 / 0.99; xcorr, rescaled and win_only also detect delay 32.
+  - At delay 8 the true delay is inside aTDS's rhythm lag cap (13). The AUC loss comes from uncoupled pairs scoring as stable (11.0 % vs 2.3 % for rescaled).
+- **Delay switch (S4):** no evidence of tracking. "Tracked" was judged against each variant's own tolerance (±54 samples for aTDS). rescaled and win_only tie aTDS at 64 %. Superseded by S12.
+- **Time-varying delay (S12, new; common max lag 40, common hit tolerance ±2):**
+  - TDS per-window τ is, by construction, the windowed xcorr argmax.
+  - A 5-window running median of windowed xcorr beats TDS's per-window delay in all 18 scenario × c × variant cells (Holm p = 0.006 each). Example, step at c = 0.6: aTDS 0.963 vs median-filtered xcorr 0.997 of windows within ±2.
+  - Restricted to stable windows, TDS is accurate (rescaled 0.999 at c = 0.6), but it covers only 0.89 of windows.
+  - Intermittent coupling, coupled vs uncoupled windows: AUC with the stability label is 0.50–0.86. Windowed |r| gives 0.52–0.95 and is better in all 6 tests (Holm p = 0.002).
+  - **TDS adds no detectable value over sliding-window xcorr on this test (E14).**
+- **Sampling rate (S5, δ–σ EEG):**
+  - Every variant is significant vs rotation (p = 0.005).
+  - Published (in seconds) gives 55.1 / 43.5 / 40.9 / 40.5 % at 0.5 / 1 / 2 / 4 Hz.
+  - aTDS without the limit hits the 10 % record cap (L = 2324 s at 0.5 Hz, about 1760–1790 s at 1–4 Hz). It scores 83.3–87.9 %, at or near the (n − 4)/n ceiling of 29/33 windows, so the contrast is largely a window-count artefact. Its null 95th percentile is 8.3–12.5 %.
+  - With the 120 s limit, aTDS scores 71.5–73.7 %.
+- **Benchmark (S6):** 43.531 % with anchor "end" (MATLAB 43.6 %); 58.07 % with "any".
+- **S7–S9, S11:** aTDS beats published only when the window must grow: fGn H = 0.9 0.89 vs 0.43; rhythm d = 8 0.93 vs 0.47; slow pair 0.77 vs 0.62. rescaled matches aTDS, and xcorr ≥ 0.98 everywhere. At rhythm d = 30, xcorr and the aTDS variants mislocate the delay because their max lag (20) is below 30; rescaled (lag 157) finds 30 in 23 % of runs.
 
 ## 3. Non-physiological fields (H6, descriptive)
 
 | Field | Expected lag | Published | aTDS (limit if any) | xcorr | Note |
 |---|---|---|---|---|---|
-| Hydrology hourly | 1–24 h | 10 h, p_IAAFT 0.27 (n.s.) | 10 h, p 0.01; tolerance ±134 h | 8 h | aTDS significant, but with a very wide tolerance |
-| Hydrology daily | 0–3 d | 2 d ✓ | 2 d ✓ | 2 d ✓ | all agree |
-| Electricity vs temperature | 0–2 h | 0 h, n.s. | no stable windows (tolerance calibrated to 0) | n.s. | nobody detects coupling |
-| Air quality (wind→PM2.5) | 0–12 h | none | none | 0 h, n.s. | only 5410 gap-free samples |
-| Jena weather | −1..1 h | 0 ✓ | 0 ✓ | 0 ✓ | all agree |
+| Hydrology hourly | 1–24 h | 10 h; p_IAAFT 0.27 (n.s.) | 10 h; p 0.01; tolerance ±134 h | 8 h | win_only (±1 h) is already significant (p 0.01): the window, not the tolerance, gives significance |
+| Hydrology daily | 0–3 d | 2 d ✓ | 2 d ✓ | 2 d ✓ | aTDS score 75–81 %, close to the (n − 4)/n ceiling |
+| Electricity–temperature | 0–2 h | 0 h, n.s. | no stable windows (tolerance calibrated to 0) | −1 h, n.s. | diurnal cycle; rotation null not coupling-free |
+| Air (wind→PM2.5) | 0–12 h | none | none | 0 h, n.s. | 5410 gap-free samples only |
+| Jena weather | −1..1 h | 0 ✓ | 0 ✓ | 0 ✓ | — |
 | Climate ENSO→temperature | 1–6 mo | 3 mo ✓ | 1 mo ✓ | 2 mo ✓ | win_only 0 mo ✗ |
-| Gas furnace | 2–6 samples | 5 ✓ | 5 ✓ | 5 ✓ | all agree |
-| WTI→gasoline | 1–2 wk | 0 ✗ | 0 ✗ | 0 ✗ | nobody finds the lead |
+| Gas furnace | 2–6 samples | 5 ✓ | 5 ✓ | 5 ✓ | every variant at the 4/8-window ceiling (50 %) |
+| WTI→gasoline | 1–2 wk | 0 ✗ (significant) | 0 ✗ | 0 ✗ | all significant at the wrong lag |
 
-**Reading:** published has the correct lag in 6 of 8 fields and is significant under IAAFT in 4. aTDS is
-correct and significant in 5 of 8. It never finds a correct lag that published misses. It adds significance on hourly hydrology, at the cost of a ±134 h
-tolerance. It loses the signal on energy. xcorr agrees with TDS on every field.
+**Reading:**
+- Published has the right lag in 6 of 8 fields. It is significant under IAAFT in 5, one of them (WTI) at the wrong lag.
+- aTDS is right and significant in 5 of 8, and never finds a correct lag that published misses.
+- xcorr's lag differs from TDS by 1–2 units in hydrology hourly, energy and climate.
 
-## 4. Physiology (H1, H5; record-cluster bootstrap, Holm over datasets)
+## 4. Physiology (H1, H5; record-cluster bootstrap B = 5000, Holm over 11 datasets)
 
-| Dataset (n) | Published AUC | aTDS AUC | Δ vs published [95 % CI], Holm p | Cross-subject FPR (aTDS) | Delay vs reference |
-|---|---|---|---|---|---|
-| Fantasia resp→HR (40) | 0.998 | 1.000 (limit 300 s) | +0.002, p 1.0 | 0.000 limit / 0.100 nolimit | young > elderly: d published 1.19 [0.62, 1.94], limit 1.00, nolimit 0.96 |
-| CEBS ECG→SCG (40) | 1.000 | 0.976 | −0.024 [−0.075, 0.000], 1.0 | 0.025 | aTDS 100 % within 50 ms, published 87.5 % |
-| PTT ECG→PPG (66) | 1.000 | 0.991 | −0.009 [−0.021, −0.001], 0.23 | 0.015 | all ≈ 0.15 s vs ref 0.31 s; PPG polarity ambiguous (notes/ptt_polarity_check.txt) |
-| BIDMC ECG→PPG (53) | 1.000 | 0.968 | −0.032 [−0.072, −0.001], 0.23 | 0.038 | aTDS −0.06 s vs ref 0.48 s (rhythm lag cap 0.34 s); published 0.42 s |
-| Treadmill speed→HR (197) | 0.589 | 0.497 | **−0.092 [−0.154, −0.034], 0.025** | 0.127 | no direction-correct detection |
-| Gait L/R stride (165) | 0.503 | 0.985 | **+0.482 [0.468, 0.493], <0.001** | 0.036 | published has 3 windows per record |
-| Gait heel/toe (165) | 0.503 | 0.976 | **+0.473 [0.455, 0.489], <0.001** | 0.024 | xcorr 1.00 |
-| CVES ABP→CBFV (23) | 0.880 | 0.928 | +0.048 [−0.050, 0.153], 1.0 | 0.000 | xcorr 0.938 |
-| CVES CO2→CBFV (23) | 0.587 | 0.619 | +0.032, 1.0 | 0.087 | all poor |
-| prcp posture (10) | 0.945 | 1.000 | +0.055 [0.000, 0.195], 1.0 | 0.000 | aTDS stable fraction 35 → 66 % on standing |
-| UCDDB breathing→SpO2 (18) | 0.927 | 0.983 limit / 1.000 nolimit | +0.056 / +0.073 [0.003, 0.154], 0.72 / 0.25 | 0.056 / 0.000 | ref 25.5 s: nolimit 21.0 s (72 % within 5 s), limit 15.1 s, published 8.5 s; the field limit hurts |
-
-**Pre-registered verdict (SPEC §6), literal:** 10/11 datasets fail H1, because the Wilson upper bound of
-the cross-subject FPR is above 0.075. That is mostly a sample-size effect: 0/10 false positives already
-gives an upper bound of 0.278. **Post-hoc reading** (point FPR ≤ 0.05, labelled post hoc):
-- Gait L/R "works": significant gain, and within 0.02 of xcorr.
-- Gait heel/toe "improves TDS, but xcorr does as well".
-- Treadmill: aTDS is significantly worse.
-- Every other dataset: no significant gain.
-
-Caveat: the `win_only` ablation is degenerate on beat-level and gait data. The published ±1 s tolerance
-is at least as large as the aTDS max lag there, so every window is labelled stable
-(notes/findings_physio.md).
-
-## 5. Sleep networks (H4; gain in paired dz over published, metric n_links_sm, Holm over cohorts × contrasts)
-
-| Cohort | Contrast | Published dz | aTDS limit 120 s: gain [CI], Holm p | aTDS stage cap | aTDS no limit | Calibrated tolerance only (60 s) |
+| Dataset (n) | Published AUC | aTDS AUC | Δ vs published [95 % CI], Holm p | aTDS FPR (cross) | aTDS tolerance | Delay vs reference |
 |---|---|---|---|---|---|---|
-| Sleep-EDF (37/36) | LS−DS | 3.57 | **+1.57 [0.56, 2.68], 0.014** | +1.03, n.s. | −0.18 | **+1.63, 0.003** |
-| Sleep-EDF | W−DS | 2.64 | +0.31, n.s. | +0.06 | −0.73 (CI excl. 0, Holm 0.06) | **+1.20, 0.003** |
-| Sleep-EDF | REM−DS | 0.96 | **+1.19 [0.67, 1.99], <0.001** | **+0.90, 0.002** | +0.55, n.s. | **+1.12, <0.001** |
-| UCDDB | … | *running* | | | | |
-| CinC 2018 | … | *queued* | | | | |
+| Fantasia resp→HR (40) | 0.998 | 1.000 (300 s) | +0.002, 1.0 | 0.000 (nolimit 0.100) | ±27 s | young > elderly d: published 1.19 [0.62, 1.94]; limit 1.00; nolimit 0.96 |
+| CEBS ECG→SCG (40) | 1.000 | 0.976 | −0.024 [−0.075, 0.000], 1.0 | 0.025 | — | aTDS 100 % within 50 ms; published 87.5 % |
+| PTT ECG→PPG (66) | 1.000 | 0.991 | −0.009 [−0.021, −0.001], 0.23 | 0.015 | ±0.66 s (ref 0.31 s) | not interpretable: PPG polarity unresolved (checked on 2 subjects) |
+| BIDMC ECG→PPG (53) | 1.000 | 0.968 | −0.032 [−0.072, −0.001], 0.23 | 0.038 | — | ref 0.48 s: aTDS lag cap 0.34 s < ref; within 100 ms 2 % (54 % on the alternate reference); published 55 % (64 %) |
+| Treadmill speed→HR (197) | 0.589 | 0.497 | −0.092 [−0.154, −0.034], 0.025 | 0.127 | — | misspecified: HR follows first-order kinetics, and the shared ramp protocol invalidates the cross-test null (xcorr FPR 0.30–0.44) |
+| Gait L/R (165) | 0.503 | 0.985 | +0.482 [0.468, 0.493], < 0.001 | 0.036 | — | published scores 0 by construction (2.5 windows); aTDS delay wrong (median error 0.52 s) |
+| Gait heel/toe (165) | 0.503 | 0.976 | +0.473 [0.455, 0.489], < 0.001 | 0.024 | — | as above; xcorr 1.00 |
+| CVES ABP→CBFV (23) | 0.880 | 0.928 | +0.048 [−0.050, 0.153], 1.0 | 0.000 | ±7 s | xcorr 0.938 |
+| CVES CO2→CBFV (23) | 0.587 | 0.619 | +0.032, 1.0 | 0.087 | — | all poor |
+| prcp posture (10) | 0.945 | 1.000 | +0.055 [0.000, 0.195], 1.0 | 0.000 | ±11 s (ref 2 s) | shared protocol; stable fraction 35 → 66 % on standing |
+| UCDDB breathing→SpO2 (18) | 0.927 | 0.983 limit / 1.000 nolimit | +0.056 / +0.073 [0.003, 0.154]; Holm 0.72 / 0.25 | 0.056 / 0.000 | ±11 s / ±31 s | ref 25.5 s: within 5 s nolimit 72 %, limit 28 %, published 12 % (ref 2 22.6 s: 72 / 33 / 35 %); the field limit hurts; xcorr 83 % |
 
-Window-cap sweep on Sleep-EDF (LS−DS gain): 60 s +1.63, 90 s +1.43, 180 s +0.15, 300 s +0.31,
-600 s (= no limit) −0.18. Contrasts are sharpest at caps of 1–1.5 min, and the uncapped window erases the
-gain. LOSO stage classification: published 0.754, atds_limit 0.788, atds_nolimit 0.833.
+**Verdict (SPEC §6).**
+- **Literal rule:** 10 of 11 datasets fail H1 (Wilson upper ≤ 0.075). For n ≤ 47 this cannot be met even with 0 false positives, so for Fantasia, CEBS, CVES, prcp and UCDDB the rule was infeasible by design. Treadmill (0.127), Fantasia nolimit (0.100) and gait L/R (0.077) are genuine FPR or near-FPR failures.
+- **Post hoc** (point FPR ≤ 0.05; non-inferiority by CI):
+  - No dataset reaches "works".
+  - Gait L/R and heel/toe: "improves TDS but xcorr does as well or better".
+  - Every other dataset: no significant gain.
+- **Physiological caveats** (physiologist review, accepted):
+  - Cross-subject controls are trivial for periodic signals, so AUCs ≈ 1 do not show coupling detection.
+  - Calibrated tolerances are often wider than the physiological delay.
+  - `win_only` is degenerate on beat-level and gait data (tolerance ≥ max lag).
 
-## 6. Then vs now
+## 5. Sleep networks (H4; gain in paired dz over published, metric n_links_sm, Holm over 3 cohorts × 3 contrasts per variant)
+
+| Cohort | Contrast (n) | Published dz | aTDS limit 120 s: gain [CI], Holm p | aTDS stage cap | aTDS no limit | Calibrated tolerance only, 60 s window |
+|---|---|---|---|---|---|---|
+| Sleep-EDF | LS−DS (37) | 3.57 | +1.57 [0.56, 2.68], 0.050 | +1.03, 0.27 | −0.18 | **+1.63, 0.013** |
+| Sleep-EDF | W−DS (37) | 2.64 | +0.31, 0.60 | +0.06 | −0.73, 0.12 | **+1.20, 0.014** |
+| Sleep-EDF | REM−DS (36) | 0.96 | **+1.19 [0.67, 1.99], < 0.001** | **+0.90, 0.01** | +0.55 | **+1.12, < 0.001** |
+| UCDDB | LS−DS (21) | 3.57 | +1.27 [0.35, 3.38], 0.050 | +1.29, 0.42 | +0.09 | **+0.92, 0.028** |
+| UCDDB | W−DS (20) | 2.40 | +0.40, 0.47 | −0.55 | **−1.81, 0.03** | **+0.91, 0.028** |
+| UCDDB | REM−DS (20) | 1.26 | +0.45, 0.45 | +0.10 | −0.21 | **+0.32, 0.028** |
+| CinC 2018 | LS−DS (92) | 3.19 | +0.16, 0.60 | **−0.68, 0.01** | **−1.03, < 0.001** | **+0.41, 0.024** |
+| CinC 2018 | W−DS (60) | 2.33 | **−0.66 [−1.06, −0.37], < 0.001** | **−1.11, < 0.001** | **−1.50, < 0.001** | −0.09, 1.0 |
+| CinC 2018 | REM−DS (82) | 0.99 | +0.18, 0.45 | −0.23 | −0.20 | +0.01, 1.0 |
+
+Bold = Holm p < 0.05.
+
+**Reading:**
+- The calibrated tolerance at the published window improves stage contrasts in 7 of 9 tests and never hurts.
+- aTDS with the 120 s limit improves 1 of 9 and hurts 1 of 9.
+- Without the limit, aTDS is significantly worse in 4 of 9 tests.
+
+**Cap sweep and other notes:**
+- Sleep-EDF LS−DS gain by window cap: 60 s +1.63, 90 s +1.43, 180 s +0.15, 300 s +0.31, uncapped −0.18. Longer windows straddle stage bouts.
+- Published and aTDS dz on Sleep-EDF and UCDDB reproduce the old RONNY results exactly.
+- The LOSO stage-classification accuracies (published 0.754, atds_limit 0.788, nolimit 0.833) come from different subject sets (n 56/46/36) and are not compared.
+- Not done: link-level drivers, stage purity, null size (E13).
+
+## 6. Blocked / not done
+
+- SHHS (NSRR access) and market data (Yahoo/Stooq blocked): not run.
+- Bashan private cohort, Charité apnea, Garmin runs: dropped by the owner (2026-12-09).
+- Not run (stated as limitations):
+  - rate-matched controls;
+  - all-pairs cross controls;
+  - IAAFT size on nonlinear generators;
+  - n_eff sweep (E8);
+  - limit sweeps outside sleep;
+  - xcorr with a variant-independent lag in S1–S11 (done in S12 only).
+- pyTDS issue reported to the owner and not fixed: windows containing NaN get τ ≈ −max_lag and are labelled stable. The experiments guard against it with `check_finite`.
+- No LaTeX compiler in the container: the paper is delivered as .tex + HTML.
+
+## 7. Then vs now
 
 | Claim | Then (source) | Now (this session) | Status |
 |---|---|---|---|
-| MATLAB benchmark 43.6 % | 43.53 % with anchor "end" (LEDGER A7; WIN/VS sessions) | 43.531 % "end"; 58.07 % "any" (S6) | reproduced |
-| Slow-down AUC fixed vs aTDS at r = 4/8/16 | 0.60/0.349/0.443 vs 0.97/0.914/0.786 (LEDGER B1, WIN cd39491d) | 0.63/0.57/0.54 vs 0.93/0.82/0.79 (S1) | direction reproduced; rescaled matches aTDS (E2 confirmed) |
-| False alarms > 5 % in 7 cases | BRIEF d6f216ae (B9) | 0 of 30 cells > 0.07; all ≤ 0.05 except tol_only at φ 0.999 (0.07) (S2) | not reproduced |
-| Rulkov: only aTDS detects d = 32 | WIN; VS b0dfafa9 (B7) | published 0.44, aTDS 0.99 at d = 32; aTDS worse at d = 8 (0.77) | reproduced, plus a new failure mode |
-| Sampling-rate sweep: fixed 75/58/41/27 %, aTDS 100 % | VS bwyfoc (B12; defaults in samples) | published in seconds 55/44/41/41 %; aTDS no limit 83–88 % (null p95 8–12 %); limit 72–74 % (S5) | old "fixed" collapse was a units artefact |
-| Rain→river hourly: fixed 1.2 %, aTDS 82 % at −10 h | WIN f93fcb45 (C1) | published 0.41 % (lag 10 h, n.s. IAAFT); aTDS 52 % at 10 h (p 0.01, ±134 h tolerance) | reproduced in direction |
-| Heat→electricity: aTDS 100 % at −1 h | WIN f93fcb45 (C3) | aTDS 0 % (no stable windows); nobody detects | **reversed** |
-| ENSO: fixed ✓, aTDS ✗ | WIN (C5) | published 3 mo ✓, aTDS 1 mo ✓ (inside 1–6 mo) | changed (aTDS now correct) |
-| Gas furnace: aTDS worse | WIN (C6) | all 5 samples ✓, equal | not reproduced |
-| WTI: tie, nobody finds lag | WIN (C7) | same | reproduced |
+| MATLAB benchmark 43.6 % | 43.53 % "end" (LEDGER A7; WIN/VS sessions) | 43.531 % "end", 58.07 % "any" (S6) | reproduced |
+| Slow-down AUC fixed vs aTDS, r = 4/8/16 | 0.60/0.349/0.443 vs 0.97/0.914/0.786 (LEDGER B1; WIN cd39491d) | 0.63/0.57/0.54 vs 0.93/0.82/0.79 (S1) | direction reproduced; rescaled = aTDS (E2) |
+| False alarms > 5 % in 7 cases | BRIEF d6f216ae (B9) | point FPR ≤ 0.05 in all TDS cells except one (0.07) (S2) | not reproduced |
+| Rulkov: only aTDS detects d = 32 | WIN; VS b0dfafa9 (B7) | aTDS 0.99, but rescaled, win_only and xcorr also detect it; aTDS worse at d = 8 | partly reproduced; "only aTDS" false |
+| On/off coupling balanced acc. 0.533 → 0.902 | WIN; BRIEF 2d584ba6 (B5) | S4 0.51 → 0.62; S12: windowed xcorr beats TDS | not reproduced |
+| Sampling-rate sweep fixed 75/58/41/27 %, aTDS 100 % | VS bwyfoc (B12; defaults in samples) | published in seconds 55/44/41/41 %; aTDS 83–88 % at the window ceiling | old collapse was a units artefact |
+| Rain→river hourly fixed 1.2 %, aTDS 82 % at −10 h | WIN f93fcb45 (C1) | published 0.41 % (10 h, n.s.); aTDS 52 % (10 h, p 0.01, ±134 h) | direction reproduced; gain is from the window |
+| Heat→electricity aTDS 100 % at −1 h | WIN f93fcb45 (C3) | aTDS 0 %; nobody detects | **reversed** |
+| ENSO: fixed ✓, aTDS ✗ | WIN (C5) | both within 1–6 mo | changed |
+| Gas furnace: aTDS worse | WIN (C6) | all equal, 5 samples | not reproduced |
+| WTI: nobody finds the lag | WIN (C7) | same | reproduced |
 | Jena: calibration failed | WIN (C8) | all lag 0 ✓ | now runs |
-| Fantasia young > elderly d 1.25 → 1.54 | GT; PAPER cec65bfd (D11) | published 1.19, aTDS limit 1.00, nolimit 0.96 | **reversed** (aTDS not better) |
-| BIDMC AUC fixed 0.686 vs aTDS 0.96 | PAPER 1dc0e48b (D13) | published (seconds) 1.000 vs aTDS 0.968 | **reversed** (old "fixed" used sample defaults) |
-| CEBS AUC 0.57 vs 0.97 | PAPER 9bf76b56 (D14) | 1.000 vs 0.976; aTDS delay better (100 % vs 87.5 % within 50 ms) | AUC gain gone; delay gain remains |
+| Nine fields "4 better / 4 tie / 1 worse" | VS cdbfe756 (C10) | 0 better (lag), 5 tie, 1 worse (energy), 2 nobody | **reversed** |
+| Fantasia young > elderly d 1.25 → 1.54 | GT; PAPER cec65bfd (D11) | published 1.19; aTDS 1.00 / 0.96 | **reversed** |
+| BIDMC AUC 0.686 vs 0.96 | PAPER 1dc0e48b (D13) | 1.000 vs 0.968 | **reversed** (old fixed used sample defaults) |
+| CEBS AUC 0.57 vs 0.97 | PAPER 9bf76b56 (D14) | 1.000 vs 0.976; aTDS delay better within 50 ms | AUC gain gone |
 | PTT AUC 0.67 vs 1.00 | PAPER f71a0e1c (D15) | 1.000 vs 0.991 | **reversed** |
-| Treadmill uninformative | GT; PAPER (D12) | redesigned, still uninformative; aTDS worse (−0.09) and FPR 0.13 | confirmed negative |
-| Sleep-EDF LS−DS dz pub/aTDS 3.57/4.60; pub_caltol +1.63 | RONNY 2997f2cc (D1) | 3.57/4.60 (stage cap); +1.63; field limit 120 s +1.57 | reproduced exactly |
-| UCDDB, CinC (D3, D4) | RONNY | *pending* | |
-| Bashan 35-subject cohort, Charité apnea, Garmin runs (D17–D19) | VS sessions | not redone (owner decision 2026-12-09) | — |
-
-## 7. Blocked / not done
-
-- SHHS (NSRR access), market data (Yahoo/Stooq blocked): not run.
-- Bashan private cohort, Charité, Garmin: dropped by the owner.
-- pyTDS issue reported to the owner, not fixed: windows containing NaN get τ ≈ −max_lag and are labelled
-  stable. The experiments guard against it (`check_finite`).
-- No LaTeX compiler in the container: the paper is delivered as .tex + HTML.
+| Treadmill uninformative | GT; PAPER (D12) | still uninformative (misspecified) | confirmed |
+| Sleep-EDF LS−DS dz 3.57/4.60; pub_caltol +1.63 | RONNY 2997f2cc (D1) | 3.57/4.60; +1.63 (Holm 0.013) | reproduced exactly |
+| UCDDB LS−DS 3.57/4.86 (+1.29) | RONNY (D3) | 3.57/4.86 (+1.29, Holm 0.42) | reproduced; n.s. |
+| CinC LS−DS 3.19/2.51 (−0.68) | RONNY (D4) | 3.19/2.51 (−0.68, Holm 0.01) | reproduced |
+| Cap sweep: best ≈ 1–2 min | RONNY (D5) | 60–90 s best on Sleep-EDF | reproduced |
+| RONNY verdict: only the calibrated tolerance at 60 s sharpens | RONNY 3ca21aa9 (F3) | 7/9 significant gains | **confirmed** |
+| Bashan cohort, Charité, Garmin (D17–D19) | VS sessions | not redone (owner decision) | — |
