@@ -103,10 +103,26 @@ def main():
         return "works"
 
     out["verdict"] = out.apply(verdict, axis=1)
+    # Post hoc (after Phase 3 review; labelled post hoc in REPORT): H1 on the point FPR, and rule (c) as
+    # non-inferiority on the CI (lower bound of d >= -0.02) instead of the point estimate.
+    out["H1_point_ok"] = out["fpr"] <= 0.05
+    out["noninf_rescaled_ci"] = out["d_rescaled_lo"] >= -0.02
+    out["noninf_xcorr_ci"] = out["d_xcorr_lo"] >= -0.02
+
+    def verdict_posthoc(x):
+        if not x.H1_point_ok:
+            return "FPR > 0.05"
+        if not x.gain_sig:
+            return "no significant gain over published"
+        if not (x.noninf_rescaled_ci and x.noninf_xcorr_ci):
+            return "improves TDS but a simpler method does as well or better"
+        return "works"
+
+    out["verdict_posthoc"] = out.apply(verdict_posthoc, axis=1)
     out.to_csv(os.path.join(RES, "verdict_physio.csv"), index=False)
     pd.set_option("display.width", 250)
     print(out[["dataset", "variant", "n_records", "auc", "auc_published", "d_published", "d_published_lo",
-               "d_published_hi", "p_published_holm", "d_rescaled", "d_xcorr", "fpr", "fpr_hi", "verdict"]]
+               "d_published_hi", "p_published_holm", "d_rescaled", "d_xcorr", "fpr", "fpr_hi", "verdict", "verdict_posthoc"]]
           .round(3).to_string(index=False))
 
 
