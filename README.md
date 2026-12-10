@@ -22,13 +22,17 @@ For each window of length `L`, compute the circular (PBC) cross-correlation betw
 
 **Step 2 — Stable labeling**
 
-For each group of 5 consecutive τ₀ values, check if at least 4 out of 5 agree on roughly the same lag (within ±1 sample). If yes → those points are **stable** (the coupling is consistent). If no → **unstable**.
+Default (`stability_anchor="center"`, the rule of Bartsch et al. 2015 / Ronny Bartsch's `TDS.m`): for each τ₀ point, take the 5 consecutive values centred on it. The point is **stable** if at least 4 of those 5 lie within ±1 sample of it (i.e. at most one value is more than 1 away). Only the middle point gets the label. The first and last 2 points have no centred window and are not tested.
+
+The older rules remain available: `"any"` labels every point of any 5-point window in which 4 of 5 lie within ±1 of some value, and `"end"` is its causal variant.
 
 **Step 3 — TDS score**
 
 ```
-TDS = (number of stable points / total points) × 100   →   [0%, 100%]
+TDS = (number of stable points / number of tested points) × 100   →   [0%, 100%]
 ```
+
+With `"any"` or `"end"` every point counts as tested.
 
 ---
 
