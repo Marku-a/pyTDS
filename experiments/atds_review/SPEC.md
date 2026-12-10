@@ -109,6 +109,23 @@ gap-free segment.
 - P5 Treadmill: up to 200 tests (selection as the old GT SPEC), speed → HR at 0.5 Hz, **linear detrend only**
   (the old 120-s high-pass removed the ramp — old design flaw); direction-correct detection; cross-test control.
 
+### S12 — time-varying delay, TDS vs windowed baselines (added v1.4, after reviews, before running)
+Reviewer-requested decisive test (LEDGER E14). Can windowed TDS track a delay that changes, better than
+simpler windowed estimators? Generator: AR(1) driver x (φ = 0.9, T = 20 000), y(t) = c·x(t − d(t)) + noise,
+SNR set by c ∈ {0.3, 0.6}. Scenarios: (a) step d 5→15 at T/2; (b) ramp d 5→25 linear; (c) intermittent:
+coupling on/off in blocks of 2 000 samples, d = 10; 50 reps each.
+Methods (each on its own window/step, same windows for the paired comparisons):
+`published`, `rescaled`, `atds_nolimit` TDS (τ per window + stability label), and baselines on the SAME
+windows as each TDS variant: `swxc` = sliding-window xcorr argmax (|r|, same max lag), `swxc_med` = swxc
+followed by a 5-window running median; plus `xcorr` whole record. Common max lag for all methods = 40
+(independent of aTDS's rhythm cap).
+Metrics (fixed now): per-window delay error |τ̂ − d(t_centre)|; hit = error ≤ 2 samples (common tolerance for
+every method, not each variant's own tolerance); (a,b) fraction of windows hit, median error, and tracking
+lag after the step (windows until 3 consecutive hits); (c) window-level AUC of coupled vs uncoupled blocks
+using the stability label for TDS and |r| for swxc. Primary contrast: TDS variant vs its own-window swxc_med
+(paired over reps, bootstrap CI). Holm over scenarios × c within each variant. Interpretation: TDS "adds
+value" only if it beats swxc_med with CI excluding 0.
+
 ## 4. Hypotheses
 
 - H1 (false positives): every aTDS variant has FPR ≤ 0.05 (Wilson upper bound ≤ 0.075) in S2 for φ ≤ 0.999
@@ -141,6 +158,7 @@ TDS but a simpler method does as well".
 `--smoke`. If a full run would exceed 6 h, reps are cut (logged) before results are seen.
 
 ## Changelog
+- v1.4 (2026-12-10, after Phase 3 reviews, before running): S12 time-varying delay vs windowed xcorr baselines (E14).
 - v0 / v0.1 (2026-12-09): drafts (strong-baseline plan, LEDGER datasets).
 - v1.3 (2026-12-09, before running them): S7–S11 added (old paper's other synthetic signal classes).
 - v1.2 (2026-12-09, before any download of these sets): P7–P10 added (old paper's other physiological datasets).
