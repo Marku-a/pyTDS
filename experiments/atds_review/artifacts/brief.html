@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaptive TDS Brief</title>
+<meta name="claude:search" content="Short brief on the re-evaluation of adaptive Time Delay Stability (aTDS): the bottom line, a scorecard of where it helps and where it does not across synthetic, non-physiological, physiological and sleep-network tests, one slow-down chart and the field window limits. Quiet lab-notebook style in IBM Plex; a one-page summary of a negative-results methods study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE work: a short brief that leads with its verdict
+   IDEA a lab notebook entry, ruled tables, one blue (published) and one orange (aTDS)
+   PICTURE one slow-down AUC chart under a scorecard table
+   COLOUR near-white ground, ink, blue published, orange aTDS, green tolerance-only
+   TYPE IBM Plex Serif headings + IBM Plex Sans text + Plex Mono labels
+   LAYOUT one 760px reading column; tables in their own scrollers; stacks on phones */
+:root {
+  --bg: #fbfcfd; --surface: #ffffff; --ink: #12161c; --ink-2: #4a5260; --ink-3: #6f7784;
+  --rule: #dde2e8; --grid: #e9edf1; --accent: #1f5fae; --fixed: #2a78d6; --atds: #eb6834; --v1: #1baf7a;
+  --tint: #eef3f9; --warn: #fdf3e7;
+  --f-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121519; --surface: #181c21; --ink: #eef0f3; --ink-2: #b9c0ca; --ink-3: #8a929e;
+    --rule: #2b3139; --grid: #232830; --accent: #7fb0ec; --fixed: #3987e5; --atds: #d95926; --v1: #199e70;
+    --tint: #1b2430; --warn: #2a2118; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121519; --surface: #181c21; --ink: #eef0f3; --ink-2: #b9c0ca; --ink-3: #8a929e;
+  --rule: #2b3139; --grid: #232830; --accent: #7fb0ec; --fixed: #3987e5; --atds: #d95926; --v1: #199e70;
+  --tint: #1b2430; --warn: #2a2118; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; padding: 40px max(16px, env(safe-area-inset-right, 0px)) 72px max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
+main { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+section { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: 2.1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.4rem; border-top: 1px solid var(--rule); padding-top: 24px; }
+h3 { font-size: 1.05rem; font-family: var(--f-body); font-weight: 600; margin-top: 6px; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 1.12rem; color: var(--ink-2); }
+header { display: grid; gap: 14px; }
+.banner { background: var(--warn); border: 1px solid var(--rule); border-left: 4px solid var(--atds); border-radius: 6px; padding: 10px 14px; font-size: 0.92rem; font-weight: 500; }
+.claim { background: var(--tint); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+.claim p { max-width: none; }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; overflow-wrap: anywhere; }
+figure { margin: 0; display: grid; gap: 10px; }
+.fig-title { font-weight: 600; font-size: 0.98rem; }
+.chart { position: relative; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px 6px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--ink-2); padding: 2px 2px 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 2px solid; }
+.sw.h { background: transparent !important; }
+figcaption { font-size: 0.92rem; color: var(--ink-2); display: grid; gap: 6px; }
+figcaption p { max-width: none; }
+figcaption b { color: var(--ink); }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.85rem; min-width: 100%; }
+th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td:first-child { font-weight: 500; }
+.wrap td { min-width: 7em; }
+table.wide { min-width: 1040px; }
+table.wide td:last-child { min-width: 15em; }
+.axis text { fill: var(--ink-3); font-family: var(--f-mono); font-size: 11px; }
+.axis-label { fill: var(--ink-2); font-family: var(--f-body); font-size: 12px; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.baseline { stroke: var(--ink-3); stroke-width: 1; }
+.direct { font-family: var(--f-body); font-size: 12.5px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+ul.limits { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 68ch; }
+ul.limits li::marker { color: var(--ink-3); }
+.status { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 0.93rem; margin: 0; }
+.status dt { font-family: var(--f-mono); font-size: 0.8rem; color: var(--ink-3); padding-top: 2px; }
+.status dd { margin: 0; color: var(--ink-2); }
+.toc { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.86rem; }
+.toc a { color: var(--accent); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.dots { display: grid; gap: 0; }
+.dr { display: grid; grid-template-columns: minmax(0, 10.5em) minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; font-size: 0.86rem; padding: 5px 0; border-bottom: 1px solid var(--grid); }
+.dr .v { font-family: var(--f-mono); font-size: 0.78rem; color: var(--ink-2); text-align: right; white-space: nowrap; }
+.dr.ax { border-bottom: 0; padding-top: 2px; }
+.trk { position: relative; height: 18px; }
+.trk::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--grid); }
+.trk .z { position: absolute; top: -4px; bottom: -4px; border-left: 1px dashed var(--ink-3); }
+.trk .seg { position: absolute; top: 50%; height: 2px; transform: translateY(-50%); background: var(--ink-3); opacity: .5; }
+.trk i { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid; }
+.ticks { position: relative; height: 16px; font-family: var(--f-mono); font-size: 0.72rem; color: var(--ink-3); }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.note { font-size: 0.85rem; color: var(--ink-3); }
+.refs { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 0.85rem; color: var(--ink-2); }
+footer { font-size: 0.82rem; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 16px; }
+html { scroll-padding-top: 24px; }
+@media (max-width: 600px) {
+  h1 { font-size: 1.75rem; }
+  table { font-size: 13px; }
+  th, td { padding: 5px 6px; }
+  .status { grid-template-columns: minmax(0, 1fr); }
+  .status dd { margin-bottom: 6px; }
+  .dr { grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); }
+  .dr .v { display: none; }
+}
+</style>
+</head>
+<body>
+<main style="max-width:720px;gap:32px">
+<header>
+  <div class="banner">Version 2026-12-10 — re-evaluated on pyTDS master (TDS + aTDS with field-specific max_window_seconds); supersedes earlier version</div>
+  <h1>Adaptive TDS: helps only when the published window is too short</h1>
+  <p class="lede">aTDS was rerun on pyTDS master against published TDS, a one-parameter rescaled window and plain cross-correlation. Most gains claimed in the earlier version of this brief are not reproduced.</p>
+</header>
+
+<section>
+  <div class="claim">
+    <p><strong>aTDS works only when the published window is too short for the signals' memory</strong> (slow synthetic signals, long-memory noise, slow pairs, gait records where published TDS gets ≤ 4 windows and scores 0 by construction). <strong>There, a one-parameter rescaled window or plain cross-correlation does as well.</strong></p>
+    <p>Where the published settings fit, aTDS is equal or slightly worse; it is clearly worse on treadmill exercise (a misspecified control) and the energy series. In sleep networks only the <strong>calibrated tolerance at the published 60 s window</strong> holds up (7 of 9 contrasts improve). In the decisive time-varying-delay test (S12), sliding-window cross-correlation beats every TDS variant.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Scorecard</h2>
+  <div class="tbl"><table class="wrap">
+    <thead><tr><th>Test</th><th>aTDS vs published</th><th>Simpler method</th></tr></thead>
+    <tbody>
+      <tr><td>Synthetic slow-down (S1)</td><td>better: AUC 0.93 vs 0.63 at r = 4, 0.79 vs 0.54 at r = 16</td><td>rescaled and win_only 0.98 at r = 4; xcorr 1.00 at every r</td></tr>
+      <tr><td>Long memory, rhythm, slow pair (S7–S9, S11)</td><td>better only where the window must grow (fGn H = 0.9: 0.89 vs 0.43)</td><td>rescaled matches; xcorr ≥ 0.98</td></tr>
+      <tr><td>Rulkov delay 32 (S3)</td><td>detected (0.99 vs 0.44); worse at delay 8</td><td>rescaled, win_only, xcorr also detect it</td></tr>
+      <tr><td>False positives (S2)</td><td>point FPR ≤ 0.05 in all TDS cells but one (0.07)</td><td>xcorr rotation FPR 0.13–0.17 at φ ≥ 0.99</td></tr>
+      <tr><td><b>S12 time-varying delay</b></td><td>loses in 18 of 18 tracking cells and 6 of 6 detection tests</td><td>median-filtered windowed xcorr and windowed |r| win</td></tr>
+      <tr><td>Fields: hydrology, energy, air, meteorology, climate, gas furnace, oil prices</td><td>right and significant in 5 of 8; never finds a lag published misses; energy worse</td><td>xcorr lag differs by 1–2 units in hydrology hourly, energy and climate</td></tr>
+      <tr><td>Fantasia, CEBS, PTT, BIDMC</td><td>equal or slightly worse (AUC 0.968–1.000 vs 0.998–1.000)</td><td>—</td></tr>
+      <tr><td>Treadmill</td><td>worse: 0.497 vs 0.589 (Holm 0.025); misspecified control</td><td>—</td></tr>
+      <tr><td>Gait L/R, heel/toe</td><td>0.985 / 0.976 vs 0.503 (published scores 0 by construction)</td><td>xcorr does as well or better (1.00)</td></tr>
+      <tr><td>CVES, prcp, UCDDB apnea</td><td>no significant gain (Holm ≥ 0.25)</td><td>CVES ABP xcorr 0.938; UCDDB delay xcorr 83 %</td></tr>
+      <tr><td>Sleep-EDF, UCDDB, CinC 2018</td><td>with 120 s limit: 1 of 9 better, 1 worse; without limit: significantly worse on UCDDB and CinC</td><td>tolerance only at 60 s: <b>7 of 9 better</b>, none worse</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Physiology: no dataset reaches "works" under the pre-registered rule or the post-hoc rule. Cross-subject controls are trivial for periodic signals, so AUCs ≈ 1 do not show coupling detection.</p>
+</section>
+
+<section>
+  <figure>
+    <div class="fig-title">Slow-down test (S1): the window carries the gain, cross-correlation never drops</div>
+    <div class="chart" id="f1"></div>
+    <figcaption><p>AUC, coupled vs uncoupled, as the system is made r times slower. Gain of aTDS over published: +0.30 [0.22, 0.38] at r = 4, +0.25 [0.15, 0.35] at r = 16. The calibrated tolerance alone lowers AUC here (−0.10 at r = 2).</p></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Field window limits (max_window_seconds)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Setting</th><th class="n">Limit</th><th>Source</th><th>Binds?</th></tr></thead>
+    <tbody>
+      <tr><td>Sleep, prcp, apnea</td><td class="n">120 s</td><td>earlier Sleep-EDF cap sweep (not blind); others none</td><td>yes</td></tr>
+      <tr><td>Fantasia</td><td class="n">300 s</td><td>Task Force 1996</td><td>yes</td></tr>
+      <tr><td>CVES</td><td class="n">300 s</td><td>Claassen 2016</td><td>yes</td></tr>
+      <tr><td>Treadmill</td><td class="n">180 s</td><td>none</td><td>yes</td></tr>
+      <tr><td>Beat-level cardiac, gait</td><td class="n">60 s</td><td>none</td><td>no</td></tr>
+      <tr><td>Hydrology, energy, air, Jena</td><td class="n">91 d</td><td>none</td><td>partly</td></tr>
+      <tr><td>Climate, furnace, WTI</td><td class="n">no limit</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Earlier claims: reversed, not reproduced, confirmed</h2>
+  <ul class="limits">
+    <li>Heat → electricity, aTDS 100 % at −1 h: now 0 %, nobody detects.</li>
+    <li>Nine fields "4 better / 4 tie / 1 worse": now 0 better (lag), 5 tie, 1 worse, 2 nobody.</li>
+    <li>Fantasia young &gt; elderly d 1.25 → 1.54: now published 1.19, aTDS 1.00 / 0.96.</li>
+    <li>BIDMC AUC 0.686 vs 0.96 and PTT 0.67 vs 1.00: now 1.000 vs 0.968 and 1.000 vs 0.991 (old fixed setting used sample defaults); CEBS AUC gain gone.</li>
+    <li>Sampling-rate collapse of fixed TDS was a units artefact; "only aTDS detects Rulkov d = 32" is false; on/off-coupling and false-alarm claims not reproduced.</li>
+    <li>Confirmed: the calibrated tolerance at 60 s is what sharpens sleep contrasts; MATLAB benchmark 43.531 % reproduced.</li>
+  </ul>
+  <p class="note">Full then-vs-now table with sources in the technical report.</p>
+</section>
+
+<section>
+  <h2>Blocked and dropped</h2>
+  <ul class="limits">
+    <li><b>Bashan 35-subject cohort, Garmin, Charité:</b> not redone, owner decision.</li>
+    <li>SHHS and market data: access blocked, not run.</li>
+    <li>Not run: rate-matched and all-pairs controls, IAAFT on nonlinear signals, n_eff sweep, limit sweeps outside sleep.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Reviews</h2>
+  <p>Three blind reviews of the draft: statistician 6/10, physiologist 4/10, signal processing 4/10, all "major revision". Fixes were made and S12 was added; still open are rate-matched and all-pairs controls, nulls for protocol-locked data, a physiological ceiling on the tolerance, and link-level sleep analysis.</p>
+  <p><b>Publishable?</b> Not as "aTDS improves TDS"; at most a methods / negative-results note.</p>
+</section>
+
+<section class="more" style="border:1px solid var(--rule);border-radius:6px;padding:14px 16px;background:var(--surface);font-size:0.93rem;color:var(--ink-2)">
+  <p><b>Full technical report</b>, with every table, interval and Holm p-value: <a style="color:var(--accent)" href="https://claude.ai/artifact/Ji7ju8xZzQQTRVyRsDFyP8">Adaptive TDS technical report</a>. Code and results: pyTDS repository, <code>experiments/atds_review/</code>.</p>
+</section>
+
+<footer>Bashan et al. 2012, Nature Communications, doi:10.1038/ncomms1705 · Bartlett 1946, J. R. Stat. Soc. Series B, doi:10.2307/2983611 · Task Force 1996, Circulation, doi:10.1161/01.cir.93.5.1043 · Claassen et al. 2016, J. Cereb. Blood Flow Metab., doi:10.1177/0271678x15626425 · Goldberger et al. 2000, Circulation, doi:10.1161/01.cir.101.23.e215 (PhysioNet datasets).</footer>
+</main>
+
+<script>
+{
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+// Figure 1: S1 slow-down AUC (REPORT §2 and §7 "now" column)
+const S1 = { r: [1, 4, 8, 16], series: [
+  { n: "xcorr", v: [1.00, 1.00, 1.00, 1.00], c: "var(--ink-3)", dash: "5 4" },
+  { n: "aTDS", v: [1.00, 0.93, 0.82, 0.79], c: "var(--atds)" },
+  { n: "Published", v: [1.00, 0.63, 0.57, 0.54], c: "var(--fixed)" } ] };
+const f1 = document.getElementById("f1");
+if (f1) {
+  const W = 680, H = 300, m = { l: 56, r: 92, t: 16, b: 46 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "AUC against slow-down factor r for published TDS, aTDS and cross-correlation" }, f1);
+  const L = Math.log, x = v => m.l + (L(v) - L(0.85)) / (L(19) - L(0.85)) * (W - m.l - m.r);
+  const y = v => H - m.b - (v - 0.4) / 0.62 * (H - m.b - m.t);
+  const ax = el("g", { class: "axis" }, svg);
+  [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), class: "gridline" }, ax); el("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, ax).textContent = t.toFixed(1); });
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "baseline" }, ax);
+  S1.r.forEach(t => el("text", { x: x(t), y: H - m.b + 18, "text-anchor": "middle" }, ax).textContent = t);
+  el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-label" }, svg).textContent = "Slow-down factor r (log scale)";
+  el("text", { x: 0, y: 0, "text-anchor": "middle", class: "axis-label", transform: `translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)` }, svg).textContent = "AUC";
+  el("line", { x1: m.l, x2: W - m.r, y1: y(0.5), y2: y(0.5), stroke: "var(--ink-3)", "stroke-dasharray": "2 4" }, svg);
+  el("text", { x: m.l + 6, y: y(0.5) - 6, "text-anchor": "start", class: "axis-label" }, svg).textContent = "chance (0.5)";
+  S1.series.forEach(s => {
+    el("path", { d: s.v.map((v, i) => (i ? "L" : "M") + x(S1.r[i]).toFixed(1) + " " + y(v).toFixed(1)).join(" "), fill: "none", stroke: s.c, "stroke-width": 2.4, "stroke-dasharray": s.dash || "none" }, svg);
+    s.v.forEach((v, i) => { const dot = el("circle", { cx: x(S1.r[i]), cy: y(v), r: 4.5, fill: s.c, stroke: "var(--surface)", "stroke-width": 2 }, svg); el("title", {}, dot).textContent = `${s.n}, r = ${S1.r[i]}: AUC ${v.toFixed(2)}`; });
+    const lv = s.v[s.v.length - 1];
+    el("text", { x: x(16) + 10, y: y(lv) + 4, class: "direct", fill: s.c }, svg).textContent = `${s.n} ${lv.toFixed(2)}`;
+  });
+  [[4, 0.93, -10], [4, 0.63, 18]].forEach(([r, v, dy]) => el("text", { x: x(r), y: y(v) + dy, "text-anchor": "middle", class: "direct", fill: "var(--ink-2)" }, svg).textContent = v.toFixed(2));
+}
+
+}
+</script>
+</body></html>

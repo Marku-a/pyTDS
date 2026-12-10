@@ -1,0 +1,440 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\title{When does adaptive Time Delay Stability help?\\
+A pre-registered re-evaluation on synthetic, physiological and non-physiological data}
+\author{pyTDS contributors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Time Delay Stability (TDS) labels two signals as coupled when the lag that maximises their windowed cross-correlation stays nearly constant over consecutive windows. Its window, lag range and tolerance were fixed for 1\,Hz sleep recordings. Adaptive TDS (aTDS) derives them from the data: a window holding about 30 independent samples of the slowest signal (Bartlett factor), a lag range of half the window capped at half a detected rhythm period, a tolerance calibrated on rotated copies against a 5\,\% false-stability budget, and, new here, an optional field-specific maximum window. We re-evaluated aTDS under a pre-registered protocol on synthetic known-answer experiments, eight non-physiological systems (hydrology, energy, air quality, meteorology, climate, chemical process control, energy economics), eleven physiological analyses from nine PhysioNet databases, and sleep-stage networks in three cohorts. Comparators were published TDS, a one-parameter rescaled window, whole-record cross-correlation and, for time-varying delays, sliding-window cross-correlation. aTDS is not a general improvement. It helps only when the published window is too short for the signals' memory: slow autoregressive signals (AUC 0.63 vs 0.93 at a four-fold slow-down), long-memory noise, and gait records where published TDS scores 0 by construction. In each of these cases a rescaled window or plain cross-correlation does as well. Where the published settings already fit, aTDS is equal or slightly worse, and it is worse on a misspecified exercise control and on an energy series. In sleep networks, the null-calibrated tolerance alone, at the published 60\,s window, sharpened stage contrasts in 7 of 9 Holm-corrected tests; aTDS with a 120\,s limit improved 1 of 9 and lost 1. With a time-varying delay, sliding-window cross-correlation followed by a 5-window median filter beat every TDS variant in 18 of 18 cells. We report this as a methods and negative-results note; its originality is low.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Network physiology describes organ systems as nodes of a network whose links are dynamical couplings~\cite{bashan2012,bartsch2015,ivanov2021}. Many of its results rest on one pairwise measure, Time Delay Stability (TDS)~\cite{bashan2012,bartsch2015}. TDS slides a window over two signals, finds in each window the lag $\tau_0$ that maximises the absolute cross-correlation, and labels a window stable when $\tau_0$ stays within a small tolerance over consecutive windows. The TDS score is the percentage of stable windows. With TDS, sleep-stage transitions were shown to reorganise organ networks~\cite{bashan2012,bartsch2015}, and brain-rhythm networks were shown to track physiological state~\cite{lin2020}.
+
+The parameters of TDS were chosen for signals resampled to 1\,Hz: a 60\,s window, a 30\,s step, a $\pm30$\,s lag range and a $\pm1$\,s tolerance. When a system is slower than these values assume, a 60-sample window contains few independent samples, the windowed correlation peak is dominated by noise, and the stability label becomes uninformative. When the window covers too few windows, the stability rule cannot fire at all. Neither failure is visible in the score.
+
+The underlying problem is old. Bartlett showed that autocorrelation inflates the variance of a sample correlation~\cite{bartlett1946}. Effective-sample-size corrections built on this result are routine in fisheries science~\cite{pyper1998} and in neuroimaging~\cite{afyouni2019}. Windowed cross-correlation with peak picking was proposed for time-varying associations in behavioural data~\cite{boker2002}. Generalised cross-correlation gives optimal whole-record delay estimates~\cite{knapp1976}. Dynamic-connectivity studies showed that window-to-window fluctuations of correlation can be spurious unless tested against an appropriate null~\cite{leonardi2015}.
+
+Adaptive TDS (aTDS) combines these ingredients into rules for the three TDS parameters. An earlier internal manuscript reported large gains of aTDS over fixed TDS. Several of those gains came from comparing aTDS with parameters counted in samples rather than seconds, from baselines that were not tuned, and from tests that could not detect the difference between TDS and plain cross-correlation. We therefore re-ran every past aTDS experiment on the current pyTDS code, under a protocol fixed before any result (Section~\ref{sec:prereg}). Three blind reviews then led to one further pre-registered experiment (S12).
+
+The question we ask is narrow: when, if ever, does aTDS help, and does it help more than simpler alternatives? The answer is mostly negative (Section~\ref{sec:discussion}).
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Time Delay Stability}
+\label{sec:tds}
+Given two signals $x$ and $y$, TDS splits them into windows $\nu = 1,\dots,N_w$ of length $L$ with step $s$. Within each window both segments are z-scored, and their circular (periodic-boundary) cross-correlation is computed,
+\begin{equation}
+C_\nu(\tau) = \frac{1}{L}\sum_{i=0}^{L-1}\tilde x_\nu\big((i+\tau)\bmod L\big)\,\tilde y_\nu(i),\qquad |\tau|\le\tau_{\max}.
+\end{equation}
+The delay of window $\nu$ is $\tau_0(\nu)=\arg\max_\tau|C_\nu(\tau)|$. Lags beyond $(L-1)/2$ alias onto lags of opposite sign, so the effective lag range is at most $(L-1)/2$. A run of 5 consecutive windows qualifies if at least 4 of its delays lie within $\pm\mathrm{tol}$ of a common value. The score is the percentage of stable windows~\cite{bashan2012,bartsch2015}.
+
+\emph{Stability anchor.} Throughout, we use \texttt{stability\_anchor="end"}, which reproduces the original MATLAB implementation: only the last window of a qualifying run is labelled. The first 4 windows are therefore never labelled, the score is at most $(n-4)/n$ for $n$ windows, and a record with $\le 4$ windows scores 0. This rule reproduces the MATLAB benchmark (43.531\,\% vs 43.6\,\%; Section~\ref{sec:synthetic}).
+
+\subsection{The aTDS rule}
+\label{sec:atds}
+aTDS (\texttt{pyTDS.adaptive\_params} and \texttt{calibrate\_tolerance} on pyTDS master) returns one parameter set for a system, or for a cohort of systems, so that all pairs are scored on a common scale.
+
+\emph{Window.} For each signal $i$, let $r_i(k)$ be its normalised autocorrelation up to lag $T/4$, and let $K_i$ be the first lag with $r_i(k)\le0$. The Bartlett factor is
+\begin{equation}
+B_i = 1 + 2\sum_{k=1}^{K_i-1} r_i(k)^2 .
+\end{equation}
+A window of $L$ samples holds about $L/B_i$ independent samples~\cite{bartlett1946}. The system factor $B$ is the largest $B_i$ (for a cohort, the median over subjects of each subject's largest $B_i$). The window is
+\begin{equation}
+L = \operatorname{clip}\big(\operatorname{round}(30\,B),\ L_{\min},\ L_{\max}\big),\qquad s=\lfloor L/2\rfloor,
+\end{equation}
+with floor $L_{\min}=61$ samples (or $2d_{\max}+1$ when a longest plausible delay $d_{\max}$ is given) and ceiling $L_{\max}$ equal to 10\,\% of the (median) record length.
+
+\emph{Field window limit.} New in this version, $L_{\max}$ can be lowered to a limit in seconds, \texttt{TDSParams(fs, max\_window\_seconds)}. The limit encodes the time over which a field treats the coupling state as constant. It was fixed per field in the protocol before any result (Table~\ref{tab:limits}).
+
+\emph{Lag range.} $\tau_{\max}=\lfloor(L-1)/2\rfloor$. If a signal is rhythmic, $\tau_{\max}$ is capped at half its period. A signal counts as rhythmic when the highest autocorrelation peak after the first zero crossing is at least 0.3 and lies inside the search range; for a cohort, the rhythm must be found in at least half of the systems.
+
+\emph{Tolerance.} For up to 50 signal pairs (pooled over the cohort), one signal is circularly rotated 20 times by a random shift, which keeps each signal's autocorrelation and destroys the coupling. The rotated pairs are scored at tolerances $t=0,1,\dots,\max(1,\lfloor\tau_{\max}/4\rfloor)$. The tolerance is the largest $t$ for which the mean chance score plus two standard errors stays $\le 5\,\%$. Because the 5\,\% value is a budget on the mean window-level false-stability rate, not a significance level, aTDS scores must be read against a null of the same data.
+
+\begin{table}[t]
+\centering
+\caption{Field window limits, fixed in the protocol before any result (REPORT \S1).}
+\label{tab:limits}
+\small
+\begin{tabular}{p{4.2cm}p{1.6cm}p{6.0cm}p{2.6cm}}
+\toprule
+Setting & Limit & Source & Binds? \\
+\midrule
+Sleep & 120\,s & old cap sweep on Sleep-EDF (disclosed, not blind) & yes \\
+Fantasia & 300\,s & Task Force 1996~\cite{taskforce1996} (short-term HRV stationarity; not delay-specific) & yes \\
+CVES & 300\,s & Claassen 2016~\cite{claassen2016} (TFA segment length) & yes \\
+Beat-level cardiac & 60\,s & none & no (aTDS window 0.7--7.5\,s) \\
+Gait & 60\,s & none & no \\
+Treadmill & 180\,s & none & yes \\
+prcp & 120\,s & none & yes \\
+Apnea & 120\,s & none (inherited from sleep) & yes \\
+Hydrology, energy, air, Jena & 91\,d & none & partly \\
+Climate, furnace, WTI & no limit & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Variants and baselines}
+\label{sec:variants}
+Every experiment compares the same set of variants:
+\begin{itemize}
+\item \texttt{published}: in physiology, a 60/30/30\,s window/step/lag and a $\pm1$\,s tolerance at the data's sampling rate~\cite{bashan2012}; in the other fields, the pyTDS defaults in samples (what a user gets without choosing).
+\item \texttt{tol\_only} (\texttt{pub\_caltol} in the sleep analysis): the published window with the calibrated tolerance.
+\item \texttt{win\_only}: the aTDS window with the published tolerance.
+\item \texttt{rescaled}: window $30\,B$, tolerance $\max(1, L/60)$. $B$ is aTDS's own Bartlett factor, so this is a one-parameter simplification of aTDS, not an independent estimate.
+\item \texttt{atds\_nolimit} (ceiling 10\,\% of the record) and \texttt{atds\_limit} (with the field's \texttt{max\_window\_seconds}); in sleep also \texttt{atds\_stagecap}, the hypnogram-based cap of pyTDS.
+\item \texttt{xcorr}: whole-record maximum $|r|$ within a maximum lag, tested with the same null. In S1--S11 this maximum lag was \texttt{atds\_nolimit}'s; S12 uses a common lag for all methods.
+\item In S12 only: \texttt{swxc}, the sliding-window cross-correlation argmax on the same windows as each TDS variant, and \texttt{swxc\_med}, the same followed by a 5-window running median~\cite{boker2002}.
+\end{itemize}
+
+\subsection{Nulls and statistics}
+\label{sec:nulls}
+Three nulls were used. \emph{Rotation}: one signal is circularly shifted, which keeps both autocorrelations. \emph{IAAFT}: iterative amplitude-adjusted Fourier-transform surrogates, which keep each signal's spectrum and amplitude distribution~\cite{schreiber1996,theiler1992}. \emph{Cross-subject}: signals of different subjects are paired, as in the original TDS sleep studies~\cite{bashan2012}; in sleep networks this null is stage-matched. Each method's per-pair surrogate $p$-value is computed with its own statistic (TDS score or $|r|$).
+
+AUC compares coupled with uncoupled pairs (synthetic) or within-subject with cross-subject pairs (physiology). Confidence intervals come from bootstrap resampling of pairs (synthetic, $B=2000$) or of records (physiology, $B=5000$). Sleep contrasts are paired effect sizes $d_z$ of the number of links significant against the stage-matched null. Holm correction is applied within each pre-registered family: physiology over 11 datasets, sleep over 3 cohorts $\times$ 3 contrasts per variant, S12 over scenarios $\times$ coupling strengths per variant.
+
+\subsection{Pre-registration and amendments}
+\label{sec:prereg}
+The protocol (\texttt{SPEC.md}, v1) fixed variants, field limits, hypotheses, statistics and the verdict rule before any results file existed. It was amended four times, each before the affected data were downloaded or run:
+\begin{itemize}
+\item v1.1: BIDMC added once its host became reachable, before any BIDMC data were downloaded.
+\item v1.2: gait, CVES, prcp and UCDDB apnea added, before any download.
+\item v1.3: synthetic classes S7--S11 added, before running them.
+\item v1.4: S12 (time-varying delay vs sliding-window cross-correlation) added \emph{after} the three blind reviews and before running it. S12 was therefore motivated by reviewer objections to the earlier results; it was not part of the original design.
+\end{itemize}
+Two further disclosures apply. The 120\,s sleep limit came from an earlier cap sweep on Sleep-EDF, so it is not blind for that cohort; UCDDB and CinC are the replication. The pre-registered verdict rule required, among other things, a Wilson upper bound of the false-positive rate (FPR) $\le 0.075$ (H1). For $n\le47$ this bound cannot be met even with zero false positives; we therefore also report a post-hoc rule (point FPR $\le 0.05$, non-inferiority by confidence interval) and label it as such.
+
+\section{Results}
+\label{sec:results}
+All numbers are from REPORT.md on branch \texttt{ccr-ad593f4c-l8ax8p}; commands and result files are listed in Section~\ref{sec:availability}.
+
+\subsection{Synthetic known-answer experiments (S1--S12)}
+\label{sec:synthetic}
+
+\paragraph{Slow signals (S1).} An AR(1) driver with time constant growing with a slow-down factor $r$ is coupled to a partner at delay $5r$ (records of 30000 samples, 100 coupled and 100 uncoupled pairs). Published AUC falls from 1.00 ($r=1$) to 0.63 ($r=4$) and 0.54 ($r=16$); aTDS gives 1.00 / 0.93 / 0.79 (Fig.~\ref{fig:slowdown}). The gain over published is $+0.30$ [0.22, 0.38] at $r=4$, $+0.26$ [0.16, 0.35] at $r=8$ and $+0.25$ [0.15, 0.35] at $r=16$. The window carries the gain: \texttt{win\_only} and \texttt{rescaled} reach 0.98 at $r=4$. The calibrated tolerance \emph{lowers} AUC (\texttt{tol\_only} at $r=2$: $-0.10$ [$-0.16$, $-0.04$]). Whole-record \texttt{xcorr} reaches 1.00 at every $r$.
+
+\paragraph{False positives (S2).} On independent AR(1) pairs, point FPR is $\le 0.05$ for every TDS variant, for $\phi=0.5$--0.999 under both nulls, with one exception (\texttt{tol\_only}, rotation null, $\phi=0.999$: 0.07; Fig.~\ref{fig:fpr}). The literal pre-registered H1 (Wilson upper bound $\le 0.075$) fails narrowly for several variants, for example \texttt{atds\_nolimit} at $\phi=0.9$ (upper bound 0.085, point 0.03). Raw aTDS scores under the null are 4--5\,\%, against 0.2--1\,\% for published, so aTDS scores cannot be compared with published thresholds. \texttt{xcorr}'s rotation FPR is 0.13--0.17 at $\phi\ge0.99$. IAAFT size was checked only on Gaussian AR data.
+
+\paragraph{Rulkov maps (S3).} With coupled Rulkov maps~\cite{rulkov2002}, published TDS has AUC 1.00 at delays 8 and 16 but 0.44 at delay 32, outside its $\pm30$ lag. aTDS gives 0.77 / 0.96 / 0.99; \texttt{xcorr}, \texttt{rescaled} and \texttt{win\_only} also detect delay 32. At delay 8 the true delay is inside aTDS's rhythm lag cap (13); the AUC loss comes from uncoupled pairs scoring as stable (11.0\,\% vs 2.3\,\% for \texttt{rescaled}).
+
+\paragraph{Delay switch (S4).} There is no evidence of tracking. ``Tracked'' was judged against each variant's own tolerance ($\pm54$ samples for aTDS), and \texttt{rescaled} and \texttt{win\_only} tie aTDS at 64\,\%. S4 is superseded by S12.
+
+\paragraph{Time-varying delay (S12).} S12 was added after review to ask whether windowed TDS adds anything over windowed cross-correlation. An AR(1) driver ($\phi=0.9$, 20000 samples, 50 repetitions) drives its partner with a delay that steps, ramps, or is switched on and off. All methods share a maximum lag of 40 and a hit tolerance of $\pm2$ samples. TDS's per-window $\tau$ is, by construction, the windowed cross-correlation argmax. A 5-window running median of windowed \texttt{xcorr} beats TDS's per-window delay in all 18 scenario $\times$ $c$ $\times$ variant cells (Holm $p=0.006$ each). For example, for the step at $c=0.6$, aTDS places 0.963 of windows within $\pm2$, the median-filtered \texttt{xcorr} 0.997. Restricted to stable windows TDS is accurate (\texttt{rescaled} 0.999 at $c=0.6$), but these cover only 0.89 of windows. For intermittent coupling, the AUC of coupled vs uncoupled windows is 0.50--0.86 with the stability label and 0.52--0.95 with windowed $|r|$; $|r|$ is better in all 6 tests (Holm $p=0.002$). On this test TDS adds no detectable value over sliding-window cross-correlation.
+
+\paragraph{Sampling rate (S5).} The $\delta$--$\sigma$ EEG benchmark pair was resampled to 0.5, 1, 2 and 4\,Hz. Every variant is significant against rotation ($p=0.005$). Published TDS, with parameters in seconds, gives 55.1 / 43.5 / 40.9 / 40.5\,\% (Fig.~\ref{fig:samplerate}). aTDS without a limit hits the 10\,\% record cap ($L=2324$\,s at 0.5\,Hz, about 1760--1790\,s at 1--4\,Hz) and scores 83.3--87.9\,\%, at or near the $(n-4)/n$ ceiling of 29/33 windows; the contrast is largely a window-count artefact. Its null 95th percentile is 8.3--12.5\,\%. With the 120\,s limit, aTDS scores 71.5--73.7\,\%.
+
+\paragraph{MATLAB benchmark (S6).} pyTDS gives 43.531\,\% with anchor ``end'' (MATLAB: 43.6\,\%) and 58.07\,\% with anchor ``any''.
+
+\paragraph{Other signal classes (S7--S9, S11).} aTDS beats published only when the window must grow: fractional Gaussian noise with $H=0.9$ (AUC 0.89 vs 0.43), a shared rhythm at $d=8$ (0.93 vs 0.47), and the slow pair of a mixed-time-scale system (0.77 vs 0.62). \texttt{rescaled} matches aTDS, and \texttt{xcorr} is $\ge 0.98$ everywhere (Fig.~\ref{fig:synth}). At rhythm delay $d=30$, \texttt{xcorr} and the aTDS variants mislocate the delay because their maximum lag (20) is below 30; \texttt{rescaled} (lag 157) finds 30 in 23\,\% of runs.
+
+\subsection{Non-physiological fields}
+\label{sec:fields}
+Eight systems with a delay known from the domain were analysed descriptively (H6): rainfall$\to$runoff in a catchment at hourly and daily resolution (hydrology), temperature$\to$electricity demand (energy), wind$\to$PM2.5 in Beijing (air quality), temperature$\leftrightarrow$humidity at Jena (meteorology), the ENSO index$\to$global temperature (climate), the Box--Jenkins gas furnace input$\to$CO$_2$ (chemical process control), and WTI crude$\to$retail gasoline prices (energy economics). Table~\ref{tab:fields} and Fig.~\ref{fig:fields} summarise them.
+
+\begin{table}[t]
+\centering
+\caption{Non-physiological fields (REPORT \S3). Lags in the field's own unit; $\checkmark$ = lag inside the expected range; $\times$ = outside; n.s.\ = not significant.}
+\label{tab:fields}
+\small
+\begin{tabular}{p{2.6cm}p{1.3cm}p{2.3cm}p{2.6cm}p{1.4cm}p{4.0cm}}
+\toprule
+Field & Expected lag & Published & aTDS (limit if any) & xcorr & Note \\
+\midrule
+Hydrology hourly & 1--24\,h & 10\,h; $p_{\mathrm{IAAFT}}$ 0.27 (n.s.) & 10\,h; $p$ 0.01; tolerance $\pm134$\,h & 8\,h & \texttt{win\_only} ($\pm1$\,h) is already significant ($p$ 0.01): the window, not the tolerance, gives significance \\
+Hydrology daily & 0--3\,d & 2\,d $\checkmark$ & 2\,d $\checkmark$ & 2\,d $\checkmark$ & aTDS score 75--81\,\%, close to the $(n-4)/n$ ceiling \\
+Electricity--temperature & 0--2\,h & 0\,h, n.s. & no stable windows (tolerance calibrated to 0) & $-1$\,h, n.s. & diurnal cycle; rotation null not coupling-free \\
+Air (wind$\to$PM2.5) & 0--12\,h & none & none & 0\,h, n.s. & 5410 gap-free samples only \\
+Jena weather & $-1$..1\,h & 0 $\checkmark$ & 0 $\checkmark$ & 0 $\checkmark$ & --- \\
+Climate ENSO$\to$temperature & 1--6\,mo & 3\,mo $\checkmark$ & 1\,mo $\checkmark$ & 2\,mo $\checkmark$ & \texttt{win\_only} 0\,mo $\times$ \\
+Gas furnace & 2--6 samples & 5 $\checkmark$ & 5 $\checkmark$ & 5 $\checkmark$ & every variant at the 4/8-window ceiling (50\,\%) \\
+WTI$\to$gasoline & 1--2\,wk & 0 $\times$ (significant) & 0 $\times$ & 0 $\times$ & all significant at the wrong lag \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Published TDS has the right lag in 6 of 8 fields and is significant under IAAFT in 5, one of them (WTI) at the wrong lag. aTDS is right and significant in 5 of 8 and never finds a correct lag that published misses. \texttt{xcorr}'s lag differs from TDS by 1--2 units in hydrology hourly, energy and climate. In the hourly catchment, where the old manuscript credited the aTDS tolerance, the significance comes from the window: \texttt{win\_only} with a $\pm1$\,h tolerance is already significant. On the energy series the calibrated tolerance fell to 0 and aTDS found no stable windows; the old claim of a perfect detection there is reversed (Appendix).
+
+\subsection{Physiological data}
+\label{sec:physio}
+Eleven physiological comparisons from nine PhysioNet~\cite{goldberger2000} datasets were analysed: Fantasia respiration$\to$heart rate~\cite{iyengar1996,ds_fantasia}; CEBS ECG$\to$seismocardiogram~\cite{ds_cebs}; pulse-transit-time ECG$\to$PPG~\cite{ds_ptt}; BIDMC ECG$\to$PPG~\cite{pimentel2017,ds_bidmc}; treadmill speed$\to$heart rate~\cite{ds_treadmill}; gait in Parkinson's disease (left/right force and heel/toe)~\cite{ds_gaitpd}; cerebral vasoregulation (CVES; ABP$\to$CBFV and CO$_2\to$CBFV)~\cite{novak2010,ds_cves}; posture change (prcp)~\cite{ds_prcp}; and breathing$\to$SpO$_2$ in the UCDDB apnea database~\cite{ds_ucddb}. Table~\ref{tab:physio} and Fig.~\ref{fig:physio} summarise them.
+
+\begin{table}[t]
+\centering
+\caption{Physiology (REPORT \S4): AUC within-subject vs cross-subject pairs; record-cluster bootstrap ($B=5000$); Holm over 11 datasets. FPR = aTDS false-positive rate on cross-subject controls.}
+\label{tab:physio}
+\scriptsize
+\begin{tabular}{p{2.3cm}p{0.9cm}p{1.5cm}p{2.9cm}p{1.3cm}p{1.2cm}p{4.2cm}}
+\toprule
+Dataset ($n$) & Pub.\ AUC & aTDS AUC & $\Delta$ vs published [95\,\% CI], Holm $p$ & aTDS FPR & aTDS tol. & Delay vs reference / note \\
+\midrule
+Fantasia resp$\to$HR (40) & 0.998 & 1.000 (300\,s) & $+0.002$, 1.0 & 0.000 (nolimit 0.100) & $\pm27$\,s & young $>$ elderly $d$: published 1.19 [0.62, 1.94]; limit 1.00; nolimit 0.96 \\
+CEBS ECG$\to$SCG (40) & 1.000 & 0.976 & $-0.024$ [$-0.075$, 0.000], 1.0 & 0.025 & --- & aTDS 100\,\% within 50\,ms; published 87.5\,\% \\
+PTT ECG$\to$PPG (66) & 1.000 & 0.991 & $-0.009$ [$-0.021$, $-0.001$], 0.23 & 0.015 & $\pm0.66$\,s (ref 0.31\,s) & not interpretable: PPG polarity unresolved \\
+BIDMC ECG$\to$PPG (53) & 1.000 & 0.968 & $-0.032$ [$-0.072$, $-0.001$], 0.23 & 0.038 & --- & ref 0.48\,s; aTDS lag cap 0.34\,s $<$ ref; within 100\,ms 2\,\% (54\,\% on the alternate reference); published 55\,\% (64\,\%) \\
+Treadmill speed$\to$HR (197) & 0.589 & 0.497 & $-0.092$ [$-0.154$, $-0.034$], 0.025 & 0.127 & --- & misspecified: first-order HR kinetics; shared ramp invalidates the cross-test null (\texttt{xcorr} FPR 0.30--0.44) \\
+Gait L/R (165) & 0.503 & 0.985 & $+0.482$ [0.468, 0.493], $<0.001$ & 0.036 & --- & published scores 0 by construction (2.5 windows); aTDS delay wrong (median error 0.52\,s) \\
+Gait heel/toe (165) & 0.503 & 0.976 & $+0.473$ [0.455, 0.489], $<0.001$ & 0.024 & --- & as above; \texttt{xcorr} 1.00 \\
+CVES ABP$\to$CBFV (23) & 0.880 & 0.928 & $+0.048$ [$-0.050$, 0.153], 1.0 & 0.000 & $\pm7$\,s & \texttt{xcorr} 0.938 \\
+CVES CO$_2\to$CBFV (23) & 0.587 & 0.619 & $+0.032$, 1.0 & 0.087 & --- & all poor \\
+prcp posture (10) & 0.945 & 1.000 & $+0.055$ [0.000, 0.195], 1.0 & 0.000 & $\pm11$\,s (ref 2\,s) & shared protocol; stable fraction 35 $\to$ 66\,\% on standing \\
+UCDDB breathing$\to$SpO$_2$ (18) & 0.927 & 0.983 limit / 1.000 nolimit & $+0.056$ / $+0.073$ [0.003, 0.154]; Holm 0.72 / 0.25 & 0.056 / 0.000 & $\pm11$\,s / $\pm31$\,s & ref 25.5\,s: within 5\,s nolimit 72\,\%, limit 28\,\%, published 12\,\% (ref 2: 22.6\,s, 72 / 33 / 35\,\%); the field limit hurts; \texttt{xcorr} 83\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verdict.} Under the literal pre-registered rule, 10 of 11 datasets fail H1. For $n\le47$ the rule cannot be met even with no false positives, so for Fantasia, CEBS, CVES, prcp and UCDDB it was infeasible by design. Treadmill (0.127), Fantasia without limit (0.100) and gait L/R (0.077) are genuine FPR or near-FPR failures. Under the post-hoc rule (point FPR $\le 0.05$, non-inferiority by CI), no dataset reaches ``works''. Gait L/R and heel/toe are ``improves TDS but \texttt{xcorr} does as well or better''. Every other dataset shows no significant gain.
+
+\paragraph{Physiological caveats.} Three points, raised by the physiologist reviewer and accepted, limit what these AUCs mean. (i) Cross-subject controls are trivial for periodic signals: a heart-rate mismatch alone separates within- from cross-subject pairs, so AUCs $\approx 1$ do not show coupling detection. This applies equally to published TDS and \texttt{xcorr}. (ii) Calibrated tolerances are often wider than the physiological delay (Fantasia $\pm27$\,s; PTT $\pm0.66$\,s against a 0.31\,s reference), so a ``stable'' aTDS window is not physiologically specific there. (iii) \texttt{win\_only} is degenerate on beat-level and gait data, because the published $\pm1$\,s tolerance is at least the aTDS maximum lag and every window is labelled stable (Fig.~\ref{fig:physio}).
+
+\subsection{Sleep networks}
+\label{sec:sleep}
+Sleep-stage networks were computed in three cohorts: Sleep-EDF SC (78 nights)~\cite{kemp2000,ds_sleepedf}, UCDDB (25)~\cite{ds_ucddb} and the CinC 2018 challenge cohort restricted to AHI $<5$~\cite{ghassemi2018,ds_cinc2018}. The outcome is the paired effect size $d_z$ of stage contrasts in the number of links significant against a stage-matched cross-subject null (Table~\ref{tab:sleep}).
+
+\begin{table}[t]
+\centering
+\caption{Sleep networks (REPORT \S5): gain in paired $d_z$ over published; Holm over 3 cohorts $\times$ 3 contrasts per variant. Bold = Holm $p<0.05$. LS = light sleep, DS = deep sleep, W = wake.}
+\label{tab:sleep}
+\scriptsize
+\begin{tabular}{llcp{2.6cm}p{1.4cm}p{1.4cm}p{2.3cm}}
+\toprule
+Cohort & Contrast ($n$) & Published $d_z$ & aTDS limit 120\,s: gain [CI], Holm $p$ & aTDS stage cap & aTDS no limit & Calibrated tolerance only, 60\,s window \\
+\midrule
+Sleep-EDF & LS$-$DS (37) & 3.57 & $+1.57$ [0.56, 2.68], 0.050 & $+1.03$, 0.27 & $-0.18$ & \textbf{$+1.63$, 0.013} \\
+Sleep-EDF & W$-$DS (37) & 2.64 & $+0.31$, 0.60 & $+0.06$ & $-0.73$, 0.12 & \textbf{$+1.20$, 0.014} \\
+Sleep-EDF & REM$-$DS (36) & 0.96 & \textbf{$+1.19$ [0.67, 1.99], $<0.001$} & \textbf{$+0.90$, 0.01} & $+0.55$ & \textbf{$+1.12$, $<0.001$} \\
+UCDDB & LS$-$DS (21) & 3.57 & $+1.27$ [0.35, 3.38], 0.050 & $+1.29$, 0.42 & $+0.09$ & \textbf{$+0.92$, 0.028} \\
+UCDDB & W$-$DS (20) & 2.40 & $+0.40$, 0.47 & $-0.55$ & \textbf{$-1.81$, 0.03} & \textbf{$+0.91$, 0.028} \\
+UCDDB & REM$-$DS (20) & 1.26 & $+0.45$, 0.45 & $+0.10$ & $-0.21$ & \textbf{$+0.32$, 0.028} \\
+CinC 2018 & LS$-$DS (92) & 3.19 & $+0.16$, 0.60 & \textbf{$-0.68$, 0.01} & \textbf{$-1.03$, $<0.001$} & \textbf{$+0.41$, 0.024} \\
+CinC 2018 & W$-$DS (60) & 2.33 & \textbf{$-0.66$ [$-1.06$, $-0.37$], $<0.001$} & \textbf{$-1.11$, $<0.001$} & \textbf{$-1.50$, $<0.001$} & $-0.09$, 1.0 \\
+CinC 2018 & REM$-$DS (82) & 0.99 & $+0.18$, 0.45 & $-0.23$ & $-0.20$ & $+0.01$, 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The calibrated tolerance at the published window improves stage contrasts in 7 of 9 tests and never hurts significantly. aTDS with the 120\,s limit improves 1 of 9 and hurts 1 of 9. Without the limit, aTDS is significantly worse in 4 of 9 tests. On Sleep-EDF, the LS$-$DS gain falls with the window cap: 60\,s $+1.63$, 90\,s $+1.43$, 180\,s $+0.15$, 300\,s $+0.31$, uncapped $-0.18$; longer windows straddle stage bouts. Published and aTDS $d_z$ on Sleep-EDF and UCDDB reproduce the earlier analysis exactly. Leave-one-subject-out stage-classification accuracies (published 0.754, \texttt{atds\_limit} 0.788, no limit 0.833) come from different subject sets ($n$ 56/46/36) and are not compared.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What works.} Two things. First, TDS needs a window long enough for the signals' memory. Where the published window is too short (S1, S7, the slow pair of S9, the hourly catchment, gait), any window rule that scales with the Bartlett factor restores detection. The one-parameter \texttt{rescaled} window does as well as aTDS, and whole-record cross-correlation does as well or better. The aTDS window rule is therefore sufficient, but neither necessary nor better than its simplest version. Second, in 1\,Hz sleep networks the null-calibrated tolerance at the published 60\,s window sharpens stage contrasts in 7 of 9 Holm-corrected tests across three cohorts. On synthetic data the same tolerance lowers AUC (S1), so its value is setting-specific; we have no mechanism that predicts where it helps.
+
+\paragraph{What fails, and why.}
+\begin{itemize}
+\item \emph{Window--memory mismatch in the other direction.} When the signals' memory is long relative to the questions asked of them (sleep stages, seasonal regimes), the Bartlett window grows past the duration of a stage bout. Without a limit, aTDS was significantly worse in 4 of 9 sleep tests, and the Sleep-EDF cap sweep shows the gain disappearing beyond about 90\,s. A field limit is then required, and the limit, not the Bartlett rule, sets the window.
+\item \emph{Score ceiling with the ``end'' anchor.} With the MATLAB-compatible anchor the score cannot exceed $(n-4)/n$, and records with $\le4$ windows score 0. Long aTDS windows produce few windows: S5 scores sit at the 29/33 ceiling, the daily catchment at 75--81\,\%, the gas furnace at 50\,\% for every variant. Published gait scores 0 because each record has 2.5 windows. Several apparent contrasts are window-count artefacts.
+\item \emph{Rhythm lag cap aliasing.} Capping the lag at half the shortest rhythm period trades range for an unambiguous delay. It fails when the true delay lies beyond the cap: at Rulkov delay 8 uncoupled pairs score as stable (11.0\,\% vs 2.3\,\%), at rhythm delay $d=30$ the delay is mislocated, and in BIDMC the cap (0.34\,s) is shorter than the reference pulse-arrival time (0.48\,s).
+\item \emph{Tolerance widening.} The calibrated tolerance can reach a quarter of the lag range ($\pm134$\,h in the hourly catchment, $\pm27$\,s in Fantasia, $\pm0.66$\,s against a 0.31\,s PTT delay). At that width ``stable'' approaches ``any peak'', and the delay is no longer constrained. Where the rotation null is not coupling-free (electricity demand with a shared diurnal cycle), calibration drives the tolerance to 0 and aTDS finds nothing.
+\item \emph{Trivial cross-subject controls for periodic signals.} For cardiac, respiratory and gait signals, a rate mismatch alone separates within- from cross-subject pairs. AUCs near 1 for every method therefore say nothing about coupling detection. The same shared-protocol problem makes the treadmill and prcp controls invalid.
+\item \emph{Time-varying delays.} The case for which a windowed, stability-labelled estimator should be most useful is exactly the one where sliding-window cross-correlation with a median filter wins (S12). The 4-of-5 rule acts as a crude non-linear smoother that leaves part of the record unlabelled (stable windows cover 0.89 of windows in the example above); a running median keeps every window and is more accurate.
+\end{itemize}
+
+\paragraph{Practical guidance.} If the goal is to detect a constant-delay coupling, whole-record cross-correlation with a surrogate null is the first choice. If TDS is required for comparability with earlier network-physiology work, its window should be scaled to the signals' memory (a Bartlett-scaled window suffices) and capped at the field's regime duration, and the score should be compared with a null of the same data. If the delay varies, sliding-window cross-correlation with a median filter should be preferred to TDS.
+
+\section{Novelty}
+\label{sec:novelty}
+The originality of this work is low, and we state it plainly. TDS and its stability rule are those of Bashan et al.~\cite{bashan2012} and Bartsch et al.~\cite{bartsch2015}, applied to brain rhythms by Lin et al.~\cite{lin2020}. The aTDS window rule is a Bartlett-type effective-sample-size correction~\cite{bartlett1946}, of the kind used routinely to correct correlation tests for autocorrelation~\cite{pyper1998,afyouni2019}; we apply it to choose a window length rather than to correct a test. The tolerance calibration is a surrogate-data null~\cite{theiler1992,schreiber1996} used as a design budget. Windowed cross-correlation with peak picking~\cite{boker2002} is the natural competitor and, on our time-varying test, the better method; generalised cross-correlation~\cite{knapp1976} offers optimal whole-record delay estimates that we did not exploit. What this paper adds is (i) a pre-registered, multi-field test of when these ingredients help TDS, (ii) the observation that a field-specific window limit, not the Bartlett rule, determines aTDS performance in sleep networks, (iii) evidence that a calibrated tolerance at the published window sharpens sleep-stage contrasts, and (iv) a negative result against sliding-window cross-correlation.
+
+\section{Limitations}
+\label{sec:limitations}
+The following points were raised by reviewers or are listed as not done in REPORT \S6 and remain open.
+\begin{itemize}
+\item \emph{H1 and controls.} The pre-registered H1 bound is infeasible for $n\le47$; the post-hoc rule replacing it is not pre-registered. All-pairs cross controls and rate-matched controls were not run, so absolute physiological AUCs are not evidence of coupling detection.
+\item \emph{Nulls.} Cross-subject and rotation nulls are not valid for protocol-locked data (treadmill, prcp) or shared cycles (electricity). IAAFT size was checked only on Gaussian AR data, not on nonlinear generators.
+\item \emph{Tolerance.} No physiological ceiling on the tolerance was pre-registered; calibrated tolerances are often wider than the delay of interest.
+\item \emph{Field limits.} Most limits have no published source, several never bind, and the 120\,s sleep limit was not blind for Sleep-EDF. No limit sweeps were run outside sleep.
+\item \emph{Sleep.} Link-level drivers, stage purity and null size (E13) were not analysed. The leave-one-subject-out accuracies are not comparable across variants.
+\item \emph{Bartlett rule.} The window uses the slowest signal's $\sum r^2$ rather than the pair's $\sum r_x r_y$, and hits the 10\,\% record ceiling for long-memory signals. The choice of 30 independent samples was not tested (no $n_{\mathrm{eff}}$ sweep, E8).
+\item \emph{Rhythm lag cap and circular aliasing.} The cap is mis-specified for antiphase and long-delay rhythms; circular windows at $\tau_{\max}=(L-1)/2$ alias. Both are properties of pyTDS that this study did not change.
+\item \emph{Baselines.} \texttt{rescaled} uses aTDS's own Bartlett factor and is not independent. In S1--S11, \texttt{xcorr} used \texttt{atds\_nolimit}'s maximum lag; a variant-independent lag was used only in S12. No matched-FPR ROC was computed (E10).
+\item \emph{Missing data and experiments.} SHHS (access) and market data (blocked hosts) were not run; a private sleep cohort, an apnea cohort and wearable running data were dropped by the repository owner. A network experiment with a common driver (S10) was pre-registered in v1.3 but has no reported result here.
+\item \emph{Software issue.} In pyTDS, windows containing NaN get $\tau\approx-\tau_{\max}$ and are labelled stable. This is reported and not fixed; the experiments guard against it with \texttt{check\_finite}.
+\item \emph{Physiological references.} The PTT delay is not interpretable (PPG polarity checked on 2 subjects only); the two apnea delay references disagree; treadmill heart rate does not follow a pure-delay model.
+\item \emph{Compilation.} No LaTeX compiler was available when this manuscript was written; it is delivered as \LaTeX{} source and HTML.
+\end{itemize}
+
+\section{Data and code availability}
+\label{sec:availability}
+All code is in the pyTDS repository, branch \texttt{ccr-ad593f4c-l8ax8p}, folder \texttt{experiments/atds\_review/}. The algorithm under test is pyTDS master (\texttt{pyTDS/adaptive.py}: \texttt{adaptive\_params}, \texttt{calibrate\_tolerance}), unchanged. The protocol is \texttt{SPEC.md}; reviews and responses are in \texttt{REVIEWS.md} and \texttt{reviews/}; every number is in \texttt{REPORT.md} and \texttt{results/}, and every results file records the git commit and command that produced it.
+\begin{itemize}
+\item Synthetic S1--S6: \texttt{python experiments/atds\_review/synthetic.py --jobs 4 [--only Sx]}
+\item Synthetic S7--S11: \texttt{python experiments/atds\_review/synthetic\_extra.py --jobs 4 [--only Sx]}
+\item Synthetic S12: \texttt{python experiments/atds\_review/synthetic\_s12.py --jobs 2}
+\item Fields: \texttt{python experiments/atds\_review/fields.py --jobs 4}
+\item Physiology: \texttt{python experiments/atds\_review/physio.py --datasets fantasia,cebs,ptt,treadmill --jobs 4} and \texttt{python experiments/atds\_review/physio\_extra.py --datasets bidmc,gait,cves,prcp,apnea --jobs 2}
+\item Sleep: \texttt{python experiments/atds\_review/sleep.py analyse <cohort> --workers 4}
+\item Verdicts: \texttt{python experiments/atds\_review/verdict.py}; \texttt{python experiments/atds\_review/sleep\_verdict.py}
+\item Figures: \texttt{python experiments/atds\_review/figures.py}
+\end{itemize}
+Physiological data are from PhysioNet~\cite{goldberger2000} (dataset DOIs in the references). The non-physiological series are public and cited by source URL, with byte counts and SHA-256 hashes, in \texttt{results/fields\_meta.json}: catchments L0123001/L0123003 of the airGR R package (hydrology); \texttt{vic\_elec} of the tsibbledata R package (energy); the Beijing PM2.5 series (air quality); the Jena climate record (meteorology); the ONI Ni\~no3.4 index and the GISTEMP LOTI series (climate); the NIST Dataplot copy of the Box--Jenkins gas furnace data (process control); and weekly WTI and US retail gasoline prices (energy economics). The Box--Jenkins textbook is not cited because no DOI could be verified.
+
+\section*{Figures}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig1_slowdown.png}
+\caption{S1 slow-down test. AUC (coupled vs uncoupled) against the slow-down factor $r$ (log$_2$ axis) for each variant; error bars are 95\,\% bootstrap intervals. The gain of aTDS over published at $r\ge4$ is carried by the window (\texttt{win\_only}, \texttt{rescaled}); whole-record \texttt{xcorr} is at 1.00 throughout.}
+\label{fig:slowdown}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig2_fpr.png}
+\caption{S2 false-positive rate on uncoupled AR(1) pairs against $\phi$, for the rotation and IAAFT nulls; dotted line = nominal 0.05; error bars are 95\,\% intervals. \texttt{xcorr}'s rotation FPR rises at $\phi\ge0.99$.}
+\label{fig:fpr}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig3_synthetic_auc.png}
+\caption{AUC per variant across synthetic benchmarks (Rulkov S3, fractional Gaussian noise S7, shared rhythm S8, mixed time scales S9, changing memory S11); error bars are 95\,\% bootstrap intervals; dotted line = chance.}
+\label{fig:synth}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_physio_auc.png}
+\caption{AUC (within- vs cross-subject pairs) per variant for each physiological dataset, with 95\,\% record-bootstrap intervals; black bar = \texttt{xcorr}; dotted line = chance. Caveat: \texttt{win\_only} bars for CEBS, BIDMC, gait L/R and gait heel/toe are not interpretable, because there the published $\pm1$\,s tolerance is at least the aTDS maximum lag and every window is labelled stable. AUCs near 1 for periodic signals reflect rate mismatch between subjects, not coupling detection.}
+\label{fig:physio}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_fields.png}
+\caption{Non-physiological fields. Left: estimated lead per variant, divided by the largest absolute expected lag so that fields share an axis; grey bar = expected range, star = its midpoint; missing markers = no lag estimated. Right: rotation-surrogate $p$-value per variant (log axis, floored); dotted line at 0.05. The text and Table~\ref{tab:fields} use the IAAFT $p$-value where stated, which can differ from the rotation $p$-value shown here (hourly catchment, published).}
+\label{fig:fields}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig6_samplerate.png}
+\caption{S5 sampling rate. TDS score of the $\delta$--$\sigma$ EEG pair against sampling rate (log axis) per variant; dotted line of the same colour = 95th percentile of the rotation null. aTDS without a limit sits at the $(n-4)/n$ window-count ceiling.}
+\label{fig:samplerate}
+\end{figure}
+
+\clearpage
+\appendix
+\section{Then vs now}
+\label{app:thenvsnow}
+Claims of the earlier aTDS manuscripts and internal reports (source codes refer to internal ledgers and session reports) against this re-evaluation (REPORT \S7).
+
+\begin{center}
+\scriptsize
+\begin{tabular}{p{3.6cm}p{3.6cm}p{4.4cm}p{2.6cm}}
+\toprule
+Claim & Then (source) & Now (this study) & Status \\
+\midrule
+MATLAB benchmark 43.6\,\% & 43.53\,\% ``end'' (LEDGER A7; WIN/VS sessions) & 43.531\,\% ``end'', 58.07\,\% ``any'' (S6) & reproduced \\
+Slow-down AUC fixed vs aTDS, $r=4/8/16$ & 0.60/0.349/0.443 vs 0.97/0.914/0.786 (LEDGER B1; WIN cd39491d) & 0.63/0.57/0.54 vs 0.93/0.82/0.79 (S1) & direction reproduced; rescaled = aTDS (E2) \\
+False alarms $>5$\,\% in 7 cases & BRIEF d6f216ae (B9) & point FPR $\le0.05$ in all TDS cells except one (0.07) (S2) & not reproduced \\
+Rulkov: only aTDS detects $d=32$ & WIN; VS b0dfafa9 (B7) & aTDS 0.99, but rescaled, win\_only and xcorr also detect it; aTDS worse at $d=8$ & partly reproduced; ``only aTDS'' false \\
+On/off coupling balanced acc.\ 0.533 $\to$ 0.902 & WIN; BRIEF 2d584ba6 (B5) & S4 0.51 $\to$ 0.62; S12: windowed xcorr beats TDS & not reproduced \\
+Sampling-rate sweep fixed 75/58/41/27\,\%, aTDS 100\,\% & VS bwyfoc (B12; defaults in samples) & published in seconds 55/44/41/41\,\%; aTDS 83--88\,\% at the window ceiling & old collapse was a units artefact \\
+Rain$\to$river hourly fixed 1.2\,\%, aTDS 82\,\% at $-10$\,h & WIN f93fcb45 (C1) & published 0.41\,\% (10\,h, n.s.); aTDS 52\,\% (10\,h, $p$ 0.01, $\pm134$\,h) & direction reproduced; gain is from the window \\
+Heat$\to$electricity aTDS 100\,\% at $-1$\,h & WIN f93fcb45 (C3) & aTDS 0\,\%; nobody detects & \textbf{reversed} \\
+ENSO: fixed $\checkmark$, aTDS $\times$ & WIN (C5) & both within 1--6\,mo & changed \\
+Gas furnace: aTDS worse & WIN (C6) & all equal, 5 samples & not reproduced \\
+WTI: nobody finds the lag & WIN (C7) & same & reproduced \\
+Jena: calibration failed & WIN (C8) & all lag 0 $\checkmark$ & now runs \\
+Nine fields ``4 better / 4 tie / 1 worse'' & VS cdbfe756 (C10) & 0 better (lag), 5 tie, 1 worse (energy), 2 nobody & \textbf{reversed} \\
+Fantasia young $>$ elderly $d$ 1.25 $\to$ 1.54 & GT; PAPER cec65bfd (D11) & published 1.19; aTDS 1.00 / 0.96 & \textbf{reversed} \\
+BIDMC AUC 0.686 vs 0.96 & PAPER 1dc0e48b (D13) & 1.000 vs 0.968 & \textbf{reversed} (old fixed used sample defaults) \\
+CEBS AUC 0.57 vs 0.97 & PAPER 9bf76b56 (D14) & 1.000 vs 0.976; aTDS delay better within 50\,ms & AUC gain gone \\
+PTT AUC 0.67 vs 1.00 & PAPER f71a0e1c (D15) & 1.000 vs 0.991 & \textbf{reversed} \\
+Treadmill uninformative & GT; PAPER (D12) & still uninformative (misspecified) & confirmed \\
+Sleep-EDF LS$-$DS $d_z$ 3.57/4.60; pub\_caltol $+1.63$ & earlier sleep-network report 2997f2cc (D1) & 3.57/4.60; $+1.63$ (Holm 0.013) & reproduced exactly \\
+UCDDB LS$-$DS 3.57/4.86 ($+1.29$) & earlier sleep-network report (D3) & 3.57/4.86 ($+1.29$, Holm 0.42) & reproduced; n.s. \\
+CinC LS$-$DS 3.19/2.51 ($-0.68$) & earlier sleep-network report (D4) & 3.19/2.51 ($-0.68$, Holm 0.01) & reproduced \\
+Cap sweep: best $\approx$ 1--2\,min & earlier sleep-network report (D5) & 60--90\,s best on Sleep-EDF & reproduced \\
+earlier sleep-network report verdict: only the calibrated tolerance at 60\,s sharpens & earlier sleep-network report 3ca21aa9 (F3) & 7/9 significant gains & \textbf{confirmed} \\
+Bashan cohort, Charit\'e, Garmin (D17--D19) & VS sessions & not redone (owner decision) & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{bashan2012} Bashan et al. Network physiology reveals relations between network topology and physiological function. \emph{Nature Communications}. 2012. doi:\href{https://doi.org/10.1038/ncomms1705}{10.1038/ncomms1705}
+
+\bibitem{bartsch2015} Bartsch et al. Network Physiology: How Organ Systems Dynamically Interact. \emph{PLOS ONE}. 2015. doi:\href{https://doi.org/10.1371/journal.pone.0142143}{10.1371/journal.pone.0142143}
+
+\bibitem{lin2020} Lin et al. Dynamic network interactions among distinct brain rhythms as a hallmark of physiologic state and function. \emph{Communications Biology}. 2020. doi:\href{https://doi.org/10.1038/s42003-020-0878-4}{10.1038/s42003-020-0878-4}
+
+\bibitem{ivanov2021} Ivanov. The New Field of Network Physiology: Building the Human Physiolome. \emph{Frontiers in Network Physiology}. 2021. doi:\href{https://doi.org/10.3389/fnetp.2021.711778}{10.3389/fnetp.2021.711778}
+
+\bibitem{bartlett1946} Bartlett. On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series. \emph{Journal of the Royal Statistical Society Series B}. 1946. doi:\href{https://doi.org/10.2307/2983611}{10.2307/2983611}
+
+\bibitem{pyper1998} Pyper et al. Comparison of methods to account for autocorrelation in correlation analyses of fish data. \emph{Canadian Journal of Fisheries and Aquatic Sciences}. 1998. doi:\href{https://doi.org/10.1139/f98-104}{10.1139/f98-104}
+
+\bibitem{afyouni2019} Afyouni et al. Effective degrees of freedom of the Pearson's correlation coefficient under autocorrelation. \emph{NeuroImage}. 2019. doi:\href{https://doi.org/10.1016/j.neuroimage.2019.05.011}{10.1016/j.neuroimage.2019.05.011}
+
+\bibitem{boker2002} Boker et al. Windowed cross-correlation and peak picking for the analysis of variability in the association between behavioral time series. \emph{Psychological Methods}. 2002. doi:\href{https://doi.org/10.1037/1082-989x.7.3.338}{10.1037/1082-989x.7.3.338}
+
+\bibitem{knapp1976} Knapp et al. The generalized correlation method for estimation of time delay. \emph{IEEE Transactions on Acoustics, Speech, and Signal Processing}. 1976. doi:\href{https://doi.org/10.1109/tassp.1976.1162830}{10.1109/tassp.1976.1162830}
+
+\bibitem{leonardi2015} Leonardi et al. On spurious and real fluctuations of dynamic functional connectivity during rest. \emph{NeuroImage}. 2015. doi:\href{https://doi.org/10.1016/j.neuroimage.2014.09.007}{10.1016/j.neuroimage.2014.09.007}
+
+\bibitem{schreiber1996} Schreiber et al. Improved Surrogate Data for Nonlinearity Tests. \emph{Physical Review Letters}. 1996. doi:\href{https://doi.org/10.1103/physrevlett.77.635}{10.1103/physrevlett.77.635}
+
+\bibitem{theiler1992} Theiler et al. Testing for nonlinearity in time series: the method of surrogate data. \emph{Physica D: Nonlinear Phenomena}. 1992. doi:\href{https://doi.org/10.1016/0167-2789(92)90102-s}{10.1016/0167-2789(92)90102-s}
+
+\bibitem{rulkov2002} Rulkov. Modeling of spiking-bursting neural behavior using two-dimensional map. \emph{Physical Review E}. 2002. doi:\href{https://doi.org/10.1103/physreve.65.041922}{10.1103/physreve.65.041922}
+
+\bibitem{taskforce1996} Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology. Heart Rate Variability. \emph{Circulation}. 1996. doi:\href{https://doi.org/10.1161/01.cir.93.5.1043}{10.1161/01.cir.93.5.1043}
+
+\bibitem{claassen2016} Claassen et al. Transfer function analysis of dynamic cerebral autoregulation: A white paper from the International Cerebral Autoregulation Research Network. \emph{Journal of Cerebral Blood Flow \& Metabolism}. 2016. doi:\href{https://doi.org/10.1177/0271678x15626425}{10.1177/0271678x15626425}
+
+\bibitem{goldberger2000} Goldberger et al. PhysioBank, PhysioToolkit, and PhysioNet. \emph{Circulation}. 2000. doi:\href{https://doi.org/10.1161/01.cir.101.23.e215}{10.1161/01.cir.101.23.e215}
+
+\bibitem{iyengar1996} Iyengar et al. Age-related alterations in the fractal scaling of cardiac interbeat interval dynamics. \emph{American Journal of Physiology-Regulatory, Integrative and Comparative Physiology}. 1996. doi:\href{https://doi.org/10.1152/ajpregu.1996.271.4.r1078}{10.1152/ajpregu.1996.271.4.r1078}
+
+\bibitem{pimentel2017} Pimentel et al. Toward a Robust Estimation of Respiratory Rate From Pulse Oximeters. \emph{IEEE Transactions on Biomedical Engineering}. 2017. doi:\href{https://doi.org/10.1109/tbme.2016.2613124}{10.1109/tbme.2016.2613124}
+
+\bibitem{novak2010} Novak et al. Cerebral Flow Velocities During Daily Activities Depend on Blood Pressure in Patients With Chronic Ischemic Infarctions. \emph{Stroke}. 2010. doi:\href{https://doi.org/10.1161/strokeaha.109.565556}{10.1161/strokeaha.109.565556}
+
+\bibitem{kemp2000} Kemp et al. Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG. \emph{IEEE Transactions on Biomedical Engineering}. 2000. doi:\href{https://doi.org/10.1109/10.867928}{10.1109/10.867928}
+
+\bibitem{ghassemi2018} Ghassemi et al. You Snooze, You Win: The PhysioNet/Computing in Cardiology Challenge 2018. \emph{Computing in Cardiology Conference (CinC)}. 2018. doi:\href{https://doi.org/10.22489/cinc.2018.049}{10.22489/cinc.2018.049}
+
+\bibitem{ds_fantasia} Fantasia Database, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C2RG61}{10.13026/C2RG61}
+
+\bibitem{ds_cebs} Combined measurement of ECG, Breathing and Seismocardiograms (CEBS), version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C2KW23}{10.13026/C2KW23}
+
+\bibitem{ds_ptt} Pulse Transit Time PPG Dataset, version 1.1.0. PhysioNet. doi:\href{https://doi.org/10.13026/jpan-6n92}{10.13026/jpan-6n92}
+
+\bibitem{ds_treadmill} Treadmill Exercise Cardiorespiratory Database, version 1.0.1. PhysioNet. doi:\href{https://doi.org/10.13026/7ezk-j442}{10.13026/7ezk-j442}
+
+\bibitem{ds_bidmc} BIDMC PPG and Respiration Dataset, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C2208R}{10.13026/C2208R}
+
+\bibitem{ds_gaitpd} Gait in Parkinson's Disease, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C24H3N}{10.13026/C24H3N}
+
+\bibitem{ds_cves} Cerebral Vasoregulation in Elderly with Stroke, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C2DW96}{10.13026/C2DW96}
+
+\bibitem{ds_prcp} prcp database, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C2PC7R}{10.13026/C2PC7R}
+
+\bibitem{ds_ucddb} St.\ Vincent's University Hospital / University College Dublin Sleep Apnea Database, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C26C7D}{10.13026/C26C7D}
+
+\bibitem{ds_sleepedf} Sleep-EDF Database Expanded, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/C2X676}{10.13026/C2X676}
+
+\bibitem{ds_cinc2018} PhysioNet/Computing in Cardiology Challenge 2018, version 1.0.0. PhysioNet. doi:\href{https://doi.org/10.13026/6phb-r450}{10.13026/6phb-r450}
+
+\end{thebibliography}
+
+\end{document}

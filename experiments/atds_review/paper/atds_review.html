@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="pyTDS contributors" />
+  <title>When does adaptive Time Delay Stability help? A pre-registered re-evaluation on synthetic, physiological and non-physiological data</title>
+  <style>
+body { font-family: Georgia, 'Times New Roman', 'DejaVu Serif', serif; font-size: 17px; line-height: 1.55;
+       color: #1a1a1a; background: #fdfdfd; max-width: 780px; margin: 0 auto; padding: 2em 1.2em 4em; }
+h1.title { font-size: 1.7em; line-height: 1.25; text-align: center; margin-bottom: .3em; }
+p.author { text-align: center; font-style: italic; margin-top: 0; }
+h1 { font-size: 1.35em; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: .15em; }
+h2 { font-size: 1.12em; margin-top: 1.6em; }
+.abstract { background: #f4f4f0; border-left: 4px solid #8a8a7a; padding: .6em 1em; margin: 1.5em 0; }
+.abstract-title { font-weight: bold; font-variant: small-caps; margin-bottom: .3em; }
+.header-section-number { margin-right: .5em; color: #555; }
+code { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size: .86em; background: #f0f0f0;
+       padding: 0 .2em; border-radius: 2px; }
+.tablewrap { overflow-x: auto; margin: 1.2em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .78em; line-height: 1.35;
+        border-top: 2px solid #333; border-bottom: 2px solid #333; }
+caption { caption-side: top; text-align: left; font-size: 1.05em; padding: .4em 0; }
+th { border-bottom: 1px solid #333; text-align: left; padding: .35em .45em; vertical-align: bottom; }
+td { padding: .3em .45em; vertical-align: top; border-top: 1px solid #e3e3e3; }
+tr:nth-child(even) td { background: #fafaf7; }
+figure { margin: 1.8em 0; text-align: center; }
+figure img { max-width: 100%; height: auto; border: 1px solid #ddd; }
+figcaption { text-align: left; font-size: .9em; margin-top: .5em; }
+.fignote { font-size: .9em; background: #f6f6f6; border: 1px dashed #aaa; padding: .5em .8em; }
+.citation a, a.cite { text-decoration: none; }
+ol.refs { font-size: .88em; padding-left: 2.2em; }
+ol.refs li { margin-bottom: .35em; }
+.authornotes { border: 2px solid #555; background: #fbfaf4; padding: .4em 1.2em 1em; margin: 2.5em 0; }
+.authornotes h1 { border: none; margin-top: .6em; }
+.authornotes h2 { margin-top: 1em; }
+a { color: #1f4e8c; }
+math { font-size: 1.05em; }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">When does adaptive Time Delay Stability help?<br />
+A pre-registered re-evaluation on synthetic, physiological and
+non-physiological data</h1>
+<p class="author">pyTDS contributors</p>
+<div class="abstract">
+<div class="abstract-title">Abstract</div>
+<p>Time Delay Stability (TDS) labels two signals as coupled when the lag
+that maximises their windowed cross-correlation stays nearly constant
+over consecutive windows. Its window, lag range and tolerance were fixed
+for 1 Hz sleep recordings. Adaptive TDS (aTDS) derives them from the
+data: a window holding about 30 independent samples of the slowest
+signal (Bartlett factor), a lag range of half the window capped at half
+a detected rhythm period, a tolerance calibrated on rotated copies
+against a 5 % false-stability budget, and, new here, an optional
+field-specific maximum window. We re-evaluated aTDS under a
+pre-registered protocol on synthetic known-answer experiments, eight
+non-physiological systems (hydrology, energy, air quality, meteorology,
+climate, chemical process control, energy economics), eleven
+physiological analyses from nine PhysioNet databases, and sleep-stage
+networks in three cohorts. Comparators were published TDS, a
+one-parameter rescaled window, whole-record cross-correlation and, for
+time-varying delays, sliding-window cross-correlation. aTDS is not a
+general improvement. It helps only when the published window is too
+short for the signals’ memory: slow autoregressive signals (AUC 0.63 vs
+0.93 at a four-fold slow-down), long-memory noise, and gait records
+where published TDS scores 0 by construction. In each of these cases a
+rescaled window or plain cross-correlation does as well. Where the
+published settings already fit, aTDS is equal or slightly worse, and it
+is worse on a misspecified exercise control and on an energy series. In
+sleep networks, the null-calibrated tolerance alone, at the published
+60 s window, sharpened stage contrasts in 7 of 9 Holm-corrected tests;
+aTDS with a 120 s limit improved 1 of 9 and lost 1. With a time-varying
+delay, sliding-window cross-correlation followed by a 5-window median
+filter beat every TDS variant in 18 of 18 cells. We report this as a
+methods and negative-results note; its originality is low.</p>
+</div>
+</header>
+<h1 data-number="1" id="sec:intro"><span
+class="header-section-number">1</span> Introduction</h1>
+<p>Network physiology describes organ systems as nodes of a network
+whose links are dynamical couplings <span class="citation">[<a class="cite" href="#ref-1">1</a>, <a class="cite" href="#ref-2">2</a>, <a class="cite" href="#ref-4">4</a>]</span>. Many of its
+results rest on one pairwise measure, Time Delay Stability (TDS) <span class="citation">[<a class="cite" href="#ref-1">1</a>, <a class="cite" href="#ref-2">2</a>]</span>. TDS slides
+a window over two signals, finds in each window the lag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\tau_0</annotation></semantics></math>
+that maximises the absolute cross-correlation, and labels a window
+stable when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\tau_0</annotation></semantics></math>
+stays within a small tolerance over consecutive windows. The TDS score
+is the percentage of stable windows. With TDS, sleep-stage transitions
+were shown to reorganise organ networks <span class="citation">[<a class="cite" href="#ref-1">1</a>, <a class="cite" href="#ref-2">2</a>]</span>, and brain-rhythm networks
+were shown to track physiological state <span class="citation">[<a class="cite" href="#ref-3">3</a>]</span>.</p>
+<p>The parameters of TDS were chosen for signals resampled to 1 Hz: a
+60 s window, a 30 s step, a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\pm30</annotation></semantics></math> s
+lag range and a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math> s
+tolerance. When a system is slower than these values assume, a 60-sample
+window contains few independent samples, the windowed correlation peak
+is dominated by noise, and the stability label becomes uninformative.
+When the window covers too few windows, the stability rule cannot fire
+at all. Neither failure is visible in the score.</p>
+<p>The underlying problem is old. Bartlett showed that autocorrelation
+inflates the variance of a sample correlation <span class="citation">[<a class="cite" href="#ref-5">5</a>]</span>. Effective-sample-size corrections
+built on this result are routine in fisheries science <span class="citation">[<a class="cite" href="#ref-6">6</a>]</span> and in
+neuroimaging <span class="citation">[<a class="cite" href="#ref-7">7</a>]</span>.
+Windowed cross-correlation with peak picking was proposed for
+time-varying associations in behavioural data <span class="citation">[<a class="cite" href="#ref-8">8</a>]</span>. Generalised cross-correlation gives
+optimal whole-record delay estimates <span class="citation">[<a class="cite" href="#ref-9">9</a>]</span>. Dynamic-connectivity studies showed that
+window-to-window fluctuations of correlation can be spurious unless
+tested against an appropriate null <span class="citation">[<a class="cite" href="#ref-10">10</a>]</span>.</p>
+<p>Adaptive TDS (aTDS) combines these ingredients into rules for the
+three TDS parameters. An earlier internal manuscript reported large
+gains of aTDS over fixed TDS. Several of those gains came from comparing
+aTDS with parameters counted in samples rather than seconds, from
+baselines that were not tuned, and from tests that could not detect the
+difference between TDS and plain cross-correlation. We therefore re-ran
+every past aTDS experiment on the current pyTDS code, under a protocol
+fixed before any result (Section <a href="#sec:prereg"
+data-reference-type="ref" data-reference="sec:prereg">2.5</a>). Three
+blind reviews then led to one further pre-registered experiment
+(S12).</p>
+<p>The question we ask is narrow: when, if ever, does aTDS help, and
+does it help more than simpler alternatives? The answer is mostly
+negative (Section <a href="#sec:discussion" data-reference-type="ref"
+data-reference="sec:discussion">4</a>).</p>
+<h1 data-number="2" id="sec:method"><span
+class="header-section-number">2</span> Method</h1>
+<h2 data-number="2.1" id="sec:tds"><span
+class="header-section-number">2.1</span> Time Delay Stability</h2>
+<p>Given two signals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>,
+TDS splits them into windows
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>N</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">\nu = 1,\dots,N_w</annotation></semantics></math>
+of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+with step
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
+Within each window both segments are z-scored, and their circular
+(periodic-boundary) cross-correlation is computed,
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>ν</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>L</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mover><mi>x</mi><mo accent="true">̃</mo></mover><mi>ν</mi></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>+</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>L</mi></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>y</mi><mo accent="true">̃</mo></mover><mi>ν</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mi>τ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><msub><mi>τ</mi><mo>max</mo></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">C_\nu(\tau) = \frac{1}{L}\sum_{i=0}^{L-1}\tilde x_\nu\big((i+\tau)\bmod L\big)\,\tilde y_\nu(i),\qquad |\tau|\le\tau_{\max}.</annotation></semantics></math>
+The delay of window
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>arg</mo><msub><mo>max</mo><mi>τ</mi></msub><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>C</mi><mi>ν</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\tau_0(\nu)=\arg\max_\tau|C_\nu(\tau)|</annotation></semantics></math>.
+Lags beyond
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(L-1)/2</annotation></semantics></math>
+alias onto lags of opposite sign, so the effective lag range is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(L-1)/2</annotation></semantics></math>.
+A run of 5 consecutive windows qualifies if at least 4 of its delays lie
+within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\pm\mathrm{tol}</annotation></semantics></math>
+of a common value. The score is the percentage of stable windows <span class="citation">[<a class="cite" href="#ref-1">1</a>, <a class="cite" href="#ref-2">2</a>]</span>.</p>
+<p><em>Stability anchor.</em> Throughout, we use
+<code>stability_anchor="end"</code>, which reproduces the original
+MATLAB implementation: only the last window of a qualifying run is
+labelled. The first 4 windows are therefore never labelled, the score is
+at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">(n-4)/n</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+windows, and a record with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\le 4</annotation></semantics></math>
+windows scores 0. This rule reproduces the MATLAB benchmark (43.531 % vs
+43.6 %; Section <a href="#sec:synthetic" data-reference-type="ref"
+data-reference="sec:synthetic">3.1</a>).</p>
+<h2 data-number="2.2" id="sec:atds"><span
+class="header-section-number">2.2</span> The aTDS rule</h2>
+<p>aTDS (<code>pyTDS.adaptive_params</code> and
+<code>calibrate_tolerance</code> on pyTDS master) returns one parameter
+set for a system, or for a cohort of systems, so that all pairs are
+scored on a common scale.</p>
+<p><em>Window.</em> For each signal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r_i(k)</annotation></semantics></math>
+be its normalised autocorrelation up to lag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">T/4</annotation></semantics></math>,
+and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>i</mi></msub><annotation encoding="application/x-tex">K_i</annotation></semantics></math>
+be the first lag with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_i(k)\le0</annotation></semantics></math>.
+The Bartlett factor is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>r</mi><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">B_i = 1 + 2\sum_{k=1}^{K_i-1} r_i(k)^2 .</annotation></semantics></math>
+A window of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+samples holds about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>/</mi><msub><mi>B</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L/B_i</annotation></semantics></math>
+independent samples <span class="citation">[<a class="cite" href="#ref-5">5</a>]</span>. The system factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is the largest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math>
+(for a cohort, the median over subjects of each subject’s largest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math>).
+The window is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mo>clip</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mo>round</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>30</mn><mspace width="0.167em"></mspace><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>L</mi><mo>min</mo></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>L</mi><mo>max</mo></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">L = \operatorname{clip}\big(\operatorname{round}(30\,B),\ L_{\min},\ L_{\max}\big),\qquad s=\lfloor L/2\rfloor,</annotation></semantics></math>
+with floor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mo>min</mo></msub><mo>=</mo><mn>61</mn></mrow><annotation encoding="application/x-tex">L_{\min}=61</annotation></semantics></math>
+samples (or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mo>max</mo></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2d_{\max}+1</annotation></semantics></math>
+when a longest plausible delay
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mo>max</mo></msub><annotation encoding="application/x-tex">d_{\max}</annotation></semantics></math>
+is given) and ceiling
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mo>max</mo></msub><annotation encoding="application/x-tex">L_{\max}</annotation></semantics></math>
+equal to 10 % of the (median) record length.</p>
+<p><em>Field window limit.</em> New in this version,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mo>max</mo></msub><annotation encoding="application/x-tex">L_{\max}</annotation></semantics></math>
+can be lowered to a limit in seconds,
+<code>TDSParams(fs, max_window_seconds)</code>. The limit encodes the
+time over which a field treats the coupling state as constant. It was
+fixed per field in the protocol before any result (Table <a
+href="#tab:limits" data-reference-type="ref"
+data-reference="tab:limits">1</a>).</p>
+<p><em>Lag range.</em>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mo>max</mo></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\tau_{\max}=\lfloor(L-1)/2\rfloor</annotation></semantics></math>.
+If a signal is rhythmic,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mo>max</mo></msub><annotation encoding="application/x-tex">\tau_{\max}</annotation></semantics></math>
+is capped at half its period. A signal counts as rhythmic when the
+highest autocorrelation peak after the first zero crossing is at least
+0.3 and lies inside the search range; for a cohort, the rhythm must be
+found in at least half of the systems.</p>
+<p><em>Tolerance.</em> For up to 50 signal pairs (pooled over the
+cohort), one signal is circularly rotated 20 times by a random shift,
+which keeps each signal’s autocorrelation and destroys the coupling. The
+rotated pairs are scored at tolerances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><msub><mi>τ</mi><mo>max</mo></msub><mi>/</mi><mn>4</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">t=0,1,\dots,\max(1,\lfloor\tau_{\max}/4\rfloor)</annotation></semantics></math>.
+The tolerance is the largest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+for which the mean chance score plus two standard errors stays
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>5</mn><mspace width="0.167em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">\le 5\,\%</annotation></semantics></math>.
+Because the 5 % value is a budget on the mean window-level
+false-stability rate, not a significance level, aTDS scores must be read
+against a null of the same data.</p>
+<div id="tab:limits">
+<div class="tablewrap"><table>
+<caption><strong>Table 1.</strong> Field window limits, fixed in the protocol before any result
+(REPORT §1).</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Limit</th>
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">Binds?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sleep</td>
+<td style="text-align: left;">120 s</td>
+<td style="text-align: left;">old cap sweep on Sleep-EDF (disclosed, not
+blind)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fantasia</td>
+<td style="text-align: left;">300 s</td>
+<td style="text-align: left;">Task Force 1996 <span class="citation">[<a class="cite" href="#ref-14">14</a>]</span> (short-term HRV stationarity; not
+delay-specific)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CVES</td>
+<td style="text-align: left;">300 s</td>
+<td style="text-align: left;">Claassen 2016 <span class="citation">[<a class="cite" href="#ref-15">15</a>]</span> (TFA segment length)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Beat-level cardiac</td>
+<td style="text-align: left;">60 s</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">no (aTDS window 0.7–7.5 s)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gait</td>
+<td style="text-align: left;">60 s</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">no</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Treadmill</td>
+<td style="text-align: left;">180 s</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">prcp</td>
+<td style="text-align: left;">120 s</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Apnea</td>
+<td style="text-align: left;">120 s</td>
+<td style="text-align: left;">none (inherited from sleep)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hydrology, energy, air, Jena</td>
+<td style="text-align: left;">91 d</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">partly</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Climate, furnace, WTI</td>
+<td style="text-align: left;">no limit</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h2 data-number="2.3" id="sec:variants"><span
+class="header-section-number">2.3</span> Variants and baselines</h2>
+<p>Every experiment compares the same set of variants:</p>
+<ul>
+<li><p><code>published</code>: in physiology, a 60/30/30 s
+window/step/lag and a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math> s
+tolerance at the data’s sampling rate <span class="citation">[<a class="cite" href="#ref-1">1</a>]</span>; in the other fields, the pyTDS defaults
+in samples (what a user gets without choosing).</p></li>
+<li><p><code>tol_only</code> (<code>pub_caltol</code> in the sleep
+analysis): the published window with the calibrated tolerance.</p></li>
+<li><p><code>win_only</code>: the aTDS window with the published
+tolerance.</p></li>
+<li><p><code>rescaled</code>: window
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mspace width="0.167em"></mspace><mi>B</mi></mrow><annotation encoding="application/x-tex">30\,B</annotation></semantics></math>,
+tolerance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>L</mi><mi>/</mi><mn>60</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(1, L/60)</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is aTDS’s own Bartlett factor, so this is a one-parameter simplification
+of aTDS, not an independent estimate.</p></li>
+<li><p><code>atds_nolimit</code> (ceiling 10 % of the record) and
+<code>atds_limit</code> (with the field’s
+<code>max_window_seconds</code>); in sleep also
+<code>atds_stagecap</code>, the hypnogram-based cap of pyTDS.</p></li>
+<li><p><code>xcorr</code>: whole-record maximum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|r|</annotation></semantics></math>
+within a maximum lag, tested with the same null. In S1–S11 this maximum
+lag was <code>atds_nolimit</code>’s; S12 uses a common lag for all
+methods.</p></li>
+<li><p>In S12 only: <code>swxc</code>, the sliding-window
+cross-correlation argmax on the same windows as each TDS variant, and
+<code>swxc_med</code>, the same followed by a 5-window running
+median <span class="citation">[<a class="cite" href="#ref-8">8</a>]</span>.</p></li>
+</ul>
+<h2 data-number="2.4" id="sec:nulls"><span
+class="header-section-number">2.4</span> Nulls and statistics</h2>
+<p>Three nulls were used. <em>Rotation</em>: one signal is circularly
+shifted, which keeps both autocorrelations. <em>IAAFT</em>: iterative
+amplitude-adjusted Fourier-transform surrogates, which keep each
+signal’s spectrum and amplitude distribution <span class="citation">[<a class="cite" href="#ref-11">11</a>, <a class="cite" href="#ref-12">12</a>]</span>. <em>Cross-subject</em>:
+signals of different subjects are paired, as in the original TDS sleep
+studies <span class="citation">[<a class="cite" href="#ref-1">1</a>]</span>; in sleep
+networks this null is stage-matched. Each method’s per-pair surrogate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+is computed with its own statistic (TDS score or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|r|</annotation></semantics></math>).</p>
+<p>AUC compares coupled with uncoupled pairs (synthetic) or
+within-subject with cross-subject pairs (physiology). Confidence
+intervals come from bootstrap resampling of pairs (synthetic,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>2000</mn></mrow><annotation encoding="application/x-tex">B=2000</annotation></semantics></math>)
+or of records (physiology,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>5000</mn></mrow><annotation encoding="application/x-tex">B=5000</annotation></semantics></math>).
+Sleep contrasts are paired effect sizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>z</mi></msub><annotation encoding="application/x-tex">d_z</annotation></semantics></math>
+of the number of links significant against the stage-matched null. Holm
+correction is applied within each pre-registered family: physiology over
+11 datasets, sleep over 3 cohorts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+3 contrasts per variant, S12 over scenarios
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+coupling strengths per variant.</p>
+<h2 data-number="2.5" id="sec:prereg"><span
+class="header-section-number">2.5</span> Pre-registration and
+amendments</h2>
+<p>The protocol (<code>SPEC.md</code>, v1) fixed variants, field limits,
+hypotheses, statistics and the verdict rule before any results file
+existed. It was amended four times, each before the affected data were
+downloaded or run:</p>
+<ul>
+<li><p>v1.1: BIDMC added once its host became reachable, before any
+BIDMC data were downloaded.</p></li>
+<li><p>v1.2: gait, CVES, prcp and UCDDB apnea added, before any
+download.</p></li>
+<li><p>v1.3: synthetic classes S7–S11 added, before running
+them.</p></li>
+<li><p>v1.4: S12 (time-varying delay vs sliding-window
+cross-correlation) added <em>after</em> the three blind reviews and
+before running it. S12 was therefore motivated by reviewer objections to
+the earlier results; it was not part of the original design.</p></li>
+</ul>
+<p>Two further disclosures apply. The 120 s sleep limit came from an
+earlier cap sweep on Sleep-EDF, so it is not blind for that cohort;
+UCDDB and CinC are the replication. The pre-registered verdict rule
+required, among other things, a Wilson upper bound of the false-positive
+rate (FPR)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.075</mn></mrow><annotation encoding="application/x-tex">\le 0.075</annotation></semantics></math>
+(H1). For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≤</mo><mn>47</mn></mrow><annotation encoding="application/x-tex">n\le47</annotation></semantics></math>
+this bound cannot be met even with zero false positives; we therefore
+also report a post-hoc rule (point FPR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\le 0.05</annotation></semantics></math>,
+non-inferiority by confidence interval) and label it as such.</p>
+<h1 data-number="3" id="sec:results"><span
+class="header-section-number">3</span> Results</h1>
+<p>All numbers are from REPORT.md on branch
+<code>ccr-ad593f4c-l8ax8p</code>; commands and result files are listed
+in Section <a href="#sec:availability" data-reference-type="ref"
+data-reference="sec:availability">7</a>.</p>
+<h2 data-number="3.1" id="sec:synthetic"><span
+class="header-section-number">3.1</span> Synthetic known-answer
+experiments (S1–S12)</h2>
+<h4 data-number="3.1.0.1" id="slow-signals-s1."><span
+class="header-section-number">3.1.0.1</span> Slow signals (S1).</h4>
+<p>An AR(1) driver with time constant growing with a slow-down factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is coupled to a partner at delay
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">5r</annotation></semantics></math>
+(records of 30000 samples, 100 coupled and 100 uncoupled pairs).
+Published AUC falls from 1.00
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=1</annotation></semantics></math>)
+to 0.63
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">r=4</annotation></semantics></math>)
+and 0.54
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">r=16</annotation></semantics></math>);
+aTDS gives 1.00 / 0.93 / 0.79 (Fig. <a href="#fig:slowdown"
+data-reference-type="ref" data-reference="fig:slowdown">1</a>). The gain
+over published is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">+0.30</annotation></semantics></math>
+[0.22, 0.38] at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">r=4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.26</mn></mrow><annotation encoding="application/x-tex">+0.26</annotation></semantics></math>
+[0.16, 0.35] at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">r=8</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">+0.25</annotation></semantics></math>
+[0.15, 0.35] at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">r=16</annotation></semantics></math>.
+The window carries the gain: <code>win_only</code> and
+<code>rescaled</code> reach 0.98 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">r=4</annotation></semantics></math>.
+The calibrated tolerance <em>lowers</em> AUC (<code>tol_only</code> at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r=2</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">-0.10</annotation></semantics></math>
+[<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.16</mn></mrow><annotation encoding="application/x-tex">-0.16</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">-0.04</annotation></semantics></math>]).
+Whole-record <code>xcorr</code> reaches 1.00 at every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.</p>
+<h4 data-number="3.1.0.2" id="false-positives-s2."><span
+class="header-section-number">3.1.0.2</span> False positives (S2).</h4>
+<p>On independent AR(1) pairs, point FPR is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\le 0.05</annotation></semantics></math>
+for every TDS variant, for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\phi=0.5</annotation></semantics></math>–0.999
+under both nulls, with one exception (<code>tol_only</code>, rotation
+null,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>0.999</mn></mrow><annotation encoding="application/x-tex">\phi=0.999</annotation></semantics></math>:
+0.07; Fig. <a href="#fig:fpr" data-reference-type="ref"
+data-reference="fig:fpr">2</a>). The literal pre-registered H1 (Wilson
+upper bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.075</mn></mrow><annotation encoding="application/x-tex">\le 0.075</annotation></semantics></math>)
+fails narrowly for several variants, for example
+<code>atds_nolimit</code> at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\phi=0.9</annotation></semantics></math>
+(upper bound 0.085, point 0.03). Raw aTDS scores under the null are
+4–5 %, against 0.2–1 % for published, so aTDS scores cannot be compared
+with published thresholds. <code>xcorr</code>’s rotation FPR is
+0.13–0.17 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>≥</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">\phi\ge0.99</annotation></semantics></math>.
+IAAFT size was checked only on Gaussian AR data.</p>
+<h4 data-number="3.1.0.3" id="rulkov-maps-s3."><span
+class="header-section-number">3.1.0.3</span> Rulkov maps (S3).</h4>
+<p>With coupled Rulkov maps <span class="citation">[<a class="cite" href="#ref-13">13</a>]</span>, published TDS has AUC 1.00 at delays 8
+and 16 but 0.44 at delay 32, outside its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\pm30</annotation></semantics></math>
+lag. aTDS gives 0.77 / 0.96 / 0.99; <code>xcorr</code>,
+<code>rescaled</code> and <code>win_only</code> also detect delay 32. At
+delay 8 the true delay is inside aTDS’s rhythm lag cap (13); the AUC
+loss comes from uncoupled pairs scoring as stable (11.0 % vs 2.3 % for
+<code>rescaled</code>).</p>
+<h4 data-number="3.1.0.4" id="delay-switch-s4."><span
+class="header-section-number">3.1.0.4</span> Delay switch (S4).</h4>
+<p>There is no evidence of tracking. “Tracked” was judged against each
+variant’s own tolerance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>54</mn></mrow><annotation encoding="application/x-tex">\pm54</annotation></semantics></math>
+samples for aTDS), and <code>rescaled</code> and <code>win_only</code>
+tie aTDS at 64 %. S4 is superseded by S12.</p>
+<h4 data-number="3.1.0.5" id="time-varying-delay-s12."><span
+class="header-section-number">3.1.0.5</span> Time-varying delay
+(S12).</h4>
+<p>S12 was added after review to ask whether windowed TDS adds anything
+over windowed cross-correlation. An AR(1) driver
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\phi=0.9</annotation></semantics></math>,
+20000 samples, 50 repetitions) drives its partner with a delay that
+steps, ramps, or is switched on and off. All methods share a maximum lag
+of 40 and a hit tolerance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\pm2</annotation></semantics></math>
+samples. TDS’s per-window
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+is, by construction, the windowed cross-correlation argmax. A 5-window
+running median of windowed <code>xcorr</code> beats TDS’s per-window
+delay in all 18 scenario
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+variant cells (Holm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.006</mn></mrow><annotation encoding="application/x-tex">p=0.006</annotation></semantics></math>
+each). For example, for the step at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">c=0.6</annotation></semantics></math>,
+aTDS places 0.963 of windows within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\pm2</annotation></semantics></math>,
+the median-filtered <code>xcorr</code> 0.997. Restricted to stable
+windows TDS is accurate (<code>rescaled</code> 0.999 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">c=0.6</annotation></semantics></math>),
+but these cover only 0.89 of windows. For intermittent coupling, the AUC
+of coupled vs uncoupled windows is 0.50–0.86 with the stability label
+and 0.52–0.95 with windowed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|r|</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|r|</annotation></semantics></math>
+is better in all 6 tests (Holm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.002</mn></mrow><annotation encoding="application/x-tex">p=0.002</annotation></semantics></math>).
+On this test TDS adds no detectable value over sliding-window
+cross-correlation.</p>
+<h4 data-number="3.1.0.6" id="sampling-rate-s5."><span
+class="header-section-number">3.1.0.6</span> Sampling rate (S5).</h4>
+<p>The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+EEG benchmark pair was resampled to 0.5, 1, 2 and 4 Hz. Every variant is
+significant against rotation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">p=0.005</annotation></semantics></math>).
+Published TDS, with parameters in seconds, gives 55.1 / 43.5 / 40.9 /
+40.5 % (Fig. <a href="#fig:samplerate" data-reference-type="ref"
+data-reference="fig:samplerate">6</a>). aTDS without a limit hits the
+10 % record cap
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>2324</mn></mrow><annotation encoding="application/x-tex">L=2324</annotation></semantics></math> s
+at 0.5 Hz, about 1760–1790 s at 1–4 Hz) and scores 83.3–87.9 %, at or
+near the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">(n-4)/n</annotation></semantics></math>
+ceiling of 29/33 windows; the contrast is largely a window-count
+artefact. Its null 95th percentile is 8.3–12.5 %. With the 120 s limit,
+aTDS scores 71.5–73.7 %.</p>
+<h4 data-number="3.1.0.7" id="matlab-benchmark-s6."><span
+class="header-section-number">3.1.0.7</span> MATLAB benchmark (S6).</h4>
+<p>pyTDS gives 43.531 % with anchor “end” (MATLAB: 43.6 %) and 58.07 %
+with anchor “any”.</p>
+<h4 data-number="3.1.0.8" id="other-signal-classes-s7s9-s11."><span
+class="header-section-number">3.1.0.8</span> Other signal classes
+(S7–S9, S11).</h4>
+<p>aTDS beats published only when the window must grow: fractional
+Gaussian noise with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">H=0.9</annotation></semantics></math>
+(AUC 0.89 vs 0.43), a shared rhythm at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">d=8</annotation></semantics></math>
+(0.93 vs 0.47), and the slow pair of a mixed-time-scale system (0.77 vs
+0.62). <code>rescaled</code> matches aTDS, and <code>xcorr</code> is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.98</mn></mrow><annotation encoding="application/x-tex">\ge 0.98</annotation></semantics></math>
+everywhere (Fig. <a href="#fig:synth" data-reference-type="ref"
+data-reference="fig:synth">3</a>). At rhythm delay
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">d=30</annotation></semantics></math>,
+<code>xcorr</code> and the aTDS variants mislocate the delay because
+their maximum lag (20) is below 30; <code>rescaled</code> (lag 157)
+finds 30 in 23 % of runs.</p>
+<h2 data-number="3.2" id="sec:fields"><span
+class="header-section-number">3.2</span> Non-physiological fields</h2>
+<p>Eight systems with a delay known from the domain were analysed
+descriptively (H6):
+rainfall<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>runoff
+in a catchment at hourly and daily resolution (hydrology),
+temperature<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>electricity
+demand (energy),
+wind<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>PM2.5
+in Beijing (air quality),
+temperature<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>humidity
+at Jena (meteorology), the ENSO
+index<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>global
+temperature (climate), the Box–Jenkins gas furnace
+input<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>CO<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mn>2</mn></msub><annotation encoding="application/x-tex">_2</annotation></semantics></math>
+(chemical process control), and WTI
+crude<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>retail
+gasoline prices (energy economics). Table <a href="#tab:fields"
+data-reference-type="ref" data-reference="tab:fields">2</a> and Fig. <a
+href="#fig:fields" data-reference-type="ref"
+data-reference="fig:fields">5</a> summarise them.</p>
+<div id="tab:fields">
+<div class="tablewrap"><table>
+<caption><strong>Table 2.</strong> Non-physiological fields (REPORT §3). Lags in the field’s own
+unit;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math>
+= lag inside the expected range;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+= outside; n.s. = not significant.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Field</th>
+<th style="text-align: left;">Expected lag</th>
+<th style="text-align: left;">Published</th>
+<th style="text-align: left;">aTDS (limit if any)</th>
+<th style="text-align: left;">xcorr</th>
+<th style="text-align: left;">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Hydrology hourly</td>
+<td style="text-align: left;">1–24 h</td>
+<td style="text-align: left;">10 h;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{IAAFT}}</annotation></semantics></math>
+0.27 (n.s.)</td>
+<td style="text-align: left;">10 h;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+0.01; tolerance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>134</mn></mrow><annotation encoding="application/x-tex">\pm134</annotation></semantics></math> h</td>
+<td style="text-align: left;">8 h</td>
+<td style="text-align: left;"><code>win_only</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math> h)
+is already significant
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+0.01): the window, not the tolerance, gives significance</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hydrology daily</td>
+<td style="text-align: left;">0–3 d</td>
+<td style="text-align: left;">2 d
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">2 d
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">2 d
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">aTDS score 75–81 %, close to the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">(n-4)/n</annotation></semantics></math>
+ceiling</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Electricity–temperature</td>
+<td style="text-align: left;">0–2 h</td>
+<td style="text-align: left;">0 h, n.s.</td>
+<td style="text-align: left;">no stable windows (tolerance calibrated to
+0)</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> h,
+n.s.</td>
+<td style="text-align: left;">diurnal cycle; rotation null not
+coupling-free</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Air
+(wind<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>PM2.5)</td>
+<td style="text-align: left;">0–12 h</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">0 h, n.s.</td>
+<td style="text-align: left;">5410 gap-free samples only</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Jena weather</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>..1 h</td>
+<td style="text-align: left;">0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Climate
+ENSO<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>temperature</td>
+<td style="text-align: left;">1–6 mo</td>
+<td style="text-align: left;">3 mo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">1 mo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">2 mo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;"><code>win_only</code> 0 mo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gas furnace</td>
+<td style="text-align: left;">2–6 samples</td>
+<td style="text-align: left;">5
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">5
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">5
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">every variant at the 4/8-window ceiling
+(50 %)</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;">WTI<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>gasoline</td>
+<td style="text-align: left;">1–2 wk</td>
+<td style="text-align: left;">0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+(significant)</td>
+<td style="text-align: left;">0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math></td>
+<td style="text-align: left;">0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math></td>
+<td style="text-align: left;">all significant at the wrong lag</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Published TDS has the right lag in 6 of 8 fields and is significant
+under IAAFT in 5, one of them (WTI) at the wrong lag. aTDS is right and
+significant in 5 of 8 and never finds a correct lag that published
+misses. <code>xcorr</code>’s lag differs from TDS by 1–2 units in
+hydrology hourly, energy and climate. In the hourly catchment, where the
+old manuscript credited the aTDS tolerance, the significance comes from
+the window: <code>win_only</code> with a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math> h
+tolerance is already significant. On the energy series the calibrated
+tolerance fell to 0 and aTDS found no stable windows; the old claim of a
+perfect detection there is reversed (Appendix).</p>
+<h2 data-number="3.3" id="sec:physio"><span
+class="header-section-number">3.3</span> Physiological data</h2>
+<p>Eleven physiological comparisons from nine PhysioNet <span class="citation">[<a class="cite" href="#ref-16">16</a>]</span> datasets were
+analysed: Fantasia
+respiration<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>heart
+rate <span class="citation">[<a class="cite" href="#ref-17">17</a>, <a class="cite" href="#ref-22">22</a>]</span>; CEBS
+ECG<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>seismocardiogram <span class="citation">[<a class="cite" href="#ref-23">23</a>]</span>; pulse-transit-time
+ECG<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>PPG <span class="citation">[<a class="cite" href="#ref-24">24</a>]</span>; BIDMC
+ECG<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>PPG <span class="citation">[<a class="cite" href="#ref-18">18</a>, <a class="cite" href="#ref-26">26</a>]</span>; treadmill
+speed<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>heart
+rate <span class="citation">[<a class="cite" href="#ref-25">25</a>]</span>; gait in
+Parkinson’s disease (left/right force and heel/toe) <span class="citation">[<a class="cite" href="#ref-27">27</a>]</span>; cerebral vasoregulation
+(CVES;
+ABP<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>CBFV
+and
+CO<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi></mi><mn>2</mn></msub><mo>→</mo></mrow><annotation encoding="application/x-tex">_2\to</annotation></semantics></math>CBFV) <span class="citation">[<a class="cite" href="#ref-19">19</a>, <a class="cite" href="#ref-28">28</a>]</span>; posture change
+(prcp) <span class="citation">[<a class="cite" href="#ref-29">29</a>]</span>; and
+breathing<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>SpO<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mn>2</mn></msub><annotation encoding="application/x-tex">_2</annotation></semantics></math>
+in the UCDDB apnea database <span class="citation">[<a class="cite" href="#ref-30">30</a>]</span>. Table <a href="#tab:physio"
+data-reference-type="ref" data-reference="tab:physio">3</a> and Fig. <a
+href="#fig:physio" data-reference-type="ref"
+data-reference="fig:physio">4</a> summarise them.</p>
+<div id="tab:physio">
+<div class="tablewrap"><table>
+<caption><strong>Table 3.</strong> Physiology (REPORT §4): AUC within-subject vs cross-subject
+pairs; record-cluster bootstrap
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>5000</mn></mrow><annotation encoding="application/x-tex">B=5000</annotation></semantics></math>);
+Holm over 11 datasets. FPR = aTDS false-positive rate on cross-subject
+controls.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dataset
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>)</th>
+<th style="text-align: left;">Pub. AUC</th>
+<th style="text-align: left;">aTDS AUC</th>
+<th
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
+vs published [95 % CI], Holm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+<th style="text-align: left;">aTDS FPR</th>
+<th style="text-align: left;">aTDS tol.</th>
+<th style="text-align: left;">Delay vs reference / note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fantasia
+resp<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>HR
+(40)</td>
+<td style="text-align: left;">0.998</td>
+<td style="text-align: left;">1.000 (300 s)</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.002</mn></mrow><annotation encoding="application/x-tex">+0.002</annotation></semantics></math>,
+1.0</td>
+<td style="text-align: left;">0.000 (nolimit 0.100)</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\pm27</annotation></semantics></math> s</td>
+<td style="text-align: left;">young
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&gt;</mo><annotation encoding="application/x-tex">&gt;</annotation></semantics></math>
+elderly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>:
+published 1.19 [0.62, 1.94]; limit 1.00; nolimit 0.96</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CEBS
+ECG<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>SCG
+(40)</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.976</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">-0.024</annotation></semantics></math>
+[<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.075</mn></mrow><annotation encoding="application/x-tex">-0.075</annotation></semantics></math>,
+0.000], 1.0</td>
+<td style="text-align: left;">0.025</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">aTDS 100 % within 50 ms; published
+87.5 %</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PTT
+ECG<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>PPG
+(66)</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.991</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.009</mn></mrow><annotation encoding="application/x-tex">-0.009</annotation></semantics></math>
+[<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.021</mn></mrow><annotation encoding="application/x-tex">-0.021</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">-0.001</annotation></semantics></math>],
+0.23</td>
+<td style="text-align: left;">0.015</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>0.66</mn></mrow><annotation encoding="application/x-tex">\pm0.66</annotation></semantics></math> s
+(ref 0.31 s)</td>
+<td style="text-align: left;">not interpretable: PPG polarity
+unresolved</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BIDMC
+ECG<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>PPG
+(53)</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">0.968</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.032</mn></mrow><annotation encoding="application/x-tex">-0.032</annotation></semantics></math>
+[<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.072</mn></mrow><annotation encoding="application/x-tex">-0.072</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">-0.001</annotation></semantics></math>],
+0.23</td>
+<td style="text-align: left;">0.038</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">ref 0.48 s; aTDS lag cap 0.34 s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&lt;</mo><annotation encoding="application/x-tex">&lt;</annotation></semantics></math>
+ref; within 100 ms 2 % (54 % on the alternate reference); published 55 %
+(64 %)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Treadmill
+speed<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>HR
+(197)</td>
+<td style="text-align: left;">0.589</td>
+<td style="text-align: left;">0.497</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.092</mn></mrow><annotation encoding="application/x-tex">-0.092</annotation></semantics></math>
+[<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.154</mn></mrow><annotation encoding="application/x-tex">-0.154</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.034</mn></mrow><annotation encoding="application/x-tex">-0.034</annotation></semantics></math>],
+0.025</td>
+<td style="text-align: left;">0.127</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">misspecified: first-order HR kinetics;
+shared ramp invalidates the cross-test null (<code>xcorr</code> FPR
+0.30–0.44)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gait L/R (165)</td>
+<td style="text-align: left;">0.503</td>
+<td style="text-align: left;">0.985</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.482</mn></mrow><annotation encoding="application/x-tex">+0.482</annotation></semantics></math>
+[0.468, 0.493],
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></td>
+<td style="text-align: left;">0.036</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">published scores 0 by construction (2.5
+windows); aTDS delay wrong (median error 0.52 s)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gait heel/toe (165)</td>
+<td style="text-align: left;">0.503</td>
+<td style="text-align: left;">0.976</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.473</mn></mrow><annotation encoding="application/x-tex">+0.473</annotation></semantics></math>
+[0.455, 0.489],
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></td>
+<td style="text-align: left;">0.024</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">as above; <code>xcorr</code> 1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CVES
+ABP<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>CBFV
+(23)</td>
+<td style="text-align: left;">0.880</td>
+<td style="text-align: left;">0.928</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.048</mn></mrow><annotation encoding="application/x-tex">+0.048</annotation></semantics></math>
+[<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.050</mn></mrow><annotation encoding="application/x-tex">-0.050</annotation></semantics></math>,
+0.153], 1.0</td>
+<td style="text-align: left;">0.000</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\pm7</annotation></semantics></math> s</td>
+<td style="text-align: left;"><code>xcorr</code> 0.938</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CVES
+CO<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi></mi><mn>2</mn></msub><mo>→</mo></mrow><annotation encoding="application/x-tex">_2\to</annotation></semantics></math>CBFV
+(23)</td>
+<td style="text-align: left;">0.587</td>
+<td style="text-align: left;">0.619</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.032</mn></mrow><annotation encoding="application/x-tex">+0.032</annotation></semantics></math>,
+1.0</td>
+<td style="text-align: left;">0.087</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">all poor</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">prcp posture (10)</td>
+<td style="text-align: left;">0.945</td>
+<td style="text-align: left;">1.000</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.055</mn></mrow><annotation encoding="application/x-tex">+0.055</annotation></semantics></math>
+[0.000, 0.195], 1.0</td>
+<td style="text-align: left;">0.000</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">\pm11</annotation></semantics></math> s
+(ref 2 s)</td>
+<td style="text-align: left;">shared protocol; stable fraction 35
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+66 % on standing</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UCDDB
+breathing<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>SpO<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mn>2</mn></msub><annotation encoding="application/x-tex">_2</annotation></semantics></math>
+(18)</td>
+<td style="text-align: left;">0.927</td>
+<td style="text-align: left;">0.983 limit / 1.000 nolimit</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.056</mn></mrow><annotation encoding="application/x-tex">+0.056</annotation></semantics></math>
+/
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.073</mn></mrow><annotation encoding="application/x-tex">+0.073</annotation></semantics></math>
+[0.003, 0.154]; Holm 0.72 / 0.25</td>
+<td style="text-align: left;">0.056 / 0.000</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">\pm11</annotation></semantics></math> s
+/
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>31</mn></mrow><annotation encoding="application/x-tex">\pm31</annotation></semantics></math> s</td>
+<td style="text-align: left;">ref 25.5 s: within 5 s nolimit 72 %, limit
+28 %, published 12 % (ref 2: 22.6 s, 72 / 33 / 35 %); the field limit
+hurts; <code>xcorr</code> 83 %</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h4 data-number="3.3.0.1" id="verdict."><span
+class="header-section-number">3.3.0.1</span> Verdict.</h4>
+<p>Under the literal pre-registered rule, 10 of 11 datasets fail H1. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≤</mo><mn>47</mn></mrow><annotation encoding="application/x-tex">n\le47</annotation></semantics></math>
+the rule cannot be met even with no false positives, so for Fantasia,
+CEBS, CVES, prcp and UCDDB it was infeasible by design. Treadmill
+(0.127), Fantasia without limit (0.100) and gait L/R (0.077) are genuine
+FPR or near-FPR failures. Under the post-hoc rule (point FPR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\le 0.05</annotation></semantics></math>,
+non-inferiority by CI), no dataset reaches “works”. Gait L/R and
+heel/toe are “improves TDS but <code>xcorr</code> does as well or
+better”. Every other dataset shows no significant gain.</p>
+<h4 data-number="3.3.0.2" id="physiological-caveats."><span
+class="header-section-number">3.3.0.2</span> Physiological caveats.</h4>
+<p>Three points, raised by the physiologist reviewer and accepted, limit
+what these AUCs mean. (i) Cross-subject controls are trivial for
+periodic signals: a heart-rate mismatch alone separates within- from
+cross-subject pairs, so AUCs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\approx 1</annotation></semantics></math>
+do not show coupling detection. This applies equally to published TDS
+and <code>xcorr</code>. (ii) Calibrated tolerances are often wider than
+the physiological delay (Fantasia
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\pm27</annotation></semantics></math> s;
+PTT
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>0.66</mn></mrow><annotation encoding="application/x-tex">\pm0.66</annotation></semantics></math> s
+against a 0.31 s reference), so a “stable” aTDS window is not
+physiologically specific there. (iii) <code>win_only</code> is
+degenerate on beat-level and gait data, because the published
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math> s
+tolerance is at least the aTDS maximum lag and every window is labelled
+stable (Fig. <a href="#fig:physio" data-reference-type="ref"
+data-reference="fig:physio">4</a>).</p>
+<h2 data-number="3.4" id="sec:sleep"><span
+class="header-section-number">3.4</span> Sleep networks</h2>
+<p>Sleep-stage networks were computed in three cohorts: Sleep-EDF SC (78
+nights) <span class="citation">[<a class="cite" href="#ref-20">20</a>, <a class="cite" href="#ref-31">31</a>]</span>, UCDDB (25) <span class="citation">[<a class="cite" href="#ref-30">30</a>]</span> and the CinC 2018
+challenge cohort restricted to AHI
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">&lt;5</annotation></semantics></math> <span class="citation">[<a class="cite" href="#ref-21">21</a>, <a class="cite" href="#ref-32">32</a>]</span>. The
+outcome is the paired effect size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>z</mi></msub><annotation encoding="application/x-tex">d_z</annotation></semantics></math>
+of stage contrasts in the number of links significant against a
+stage-matched cross-subject null (Table <a href="#tab:sleep"
+data-reference-type="ref" data-reference="tab:sleep">4</a>).</p>
+<div id="tab:sleep">
+<div class="tablewrap"><table>
+<caption><strong>Table 4.</strong> Sleep networks (REPORT §5): gain in paired
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>z</mi></msub><annotation encoding="application/x-tex">d_z</annotation></semantics></math>
+over published; Holm over 3 cohorts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+3 contrasts per variant. Bold = Holm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p&lt;0.05</annotation></semantics></math>.
+LS = light sleep, DS = deep sleep, W = wake.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cohort</th>
+<th style="text-align: left;">Contrast
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>)</th>
+<th style="text-align: center;">Published
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>z</mi></msub><annotation encoding="application/x-tex">d_z</annotation></semantics></math></th>
+<th style="text-align: left;">aTDS limit 120 s: gain [CI], Holm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+<th style="text-align: left;">aTDS stage cap</th>
+<th style="text-align: left;">aTDS no limit</th>
+<th style="text-align: left;">Calibrated tolerance only, 60 s
+window</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sleep-EDF</td>
+<td
+style="text-align: left;">LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(37)</td>
+<td style="text-align: center;">3.57</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.57</mn></mrow><annotation encoding="application/x-tex">+1.57</annotation></semantics></math>
+[0.56, 2.68], 0.050</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.03</mn></mrow><annotation encoding="application/x-tex">+1.03</annotation></semantics></math>,
+0.27</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.18</mn></mrow><annotation encoding="application/x-tex">-0.18</annotation></semantics></math></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.63</mn></mrow><annotation encoding="application/x-tex">+1.63</annotation></semantics></math>,
+0.013</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sleep-EDF</td>
+<td
+style="text-align: left;">W<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(37)</td>
+<td style="text-align: center;">2.64</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.31</mn></mrow><annotation encoding="application/x-tex">+0.31</annotation></semantics></math>,
+0.60</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.06</mn></mrow><annotation encoding="application/x-tex">+0.06</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.73</mn></mrow><annotation encoding="application/x-tex">-0.73</annotation></semantics></math>,
+0.12</td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.20</mn></mrow><annotation encoding="application/x-tex">+1.20</annotation></semantics></math>,
+0.014</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sleep-EDF</td>
+<td
+style="text-align: left;">REM<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(36)</td>
+<td style="text-align: center;">0.96</td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.19</mn></mrow><annotation encoding="application/x-tex">+1.19</annotation></semantics></math>
+[0.67, 1.99],
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></strong></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">+0.90</annotation></semantics></math>,
+0.01</strong></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.55</mn></mrow><annotation encoding="application/x-tex">+0.55</annotation></semantics></math></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.12</mn></mrow><annotation encoding="application/x-tex">+1.12</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UCDDB</td>
+<td
+style="text-align: left;">LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(21)</td>
+<td style="text-align: center;">3.57</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.27</mn></mrow><annotation encoding="application/x-tex">+1.27</annotation></semantics></math>
+[0.35, 3.38], 0.050</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.29</mn></mrow><annotation encoding="application/x-tex">+1.29</annotation></semantics></math>,
+0.42</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.09</mn></mrow><annotation encoding="application/x-tex">+0.09</annotation></semantics></math></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.92</mn></mrow><annotation encoding="application/x-tex">+0.92</annotation></semantics></math>,
+0.028</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">UCDDB</td>
+<td
+style="text-align: left;">W<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(20)</td>
+<td style="text-align: center;">2.40</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.40</mn></mrow><annotation encoding="application/x-tex">+0.40</annotation></semantics></math>,
+0.47</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.55</mn></mrow><annotation encoding="application/x-tex">-0.55</annotation></semantics></math></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.81</mn></mrow><annotation encoding="application/x-tex">-1.81</annotation></semantics></math>,
+0.03</strong></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.91</mn></mrow><annotation encoding="application/x-tex">+0.91</annotation></semantics></math>,
+0.028</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UCDDB</td>
+<td
+style="text-align: left;">REM<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(20)</td>
+<td style="text-align: center;">1.26</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.45</mn></mrow><annotation encoding="application/x-tex">+0.45</annotation></semantics></math>,
+0.45</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">+0.10</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.21</mn></mrow><annotation encoding="application/x-tex">-0.21</annotation></semantics></math></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.32</mn></mrow><annotation encoding="application/x-tex">+0.32</annotation></semantics></math>,
+0.028</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CinC 2018</td>
+<td
+style="text-align: left;">LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(92)</td>
+<td style="text-align: center;">3.19</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.16</mn></mrow><annotation encoding="application/x-tex">+0.16</annotation></semantics></math>,
+0.60</td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.68</mn></mrow><annotation encoding="application/x-tex">-0.68</annotation></semantics></math>,
+0.01</strong></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.03</mn></mrow><annotation encoding="application/x-tex">-1.03</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></strong></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.41</mn></mrow><annotation encoding="application/x-tex">+0.41</annotation></semantics></math>,
+0.024</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CinC 2018</td>
+<td
+style="text-align: left;">W<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(60)</td>
+<td style="text-align: center;">2.33</td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.66</mn></mrow><annotation encoding="application/x-tex">-0.66</annotation></semantics></math>
+[<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.06</mn></mrow><annotation encoding="application/x-tex">-1.06</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.37</mn></mrow><annotation encoding="application/x-tex">-0.37</annotation></semantics></math>],
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></strong></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.11</mn></mrow><annotation encoding="application/x-tex">-1.11</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></strong></td>
+<td
+style="text-align: left;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.50</mn></mrow><annotation encoding="application/x-tex">-1.50</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">&lt;0.001</annotation></semantics></math></strong></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.09</mn></mrow><annotation encoding="application/x-tex">-0.09</annotation></semantics></math>,
+1.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CinC 2018</td>
+<td
+style="text-align: left;">REM<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+(82)</td>
+<td style="text-align: center;">0.99</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.18</mn></mrow><annotation encoding="application/x-tex">+0.18</annotation></semantics></math>,
+0.45</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.23</mn></mrow><annotation encoding="application/x-tex">-0.23</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">-0.20</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">+0.01</annotation></semantics></math>,
+1.0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>The calibrated tolerance at the published window improves stage
+contrasts in 7 of 9 tests and never hurts significantly. aTDS with the
+120 s limit improves 1 of 9 and hurts 1 of 9. Without the limit, aTDS is
+significantly worse in 4 of 9 tests. On Sleep-EDF, the
+LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+gain falls with the window cap: 60 s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.63</mn></mrow><annotation encoding="application/x-tex">+1.63</annotation></semantics></math>,
+90 s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.43</mn></mrow><annotation encoding="application/x-tex">+1.43</annotation></semantics></math>,
+180 s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">+0.15</annotation></semantics></math>,
+300 s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>0.31</mn></mrow><annotation encoding="application/x-tex">+0.31</annotation></semantics></math>,
+uncapped
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.18</mn></mrow><annotation encoding="application/x-tex">-0.18</annotation></semantics></math>;
+longer windows straddle stage bouts. Published and aTDS
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>z</mi></msub><annotation encoding="application/x-tex">d_z</annotation></semantics></math>
+on Sleep-EDF and UCDDB reproduce the earlier analysis exactly.
+Leave-one-subject-out stage-classification accuracies (published 0.754,
+<code>atds_limit</code> 0.788, no limit 0.833) come from different
+subject sets
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+56/46/36) and are not compared.</p>
+<h1 data-number="4" id="sec:discussion"><span
+class="header-section-number">4</span> Discussion</h1>
+<h4 data-number="4.0.0.1" id="what-works."><span
+class="header-section-number">4.0.0.1</span> What works.</h4>
+<p>Two things. First, TDS needs a window long enough for the signals’
+memory. Where the published window is too short (S1, S7, the slow pair
+of S9, the hourly catchment, gait), any window rule that scales with the
+Bartlett factor restores detection. The one-parameter
+<code>rescaled</code> window does as well as aTDS, and whole-record
+cross-correlation does as well or better. The aTDS window rule is
+therefore sufficient, but neither necessary nor better than its simplest
+version. Second, in 1 Hz sleep networks the null-calibrated tolerance at
+the published 60 s window sharpens stage contrasts in 7 of 9
+Holm-corrected tests across three cohorts. On synthetic data the same
+tolerance lowers AUC (S1), so its value is setting-specific; we have no
+mechanism that predicts where it helps.</p>
+<h4 data-number="4.0.0.2" id="what-fails-and-why."><span
+class="header-section-number">4.0.0.2</span> What fails, and why.</h4>
+<ul>
+<li><p><em>Window–memory mismatch in the other direction.</em> When the
+signals’ memory is long relative to the questions asked of them (sleep
+stages, seasonal regimes), the Bartlett window grows past the duration
+of a stage bout. Without a limit, aTDS was significantly worse in 4 of 9
+sleep tests, and the Sleep-EDF cap sweep shows the gain disappearing
+beyond about 90 s. A field limit is then required, and the limit, not
+the Bartlett rule, sets the window.</p></li>
+<li><p><em>Score ceiling with the “end” anchor.</em> With the
+MATLAB-compatible anchor the score cannot exceed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">(n-4)/n</annotation></semantics></math>,
+and records with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\le4</annotation></semantics></math>
+windows score 0. Long aTDS windows produce few windows: S5 scores sit at
+the 29/33 ceiling, the daily catchment at 75–81 %, the gas furnace at
+50 % for every variant. Published gait scores 0 because each record has
+2.5 windows. Several apparent contrasts are window-count
+artefacts.</p></li>
+<li><p><em>Rhythm lag cap aliasing.</em> Capping the lag at half the
+shortest rhythm period trades range for an unambiguous delay. It fails
+when the true delay lies beyond the cap: at Rulkov delay 8 uncoupled
+pairs score as stable (11.0 % vs 2.3 %), at rhythm delay
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">d=30</annotation></semantics></math>
+the delay is mislocated, and in BIDMC the cap (0.34 s) is shorter than
+the reference pulse-arrival time (0.48 s).</p></li>
+<li><p><em>Tolerance widening.</em> The calibrated tolerance can reach a
+quarter of the lag range
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>134</mn></mrow><annotation encoding="application/x-tex">\pm134</annotation></semantics></math> h
+in the hourly catchment,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\pm27</annotation></semantics></math> s
+in Fantasia,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>0.66</mn></mrow><annotation encoding="application/x-tex">\pm0.66</annotation></semantics></math> s
+against a 0.31 s PTT delay). At that width “stable” approaches “any
+peak”, and the delay is no longer constrained. Where the rotation null
+is not coupling-free (electricity demand with a shared diurnal cycle),
+calibration drives the tolerance to 0 and aTDS finds nothing.</p></li>
+<li><p><em>Trivial cross-subject controls for periodic signals.</em> For
+cardiac, respiratory and gait signals, a rate mismatch alone separates
+within- from cross-subject pairs. AUCs near 1 for every method therefore
+say nothing about coupling detection. The same shared-protocol problem
+makes the treadmill and prcp controls invalid.</p></li>
+<li><p><em>Time-varying delays.</em> The case for which a windowed,
+stability-labelled estimator should be most useful is exactly the one
+where sliding-window cross-correlation with a median filter wins (S12).
+The 4-of-5 rule acts as a crude non-linear smoother that leaves part of
+the record unlabelled (stable windows cover 0.89 of windows in the
+example above); a running median keeps every window and is more
+accurate.</p></li>
+</ul>
+<h4 data-number="4.0.0.3" id="practical-guidance."><span
+class="header-section-number">4.0.0.3</span> Practical guidance.</h4>
+<p>If the goal is to detect a constant-delay coupling, whole-record
+cross-correlation with a surrogate null is the first choice. If TDS is
+required for comparability with earlier network-physiology work, its
+window should be scaled to the signals’ memory (a Bartlett-scaled window
+suffices) and capped at the field’s regime duration, and the score
+should be compared with a null of the same data. If the delay varies,
+sliding-window cross-correlation with a median filter should be
+preferred to TDS.</p>
+<h1 data-number="5" id="sec:novelty"><span
+class="header-section-number">5</span> Novelty</h1>
+<p>The originality of this work is low, and we state it plainly. TDS and
+its stability rule are those of Bashan et al. <span class="citation">[<a class="cite" href="#ref-1">1</a>]</span> and Bartsch et al. <span class="citation">[<a class="cite" href="#ref-2">2</a>]</span>, applied to brain
+rhythms by Lin et al. <span class="citation">[<a class="cite" href="#ref-3">3</a>]</span>. The aTDS window rule is a Bartlett-type
+effective-sample-size correction <span class="citation">[<a class="cite" href="#ref-5">5</a>]</span>, of the kind used routinely to correct
+correlation tests for autocorrelation <span class="citation">[<a class="cite" href="#ref-6">6</a>, <a class="cite" href="#ref-7">7</a>]</span>; we apply it to choose a
+window length rather than to correct a test. The tolerance calibration
+is a surrogate-data null <span class="citation">[<a class="cite" href="#ref-11">11</a>, <a class="cite" href="#ref-12">12</a>]</span> used as a design budget.
+Windowed cross-correlation with peak picking <span class="citation">[<a class="cite" href="#ref-8">8</a>]</span> is the natural competitor and, on our
+time-varying test, the better method; generalised
+cross-correlation <span class="citation">[<a class="cite" href="#ref-9">9</a>]</span>
+offers optimal whole-record delay estimates that we did not exploit.
+What this paper adds is (i) a pre-registered, multi-field test of when
+these ingredients help TDS, (ii) the observation that a field-specific
+window limit, not the Bartlett rule, determines aTDS performance in
+sleep networks, (iii) evidence that a calibrated tolerance at the
+published window sharpens sleep-stage contrasts, and (iv) a negative
+result against sliding-window cross-correlation.</p>
+<h1 data-number="6" id="sec:limitations"><span
+class="header-section-number">6</span> Limitations</h1>
+<p>The following points were raised by reviewers or are listed as not
+done in REPORT §6 and remain open.</p>
+<ul>
+<li><p><em>H1 and controls.</em> The pre-registered H1 bound is
+infeasible for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≤</mo><mn>47</mn></mrow><annotation encoding="application/x-tex">n\le47</annotation></semantics></math>;
+the post-hoc rule replacing it is not pre-registered. All-pairs cross
+controls and rate-matched controls were not run, so absolute
+physiological AUCs are not evidence of coupling detection.</p></li>
+<li><p><em>Nulls.</em> Cross-subject and rotation nulls are not valid
+for protocol-locked data (treadmill, prcp) or shared cycles
+(electricity). IAAFT size was checked only on Gaussian AR data, not on
+nonlinear generators.</p></li>
+<li><p><em>Tolerance.</em> No physiological ceiling on the tolerance was
+pre-registered; calibrated tolerances are often wider than the delay of
+interest.</p></li>
+<li><p><em>Field limits.</em> Most limits have no published source,
+several never bind, and the 120 s sleep limit was not blind for
+Sleep-EDF. No limit sweeps were run outside sleep.</p></li>
+<li><p><em>Sleep.</em> Link-level drivers, stage purity and null size
+(E13) were not analysed. The leave-one-subject-out accuracies are not
+comparable across variants.</p></li>
+<li><p><em>Bartlett rule.</em> The window uses the slowest signal’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum r^2</annotation></semantics></math>
+rather than the pair’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>r</mi><mi>x</mi></msub><msub><mi>r</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">\sum r_x r_y</annotation></semantics></math>,
+and hits the 10 % record ceiling for long-memory signals. The choice of
+30 independent samples was not tested (no
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{eff}}</annotation></semantics></math>
+sweep, E8).</p></li>
+<li><p><em>Rhythm lag cap and circular aliasing.</em> The cap is
+mis-specified for antiphase and long-delay rhythms; circular windows at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mo>max</mo></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\tau_{\max}=(L-1)/2</annotation></semantics></math>
+alias. Both are properties of pyTDS that this study did not
+change.</p></li>
+<li><p><em>Baselines.</em> <code>rescaled</code> uses aTDS’s own
+Bartlett factor and is not independent. In S1–S11, <code>xcorr</code>
+used <code>atds_nolimit</code>’s maximum lag; a variant-independent lag
+was used only in S12. No matched-FPR ROC was computed (E10).</p></li>
+<li><p><em>Missing data and experiments.</em> SHHS (access) and market
+data (blocked hosts) were not run; a private sleep cohort, an apnea
+cohort and wearable running data were dropped by the repository owner. A
+network experiment with a common driver (S10) was pre-registered in v1.3
+but has no reported result here.</p></li>
+<li><p><em>Software issue.</em> In pyTDS, windows containing NaN get
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>≈</mo><mo>−</mo><msub><mi>τ</mi><mo>max</mo></msub></mrow><annotation encoding="application/x-tex">\tau\approx-\tau_{\max}</annotation></semantics></math>
+and are labelled stable. This is reported and not fixed; the experiments
+guard against it with <code>check_finite</code>.</p></li>
+<li><p><em>Physiological references.</em> The PTT delay is not
+interpretable (PPG polarity checked on 2 subjects only); the two apnea
+delay references disagree; treadmill heart rate does not follow a
+pure-delay model.</p></li>
+<li><p><em>Compilation.</em> No LaTeX compiler was available when this
+manuscript was written; it is delivered as LaTeX source and
+HTML.</p></li>
+</ul>
+<h1 data-number="7" id="sec:availability"><span
+class="header-section-number">7</span> Data and code availability</h1>
+<p>All code is in the pyTDS repository, branch
+<code>ccr-ad593f4c-l8ax8p</code>, folder
+<code>experiments/atds_review/</code>. The algorithm under test is pyTDS
+master (<code>pyTDS/adaptive.py</code>: <code>adaptive_params</code>,
+<code>calibrate_tolerance</code>), unchanged. The protocol is
+<code>SPEC.md</code>; reviews and responses are in
+<code>REVIEWS.md</code> and <code>reviews/</code>; every number is in
+<code>REPORT.md</code> and <code>results/</code>, and every results file
+records the git commit and command that produced it.</p>
+<ul>
+<li><p>Synthetic S1–S6:
+<code>python experiments/atds_review/synthetic.py –jobs 4 [–only Sx]</code></p></li>
+<li><p>Synthetic S7–S11:
+<code>python experiments/atds_review/synthetic_extra.py –jobs 4 [–only Sx]</code></p></li>
+<li><p>Synthetic S12:
+<code>python experiments/atds_review/synthetic_s12.py –jobs 2</code></p></li>
+<li><p>Fields:
+<code>python experiments/atds_review/fields.py –jobs 4</code></p></li>
+<li><p>Physiology:
+<code>python experiments/atds_review/physio.py –datasets fantasia,cebs,ptt,treadmill –jobs 4</code>
+and
+<code>python experiments/atds_review/physio_extra.py –datasets bidmc,gait,cves,prcp,apnea –jobs 2</code></p></li>
+<li><p>Sleep:
+<code>python experiments/atds_review/sleep.py analyse &lt;cohort&gt; –workers 4</code></p></li>
+<li><p>Verdicts: <code>python experiments/atds_review/verdict.py</code>;
+<code>python experiments/atds_review/sleep_verdict.py</code></p></li>
+<li><p>Figures:
+<code>python experiments/atds_review/figures.py</code></p></li>
+</ul>
+<p>Physiological data are from PhysioNet <span class="citation">[<a class="cite" href="#ref-16">16</a>]</span> (dataset DOIs in the references).
+The non-physiological series are public and cited by source URL, with
+byte counts and SHA-256 hashes, in
+<code>results/fields_meta.json</code>: catchments L0123001/L0123003 of
+the airGR R package (hydrology); <code>vic_elec</code> of the
+tsibbledata R package (energy); the Beijing PM2.5 series (air quality);
+the Jena climate record (meteorology); the ONI Niño3.4 index and the
+GISTEMP LOTI series (climate); the NIST Dataplot copy of the Box–Jenkins
+gas furnace data (process control); and weekly WTI and US retail
+gasoline prices (energy economics). The Box–Jenkins textbook is not
+cited because no DOI could be verified.</p>
+<h1 class="unnumbered" id="figures">Figures</h1>
+<p class="fignote">Figures are referenced by relative path (<code>figures/fig1_slowdown.png</code> &hellip; <code>figures/fig6_samplerate.png</code>). They live in the repository folder <code>experiments/atds_review/paper/figures/</code>; open this file from that folder, or use <code>atds_review_embedded.html</code>, which embeds them.</p>
+<figure id="fig:slowdown">
+<img src="figures/fig1_slowdown.png" style="width:80.0%" />
+<figcaption><strong>Figure 1.</strong> S1 slow-down test. AUC (coupled vs uncoupled) against the
+slow-down factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+(log<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mn>2</mn></msub><annotation encoding="application/x-tex">_2</annotation></semantics></math>
+axis) for each variant; error bars are 95 % bootstrap intervals. The
+gain of aTDS over published at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">r\ge4</annotation></semantics></math>
+is carried by the window (<code>win_only</code>, <code>rescaled</code>);
+whole-record <code>xcorr</code> is at 1.00 throughout.</figcaption>
+</figure>
+<figure id="fig:fpr">
+<img src="figures/fig2_fpr.png" style="width:90.0%" />
+<figcaption><strong>Figure 2.</strong> S2 false-positive rate on uncoupled AR(1) pairs against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>,
+for the rotation and IAAFT nulls; dotted line = nominal 0.05; error bars
+are 95 % intervals. <code>xcorr</code>’s rotation FPR rises at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>≥</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">\phi\ge0.99</annotation></semantics></math>.</figcaption>
+</figure>
+<figure id="fig:synth">
+<img src="figures/fig3_synthetic_auc.png" style="width:90.0%" />
+<figcaption><strong>Figure 3.</strong> AUC per variant across synthetic benchmarks (Rulkov S3,
+fractional Gaussian noise S7, shared rhythm S8, mixed time scales S9,
+changing memory S11); error bars are 95 % bootstrap intervals; dotted
+line = chance.</figcaption>
+</figure>
+<figure id="fig:physio">
+<img src="figures/fig4_physio_auc.png" />
+<figcaption><strong>Figure 4.</strong> AUC (within- vs cross-subject pairs) per variant for each
+physiological dataset, with 95 % record-bootstrap intervals; black bar =
+<code>xcorr</code>; dotted line = chance. Caveat: <code>win_only</code>
+bars for CEBS, BIDMC, gait L/R and gait heel/toe are not interpretable,
+because there the published
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math> s
+tolerance is at least the aTDS maximum lag and every window is labelled
+stable. AUCs near 1 for periodic signals reflect rate mismatch between
+subjects, not coupling detection.</figcaption>
+</figure>
+<figure id="fig:fields">
+<img src="figures/fig5_fields.png" />
+<figcaption><strong>Figure 5.</strong> Non-physiological fields. Left: estimated lead per variant,
+divided by the largest absolute expected lag so that fields share an
+axis; grey bar = expected range, star = its midpoint; missing markers =
+no lag estimated. Right: rotation-surrogate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+per variant (log axis, floored); dotted line at 0.05. The text and
+Table <a href="#tab:fields" data-reference-type="ref"
+data-reference="tab:fields">2</a> use the IAAFT
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+where stated, which can differ from the rotation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+shown here (hourly catchment, published).</figcaption>
+</figure>
+<figure id="fig:samplerate">
+<img src="figures/fig6_samplerate.png" style="width:80.0%" />
+<figcaption><strong>Figure 6.</strong> S5 sampling rate. TDS score of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+EEG pair against sampling rate (log axis) per variant; dotted line of
+the same colour = 95th percentile of the rotation null. aTDS without a
+limit sits at the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">(n-4)/n</annotation></semantics></math>
+window-count ceiling.</figcaption>
+</figure>
+<h1 data-number="8" id="app:thenvsnow"><span
+class="header-section-number">Appendix A</span> Then vs now</h1>
+<p>Claims of the earlier aTDS manuscripts and internal reports (source
+codes refer to internal ledgers and session reports) against this
+re-evaluation (REPORT §7).</p>
+<div class="center">
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Claim</th>
+<th style="text-align: left;">Then (source)</th>
+<th style="text-align: left;">Now (this study)</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">MATLAB benchmark 43.6 %</td>
+<td style="text-align: left;">43.53 % “end” (LEDGER A7; WIN/VS
+sessions)</td>
+<td style="text-align: left;">43.531 % “end”, 58.07 % “any” (S6)</td>
+<td style="text-align: left;">reproduced</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Slow-down AUC fixed vs aTDS,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>4</mn><mi>/</mi><mn>8</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">r=4/8/16</annotation></semantics></math></td>
+<td style="text-align: left;">0.60/0.349/0.443 vs 0.97/0.914/0.786
+(LEDGER B1; WIN cd39491d)</td>
+<td style="text-align: left;">0.63/0.57/0.54 vs 0.93/0.82/0.79 (S1)</td>
+<td style="text-align: left;">direction reproduced; rescaled = aTDS
+(E2)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">False alarms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">&gt;5</annotation></semantics></math> %
+in 7 cases</td>
+<td style="text-align: left;">BRIEF d6f216ae (B9)</td>
+<td style="text-align: left;">point FPR
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\le0.05</annotation></semantics></math>
+in all TDS cells except one (0.07) (S2)</td>
+<td style="text-align: left;">not reproduced</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rulkov: only aTDS detects
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">d=32</annotation></semantics></math></td>
+<td style="text-align: left;">WIN; VS b0dfafa9 (B7)</td>
+<td style="text-align: left;">aTDS 0.99, but rescaled, win_only and
+xcorr also detect it; aTDS worse at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">d=8</annotation></semantics></math></td>
+<td style="text-align: left;">partly reproduced; “only aTDS” false</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">On/off coupling balanced acc. 0.533
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+0.902</td>
+<td style="text-align: left;">WIN; BRIEF 2d584ba6 (B5)</td>
+<td style="text-align: left;">S4 0.51
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+0.62; S12: windowed xcorr beats TDS</td>
+<td style="text-align: left;">not reproduced</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sampling-rate sweep fixed 75/58/41/27 %,
+aTDS 100 %</td>
+<td style="text-align: left;">VS bwyfoc (B12; defaults in samples)</td>
+<td style="text-align: left;">published in seconds 55/44/41/41 %; aTDS
+83–88 % at the window ceiling</td>
+<td style="text-align: left;">old collapse was a units artefact</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;">Rain<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>river
+hourly fixed 1.2 %, aTDS 82 % at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">-10</annotation></semantics></math> h</td>
+<td style="text-align: left;">WIN f93fcb45 (C1)</td>
+<td style="text-align: left;">published 0.41 % (10 h, n.s.); aTDS 52 %
+(10 h,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+0.01,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>134</mn></mrow><annotation encoding="application/x-tex">\pm134</annotation></semantics></math> h)</td>
+<td style="text-align: left;">direction reproduced; gain is from the
+window</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;">Heat<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>electricity
+aTDS 100 % at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> h</td>
+<td style="text-align: left;">WIN f93fcb45 (C3)</td>
+<td style="text-align: left;">aTDS 0 %; nobody detects</td>
+<td style="text-align: left;"><strong>reversed</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ENSO: fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math>,
+aTDS
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math></td>
+<td style="text-align: left;">WIN (C5)</td>
+<td style="text-align: left;">both within 1–6 mo</td>
+<td style="text-align: left;">changed</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gas furnace: aTDS worse</td>
+<td style="text-align: left;">WIN (C6)</td>
+<td style="text-align: left;">all equal, 5 samples</td>
+<td style="text-align: left;">not reproduced</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">WTI: nobody finds the lag</td>
+<td style="text-align: left;">WIN (C7)</td>
+<td style="text-align: left;">same</td>
+<td style="text-align: left;">reproduced</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Jena: calibration failed</td>
+<td style="text-align: left;">WIN (C8)</td>
+<td style="text-align: left;">all lag 0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>✓</mi><annotation encoding="application/x-tex">\checkmark</annotation></semantics></math></td>
+<td style="text-align: left;">now runs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Nine fields “4 better / 4 tie / 1
+worse”</td>
+<td style="text-align: left;">VS cdbfe756 (C10)</td>
+<td style="text-align: left;">0 better (lag), 5 tie, 1 worse (energy), 2
+nobody</td>
+<td style="text-align: left;"><strong>reversed</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fantasia young
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&gt;</mo><annotation encoding="application/x-tex">&gt;</annotation></semantics></math>
+elderly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+1.25
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+1.54</td>
+<td style="text-align: left;">GT; PAPER cec65bfd (D11)</td>
+<td style="text-align: left;">published 1.19; aTDS 1.00 / 0.96</td>
+<td style="text-align: left;"><strong>reversed</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BIDMC AUC 0.686 vs 0.96</td>
+<td style="text-align: left;">PAPER 1dc0e48b (D13)</td>
+<td style="text-align: left;">1.000 vs 0.968</td>
+<td style="text-align: left;"><strong>reversed</strong> (old fixed used
+sample defaults)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CEBS AUC 0.57 vs 0.97</td>
+<td style="text-align: left;">PAPER 9bf76b56 (D14)</td>
+<td style="text-align: left;">1.000 vs 0.976; aTDS delay better within
+50 ms</td>
+<td style="text-align: left;">AUC gain gone</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PTT AUC 0.67 vs 1.00</td>
+<td style="text-align: left;">PAPER f71a0e1c (D15)</td>
+<td style="text-align: left;">1.000 vs 0.991</td>
+<td style="text-align: left;"><strong>reversed</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Treadmill uninformative</td>
+<td style="text-align: left;">GT; PAPER (D12)</td>
+<td style="text-align: left;">still uninformative (misspecified)</td>
+<td style="text-align: left;">confirmed</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sleep-EDF
+LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>z</mi></msub><annotation encoding="application/x-tex">d_z</annotation></semantics></math>
+3.57/4.60; pub_caltol
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.63</mn></mrow><annotation encoding="application/x-tex">+1.63</annotation></semantics></math></td>
+<td style="text-align: left;">earlier sleep-network report 2997f2cc
+(D1)</td>
+<td style="text-align: left;">3.57/4.60;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.63</mn></mrow><annotation encoding="application/x-tex">+1.63</annotation></semantics></math>
+(Holm 0.013)</td>
+<td style="text-align: left;">reproduced exactly</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">UCDDB
+LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+3.57/4.86
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.29</mn></mrow><annotation encoding="application/x-tex">+1.29</annotation></semantics></math>)</td>
+<td style="text-align: left;">earlier sleep-network report (D3)</td>
+<td style="text-align: left;">3.57/4.86
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1.29</mn></mrow><annotation encoding="application/x-tex">+1.29</annotation></semantics></math>,
+Holm 0.42)</td>
+<td style="text-align: left;">reproduced; n.s.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CinC
+LS<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math>DS
+3.19/2.51
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.68</mn></mrow><annotation encoding="application/x-tex">-0.68</annotation></semantics></math>)</td>
+<td style="text-align: left;">earlier sleep-network report (D4)</td>
+<td style="text-align: left;">3.19/2.51
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.68</mn></mrow><annotation encoding="application/x-tex">-0.68</annotation></semantics></math>,
+Holm 0.01)</td>
+<td style="text-align: left;">reproduced</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cap sweep: best
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>
+1–2 min</td>
+<td style="text-align: left;">earlier sleep-network report (D5)</td>
+<td style="text-align: left;">60–90 s best on Sleep-EDF</td>
+<td style="text-align: left;">reproduced</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">earlier sleep-network report verdict: only
+the calibrated tolerance at 60 s sharpens</td>
+<td style="text-align: left;">earlier sleep-network report 3ca21aa9
+(F3)</td>
+<td style="text-align: left;">7/9 significant gains</td>
+<td style="text-align: left;"><strong>confirmed</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bashan cohort, Charité, Garmin
+(D17–D19)</td>
+<td style="text-align: left;">VS sessions</td>
+<td style="text-align: left;">not redone (owner decision)</td>
+<td style="text-align: left;">—</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+
+<section class="authornotes" id="author-notes">
+<h1>Author notes (not part of the manuscript)</h1>
+<h2>Target venues, ranked by fit</h2>
+<ol>
+<li><strong>Physiological Measurement</strong> &mdash; best fit: methods evaluation of a physiological coupling
+measure on public PhysioNet data, with negative findings stated plainly. The weak point for this venue is that the
+physiological controls (cross-subject pairs of periodic signals) are trivial, which reviewers there will notice.</li>
+<li><strong>Frontiers in Network Physiology</strong> &mdash; the community that uses TDS; the sleep-network result
+(calibrated tolerance at 60&nbsp;s, 7/9) and the S12 negative result matter most to it. Risk: a negative result
+about the field's own measure may meet resistance.</li>
+<li><strong>PLOS ONE</strong> &mdash; publishes sound methods and negative results without a novelty bar;
+fits the low originality. Requires full data and code availability, which is already in place.</li>
+<li><strong>Chaos</strong> &mdash; fits the synthetic and multi-field parts (Rulkov maps, long-memory noise,
+climate and process data); weaker fit for the physiology and sleep material, and the originality is low for it.</li>
+<li><strong>A negative-results or methods-reproducibility venue</strong> (a journal or article type dedicated to
+negative or replication results) &mdash; honest fit for the "then vs now" reversal table and the pre-registered
+design; lower visibility in network physiology.</li>
+</ol>
+<p>No impact factors, acceptance rates or acceptance chances are claimed here.</p>
+<h2>What reviewers would still demand</h2>
+<ul>
+<li>Rate-matched and all-pairs cross-subject controls, so that physiological AUCs measure coupling rather than
+heart-rate or cadence mismatch.</li>
+<li>A pre-registered (not post-hoc) false-positive criterion that is feasible at the available sample sizes, and a
+matched-FPR ROC comparison (E10).</li>
+<li>IAAFT null size on nonlinear generators, not only Gaussian AR data.</li>
+<li>An <i>n</i><sub>eff</sub> sweep for the 30-independent-samples constant (E8), and a pair-specific Bartlett factor
+(&Sigma; r<sub>x</sub> r<sub>y</sub>) instead of the slowest signal's.</li>
+<li>Field-limit sweeps outside sleep, and sourced limits for the fields that have none; a blind test of the 120&nbsp;s
+sleep limit on a cohort not used to choose it.</li>
+<li>Link-level drivers, stage purity and null size for the sleep networks (E13).</li>
+<li><code>xcorr</code> with a variant-independent maximum lag in S1&ndash;S11 (done only in S12).</li>
+<li>A physiological ceiling on the calibrated tolerance, and delay references that are independent and agree
+(PTT polarity, the two apnea references).</li>
+<li>A fix for the pyTDS NaN issue (windows with NaN labelled stable) before any further use of the code on gappy data.</li>
+<li>The network experiment with a common driver (S10), pre-registered in v1.3, run and reported.</li>
+<li>SHHS or another large independent sleep cohort.</li>
+</ul>
+</section>
+<h1 class="unnumbered" id="references">References</h1>
+<ol class="refs">
+<li id="ref-1">Bashan et al. Network physiology reveals relations between network
+topology and physiological function. <em>Nature Communications</em>.
+2012. doi:<a
+href="https://doi.org/10.1038/ncomms1705">10.1038/ncomms1705</a></li>
+<li id="ref-2">Bartsch et al. Network Physiology: How Organ Systems Dynamically
+Interact. <em>PLOS ONE</em>. 2015. doi:<a
+href="https://doi.org/10.1371/journal.pone.0142143">10.1371/journal.pone.0142143</a></li>
+<li id="ref-3">Lin et al. Dynamic network interactions among distinct brain rhythms
+as a hallmark of physiologic state and function. <em>Communications
+Biology</em>. 2020. doi:<a
+href="https://doi.org/10.1038/s42003-020-0878-4">10.1038/s42003-020-0878-4</a></li>
+<li id="ref-4">Ivanov. The New Field of Network Physiology: Building the Human
+Physiolome. <em>Frontiers in Network Physiology</em>. 2021. doi:<a
+href="https://doi.org/10.3389/fnetp.2021.711778">10.3389/fnetp.2021.711778</a></li>
+<li id="ref-5">Bartlett. On the Theoretical Specification and Sampling Properties of
+Autocorrelated Time-Series. <em>Journal of the Royal Statistical Society
+Series B</em>. 1946. doi:<a
+href="https://doi.org/10.2307/2983611">10.2307/2983611</a></li>
+<li id="ref-6">Pyper et al. Comparison of methods to account for autocorrelation in
+correlation analyses of fish data. <em>Canadian Journal of Fisheries and
+Aquatic Sciences</em>. 1998. doi:<a
+href="https://doi.org/10.1139/f98-104">10.1139/f98-104</a></li>
+<li id="ref-7">Afyouni et al. Effective degrees of freedom of the Pearson’s
+correlation coefficient under autocorrelation. <em>NeuroImage</em>.
+2019. doi:<a
+href="https://doi.org/10.1016/j.neuroimage.2019.05.011">10.1016/j.neuroimage.2019.05.011</a></li>
+<li id="ref-8">Boker et al. Windowed cross-correlation and peak picking for the
+analysis of variability in the association between behavioral time
+series. <em>Psychological Methods</em>. 2002. doi:<a
+href="https://doi.org/10.1037/1082-989x.7.3.338">10.1037/1082-989x.7.3.338</a></li>
+<li id="ref-9">Knapp et al. The generalized correlation method for estimation of
+time delay. <em>IEEE Transactions on Acoustics, Speech, and Signal
+Processing</em>. 1976. doi:<a
+href="https://doi.org/10.1109/tassp.1976.1162830">10.1109/tassp.1976.1162830</a></li>
+<li id="ref-10">Leonardi et al. On spurious and real fluctuations of dynamic
+functional connectivity during rest. <em>NeuroImage</em>. 2015. doi:<a
+href="https://doi.org/10.1016/j.neuroimage.2014.09.007">10.1016/j.neuroimage.2014.09.007</a></li>
+<li id="ref-11">Schreiber et al. Improved Surrogate Data for Nonlinearity Tests.
+<em>Physical Review Letters</em>. 1996. doi:<a
+href="https://doi.org/10.1103/physrevlett.77.635">10.1103/physrevlett.77.635</a></li>
+<li id="ref-12">Theiler et al. Testing for nonlinearity in time series: the method of
+surrogate data. <em>Physica D: Nonlinear Phenomena</em>. 1992. doi:<a
+href="https://doi.org/10.1016/0167-2789(92)90102-s">10.1016/0167-2789(92)90102-s</a></li>
+<li id="ref-13">Rulkov. Modeling of spiking-bursting neural behavior using
+two-dimensional map. <em>Physical Review E</em>. 2002. doi:<a
+href="https://doi.org/10.1103/physreve.65.041922">10.1103/physreve.65.041922</a></li>
+<li id="ref-14">Task Force of the European Society of Cardiology and the North
+American Society of Pacing and Electrophysiology. Heart Rate
+Variability. <em>Circulation</em>. 1996. doi:<a
+href="https://doi.org/10.1161/01.cir.93.5.1043">10.1161/01.cir.93.5.1043</a></li>
+<li id="ref-15">Claassen et al. Transfer function analysis of dynamic cerebral
+autoregulation: A white paper from the International Cerebral
+Autoregulation Research Network. <em>Journal of Cerebral Blood Flow
+&amp; Metabolism</em>. 2016. doi:<a
+href="https://doi.org/10.1177/0271678x15626425">10.1177/0271678x15626425</a></li>
+<li id="ref-16">Goldberger et al. PhysioBank, PhysioToolkit, and PhysioNet.
+<em>Circulation</em>. 2000. doi:<a
+href="https://doi.org/10.1161/01.cir.101.23.e215">10.1161/01.cir.101.23.e215</a></li>
+<li id="ref-17">Iyengar et al. Age-related alterations in the fractal scaling of
+cardiac interbeat interval dynamics. <em>American Journal of
+Physiology-Regulatory, Integrative and Comparative Physiology</em>.
+1996. doi:<a
+href="https://doi.org/10.1152/ajpregu.1996.271.4.r1078">10.1152/ajpregu.1996.271.4.r1078</a></li>
+<li id="ref-18">Pimentel et al. Toward a Robust Estimation of Respiratory Rate From
+Pulse Oximeters. <em>IEEE Transactions on Biomedical Engineering</em>.
+2017. doi:<a
+href="https://doi.org/10.1109/tbme.2016.2613124">10.1109/tbme.2016.2613124</a></li>
+<li id="ref-19">Novak et al. Cerebral Flow Velocities During Daily Activities Depend
+on Blood Pressure in Patients With Chronic Ischemic Infarctions.
+<em>Stroke</em>. 2010. doi:<a
+href="https://doi.org/10.1161/strokeaha.109.565556">10.1161/strokeaha.109.565556</a></li>
+<li id="ref-20">Kemp et al. Analysis of a sleep-dependent neuronal feedback loop: the
+slow-wave microcontinuity of the EEG. <em>IEEE Transactions on
+Biomedical Engineering</em>. 2000. doi:<a
+href="https://doi.org/10.1109/10.867928">10.1109/10.867928</a></li>
+<li id="ref-21">Ghassemi et al. You Snooze, You Win: The PhysioNet/Computing in
+Cardiology Challenge 2018. <em>Computing in Cardiology Conference
+(CinC)</em>. 2018. doi:<a
+href="https://doi.org/10.22489/cinc.2018.049">10.22489/cinc.2018.049</a></li>
+<li id="ref-22">Fantasia Database, version 1.0.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/C2RG61">10.13026/C2RG61</a></li>
+<li id="ref-23">Combined measurement of ECG, Breathing and Seismocardiograms (CEBS),
+version 1.0.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/C2KW23">10.13026/C2KW23</a></li>
+<li id="ref-24">Pulse Transit Time PPG Dataset, version 1.1.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/jpan-6n92">10.13026/jpan-6n92</a></li>
+<li id="ref-25">Treadmill Exercise Cardiorespiratory Database, version 1.0.1.
+PhysioNet. doi:<a
+href="https://doi.org/10.13026/7ezk-j442">10.13026/7ezk-j442</a></li>
+<li id="ref-26">BIDMC PPG and Respiration Dataset, version 1.0.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/C2208R">10.13026/C2208R</a></li>
+<li id="ref-27">Gait in Parkinson’s Disease, version 1.0.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/C24H3N">10.13026/C24H3N</a></li>
+<li id="ref-28">Cerebral Vasoregulation in Elderly with Stroke, version 1.0.0.
+PhysioNet. doi:<a
+href="https://doi.org/10.13026/C2DW96">10.13026/C2DW96</a></li>
+<li id="ref-29">prcp database, version 1.0.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/C2PC7R">10.13026/C2PC7R</a></li>
+<li id="ref-30">St. Vincent’s University Hospital / University College Dublin Sleep
+Apnea Database, version 1.0.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/C26C7D">10.13026/C26C7D</a></li>
+<li id="ref-31">Sleep-EDF Database Expanded, version 1.0.0. PhysioNet. doi:<a
+href="https://doi.org/10.13026/C2X676">10.13026/C2X676</a></li>
+<li id="ref-32">PhysioNet/Computing in Cardiology Challenge 2018, version 1.0.0.
+PhysioNet. doi:<a
+href="https://doi.org/10.13026/6phb-r450">10.13026/6phb-r450</a></li>
+</ol>
+</body>
+</html>
