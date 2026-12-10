@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Install for development
 pip install -e ".[dev]"
 
-# Run all tests (157 total)
+# Run all tests (153 passed, 5 skipped)
 python -m pytest tests/
 
 # Run a single test file
@@ -37,8 +37,8 @@ The algorithm is split into three stages and five modules:
 **Stage 1 — Signal processing** (`utils.py`, `core.py`):
 - `pbc_xcorr()` computes periodic-boundary-condition (circular) cross-correlation via FFT. This preserves all N time points (unlike linear cross-correlation) and is the core numerical primitive.
 - `time_delay_interaction()` slides a window over two signals, calling `pbc_xcorr` in each window to extract the dominant time delay τ₀(t).
-- `stable_label()` classifies each τ₀ (default `stability_anchor="center"`, Bartsch/Ronny TDS.m rule): the middle of 5 consecutive points is stable if ≥4 of the 5 lie within ±`tolerance` of it; the first/last 2 points are untested. `"any"` (0.2.x default) and `"end"` (causal) remain available.
-- `tds_score(stbl_lbl, params=None)` returns the percentage of stable-labeled windows among the tested ones (`tested_mask()`; `tds()` also returns `"tested"`).
+- `stable_label()` classifies each τ₀ (default `stability_anchor="any"`, the Bashan et al. 2012 rule): a point is stable iff some 5-point group containing it has ≥4 points within ±`tolerance` of a common delay that the point is itself within (whole stable segment labelled; look-ahead). `"center"` (optional; Bartsch/Ronny TDS.m rule: the middle of 5 consecutive points is stable if ≥4 of the 5 lie within ±`tolerance` of it; first/last 2 points untested) and `"end"` (causal) are also available.
+- `tds_score(stbl_lbl, params=None)` returns the percentage of stable-labeled windows among the tested ones (`tested_mask()`; all windows for `"any"`/`"end"`, excluding the untested ends for `"center"`; `tds()` also returns `"tested"`).
 - `tds()` orchestrates all three steps and returns a dict: `{score, tau, stable_taus, unstable_taus}`.
 
 **Stage 2 — Network analysis** (`network.py`):
@@ -76,5 +76,5 @@ Signals (T×N)  →  tds_matrix()  →  N×N matrix
 
 - **Python ≥ 3.10** — `|` union syntax is used in type hints throughout.
 - All core functions accept `params: TDSParams | None = None`; a default `TDSParams()` is constructed internally when `None` is passed.
-- The `data/` directory contains benchmark EEG signals (`data-delta.txt`, `data-sigma.txt`) used in `test_core.py` to pin the default centred rule at 41.99 % (417 stable of 993 tested windows, 997 windows total). Ronny's TDS.m gives 41.89 % on these data; the difference is that pyTDS uses 60-sample windows and TDS.m uses 61-sample windows (the stability rule itself is identical).
+- The `data/` directory contains benchmark EEG signals (`data-delta.txt`, `data-sigma.txt`) used in `test_core.py` to pin the default `"any"` rule at 58.07 % (579 stable of 997 windows, all tested) and the optional centred rule at 41.99 % (417 stable of 993 tested windows). Ronny's TDS.m gives 41.89 % on these data; the difference is that pyTDS uses 60-sample windows and TDS.m uses 61-sample windows (the centred stability rule itself is identical).
 - `examples/rulkov_validation.py` is the algorithmic ground-truth benchmark using Rulkov chaotic oscillators with known coupling delays.

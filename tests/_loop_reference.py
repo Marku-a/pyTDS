@@ -111,9 +111,9 @@ def stable_label(
     Which points within a winning window get labeled is controlled by
     ``params.stability_anchor`` (see ``TDSParams.stability_anchor``):
 
-    - ``"center"`` (default): only the middle of each centred window is
+    - ``"center"``: only the middle of each centred window is
       labeled; stable iff >= stability_min points are within tolerance of it.
-    - ``"any"``: non-causal / look-ahead. A label at index ``j``
+    - ``"any"`` (default): non-causal / look-ahead. A label at index ``j``
       may be set by any window start in ``[j - stability_window + 1, j]``,
       so it depends on future tau values up to ``j + stability_window - 1``.
       Union over all qualifying candidates' in-range points in that window.

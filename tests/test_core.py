@@ -1,5 +1,5 @@
 """
-Tests for pyTDS.core — includes the centred-rule benchmark on Ronny's original data.
+Tests for pyTDS.core — includes the default and centred-rule benchmarks on Ronny's original data.
 """
 
 import numpy as np
@@ -282,7 +282,7 @@ def test_benchmark():
 
 def test_center_rule_ronny_reference_vectors():
     """Reference vectors from the comments of Ronny's TDS_stability_routine.m."""
-    p = TDSParams()
+    p = TDSParams(stability_anchor="center")
     tau = np.array([1, 2, 3, 4, 5, 2, 2, 2, 2, 2, 5, 6, 7], dtype=float)
     lbl = stable_label(tau, p)
     assert list(lbl[2:-2]) == [0, 0, 0, 0, 1, 1, 1, 0, 0]
@@ -300,7 +300,7 @@ def test_center_rule_ronny_reference_vectors():
 
 def test_center_rule_benchmark_delta_sigma():
     """
-    Pin of the default (centred) rule on Ronny's delta/sigma data. pyTDS uses
+    Pin of the optional centred rule (stability_anchor="center") on Ronny's delta/sigma data. pyTDS uses
     60-sample windows; Ronny's TDS.m uses 61-sample windows and gives 41.89 %
     on these data, so the scores are close but not identical; the stability
     rule itself is identical (see test_center_rule_ronny_reference_vectors).
@@ -311,24 +311,39 @@ def test_center_rule_benchmark_delta_sigma():
     n = min(len(delta), len(sigma))
     delta, sigma = delta[:n], sigma[:n]
     for a, b in ((sigma, delta), (delta, sigma)):
-        r = tds(a, b)
+        r = tds(a, b, TDSParams(stability_anchor="center"))
         assert len(r["tau"]) == 997
         assert int(r["stbl_lbl"].sum()) == 417
         assert int(r["tested"].sum()) == 993
         assert r["score"] == pytest.approx(100 * 417 / 993)
 
 
+def test_default_rule_benchmark_delta_sigma():
+    """Default ("any") rule on delta/sigma: 579 stable of 997, all tested."""
+    delta, sigma = load_ronny_data()
+    if delta is None:
+        pytest.skip("Benchmark data not found in data/ folder")
+    assert TDSParams().stability_anchor == "any"
+    n = min(len(delta), len(sigma))
+    r = tds(delta[:n], sigma[:n])
+    assert len(r["tau"]) == 997
+    assert int(r["stbl_lbl"].sum()) == 579
+    assert int(r["tested"].sum()) == 997
+    assert r["score"] == pytest.approx(58.07422266800402, rel=1e-9)
+
+
 # ── center rule: edge cases ───────────────────────────────────────────────────
 
 def test_center_rule_short_series_all_zero():
+    pc = TDSParams(stability_anchor="center")
     for n in range(0, 5):
         tau = np.zeros(n)
-        assert list(stable_label(tau)) == [0] * n
-        assert not _tested_mask(n).any()
-        assert tds_score(stable_label(tau)) == 0.0
+        assert list(stable_label(tau, pc)) == [0] * n
+        assert not _tested_mask(n, pc).any()
+        assert tds_score(stable_label(tau, pc), pc) == 0.0
 
 def test_center_rule_nan_and_sentinel_block_middle():
-    p = TDSParams()
+    p = TDSParams(stability_anchor="center")
     base = np.zeros(11)
     assert np.all(stable_label(base, p)[2:-2] == 1)
     for bad in (np.nan, p.max_lag + 1, -(p.max_lag + 1)):
@@ -351,12 +366,12 @@ def test_center_rule_even_stability_window_raises():
     with pytest.raises(ValueError):
         stable_label(tau, p)
     with pytest.raises(ValueError):
-        TDSParams(stability_window=4, stability_min=3)
+        TDSParams(stability_anchor="center", stability_window=4, stability_min=3)
     with pytest.raises(ValueError):
-        TDSParams(stability_window=1, stability_min=1)
+        TDSParams(stability_anchor="center", stability_window=1, stability_min=1)
 
 def test_center_rule_nondefault_hand_computed():
-    p = TDSParams(stability_window=7, stability_min=5, tolerance=2)
+    p = TDSParams(stability_anchor="center", stability_window=7, stability_min=5, tolerance=2)
     tau = np.array([0, 1, 2, 2, 3, 9, 4, 4, 4, 4, 4, 4, 0], dtype=float)
     # h = 3, tested j = 3..9
     # j=3 (2): seg [0,1,2,2,3,9,4] within 2 of 2 -> 0,1,2,2,3,4 = 6 -> 1
@@ -381,18 +396,22 @@ def test_tds_score_any_end_equals_plain_mean():
 
 def test_tds_score_center_uses_tested_denominator():
     tau = np.zeros(10)
-    assert tds_score(stable_label(tau)) == 100.0
+    pc = TDSParams(stability_anchor="center")
+    assert tds_score(stable_label(tau, pc), pc) == 100.0
     p_any = TDSParams(stability_anchor="any")
     assert tds_score(stable_label(tau, p_any), p_any) == 100.0
     # untested edges do not dilute the score
     lbl = np.array([0, 0, 1, 1, 1, 1, 1, 1, 0, 0])
-    assert tds_score(lbl) == 100.0
+    assert tds_score(lbl, pc) == 100.0
 
 def test_tds_returns_tested():
     rng = np.random.default_rng(3)
-    r = tds(rng.standard_normal(300), rng.standard_normal(300))
+    pc = TDSParams(stability_anchor="center")
+    r = tds(rng.standard_normal(300), rng.standard_normal(300), pc)
     assert r["tested"].dtype == bool and len(r["tested"]) == len(r["tau"])
     assert r["tested"].sum() == len(r["tau"]) - 4
+    r = tds(rng.standard_normal(300), rng.standard_normal(300))
+    assert r["tested"].all()
     r = tds(rng.standard_normal(300), rng.standard_normal(300), TDSParams(stability_anchor="end"))
     assert r["tested"].all()
 
@@ -402,7 +421,7 @@ def test_calibrate_tolerance_runs_with_default():
     x = rng.standard_normal(1500)
     y = rng.standard_normal(1500)
     p, info = calibrate_tolerance(TDSParams(), [(x, y)], n_shifts=5)
-    assert p.stability_anchor == "center"
+    assert p.stability_anchor == "any"
     assert 0 in info["null_by_tolerance"]
 
 
