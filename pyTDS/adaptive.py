@@ -25,7 +25,7 @@ tolerance       Largest ``t`` for which ``mean + z * SE`` of the chance TDS
                 score on circularly rotated pairs is ``<= 100 * alpha_stab``
                 (5 %). Rotations keep each signal's own dynamics and destroy
                 the coupling.
-stability rule  Unchanged (4 of 5 consecutive windows).
+stability rule  Centred rule (default): the middle of 5 consecutive windows is stable if at least 4 of the 5 lie within ±tolerance of it.
 ==============  ===========================================================
 
 For a cohort (a list of subjects), ``B`` is the slowest-signal factor of
@@ -172,7 +172,7 @@ def calibrate_tolerance(params: TDSParams, pairs, n_shifts: int = 20,
     tol, failed, table = 0, False, {}
     for t in range(0, max(1, params.max_lag // 4) + 1):
         p_t = replace(params, tolerance=t)
-        s = np.array([tds_score(stable_label(tt, p_t)) for tt in taus])
+        s = np.array([tds_score(stable_label(tt, p_t), p_t) for tt in taus])
         ub = float(s.mean() + z * s.std(ddof=1) / np.sqrt(len(s))) if len(s) > 1 else float(s.mean())
         table[t] = {"mean": float(s.mean()), "upper": ub}
         if ub <= 100.0 * alpha_stab:

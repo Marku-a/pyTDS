@@ -84,12 +84,14 @@ def test_order_independence_repro():
     tau_a = np.array([0, 0, 0, -1, 1], dtype=float)
     tau_b = np.array([0, 0, 0, 1, -1], dtype=float)
 
+    # "center" does not test the last index; its middle point is the analogue.
     for anchor in VALID_STABILITY_ANCHORS:
         p = TDSParams(stability_anchor=anchor)
         lbl_a = stable_label(tau_a, p)
         lbl_b = stable_label(tau_b, p)
-        assert lbl_a[-1] == lbl_b[-1]
-        assert lbl_a[-1] == 1
+        i = 2 if anchor == "center" else -1
+        assert lbl_a[i] == lbl_b[i]
+        assert lbl_a[i] == 1
 
 
 # ── 2. Sign (negation) symmetry ────────────────────────────────────────────
@@ -273,7 +275,8 @@ def _run_regression_corpus():
 
     results_per_anchor = {}
 
-    for anchor in VALID_STABILITY_ANCHORS:
+    # old-vs-new corpus applies only to the rules that existed in <=0.1.0
+    for anchor in ("any", "end"):
         p = TDSParams(stability_anchor=anchor)
         anchor_total = 0
         anchor_0to1 = 0

@@ -192,7 +192,7 @@ def adaptive_params(
     chosen = 0
     for tol in candidates:
         p_tol = replace(params, tolerance=tol)
-        s = float(np.mean([tds_score(stable_label(t, p_tol)) for t in null_taus]))
+        s = float(np.mean([tds_score(stable_label(t, p_tol), p_tol) for t in null_taus]))
         null_by_tol[tol] = s
         if s <= 100.0 * alpha_stab:
             chosen = tol
@@ -216,7 +216,7 @@ def calib(p, train, n_shift=20, z=2.0, seed=0):
         for _ in range(n_shift): taus.append(time_delay_interaction(x, np.roll(y, int(rng.integers(lo, n - lo))), p)[0])
     tol, fail = 0, False
     for t in range(0, max(1, p.max_lag // 4) + 1):
-        s = np.array([tds_score(stable_label(tt, replace(p, tolerance=t))) for tt in taus])
+        s = np.array([tds_score(stable_label(tt, replace(p, tolerance=t)), replace(p, tolerance=t)) for tt in taus])
         ub = s.mean() + z * s.std(ddof=1) / np.sqrt(len(s))
         if ub <= 5.0: tol = t
         else:

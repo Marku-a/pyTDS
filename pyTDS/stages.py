@@ -26,7 +26,7 @@ from itertools import combinations
 import numpy as np
 
 from .params import TDSParams
-from .core import time_delay_interaction, stable_label
+from .core import time_delay_interaction, stable_label, tested_mask
 
 
 def stage_bouts(stages: np.ndarray) -> list[tuple[int, int, int]]:
@@ -63,12 +63,20 @@ def window_stages(stages: np.ndarray, params: TDSParams, purity: float = 0.8,
 
 
 def stage_scores(labels: np.ndarray, win_stage: np.ndarray, codes,
-                 min_windows: int = 3) -> np.ndarray:
-    """Per-stage TDS (%) from stable labels; NaN if fewer than ``min_windows`` windows."""
+                 min_windows: int = 3, tested=None) -> np.ndarray:
+    """
+    Per-stage TDS (%) from stable labels; NaN if fewer than ``min_windows`` windows.
+
+    If ``tested`` (bool per window, see ``tested_mask``) is given, only windows
+    with ``tested`` True count, both in the numerator and in the denominator /
+    ``min_windows`` check.
+    """
     labels = np.asarray(labels)
     out = np.full(len(codes), np.nan)
     for k, c in enumerate(codes):
         m = win_stage == c
+        if tested is not None:
+            m = m & np.asarray(tested, dtype=bool)
         if m.sum() >= min_windows:
             out[k] = 100.0 * labels[m].sum() / m.sum()
     return out
@@ -89,7 +97,7 @@ def stage_tds(s1: np.ndarray, s2: np.ndarray, stages: np.ndarray,
     tau = time_delay_interaction(s1, s2, params)[0]
     lab = stable_label(tau, params)
     ws = window_stages(np.asarray(stages)[: len(s1)], params, purity, codes)
-    return stage_scores(lab, ws, codes, min_windows)
+    return stage_scores(lab, ws, codes, min_windows, tested_mask(len(tau), params))
 
 
 def stage_tds_matrix(signals: np.ndarray, stages: np.ndarray,

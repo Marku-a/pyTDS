@@ -48,7 +48,7 @@ def test_benchmark_eeg_matches_brief():
     assert _key(got) == _key(ref)
     assert info["calibration_failed"] == ref_fail
     # values the brief's code gives on the delta/sigma benchmark (window not clipped)
-    assert _key(got) == (1760, 880, 879, 103)
+    assert _key(got) == (1760, 880, 879, 180)
 
 
 def _system(kind, n, seed):

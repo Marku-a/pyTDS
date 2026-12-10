@@ -9,7 +9,7 @@ import math
 from dataclasses import dataclass
 
 VALID_WINDOW_ANCHORS = ("center", "end")
-VALID_STABILITY_ANCHORS = ("any", "end")
+VALID_STABILITY_ANCHORS = ("center", "any", "end")
 
 
 @dataclass
@@ -44,10 +44,17 @@ class TDSParams:
         uses ``start + L//2``; ``"end"`` uses ``start + L`` (the last sample
         of the window — the earliest moment the result could be known).
     stability_anchor : str
-        Which points inside a stable window get labeled. ``"any"`` (default)
-        reproduces the Bashan et al. 2012 offline definition and **uses
-        look-ahead** — a label at index ``j`` can be set by a window starting
-        at ``j``, so it depends on tau up to index ``j + stability_window - 1``.
+        Which points get labeled. ``"center"`` (default) is the Bartsch et al.
+        / Ronny's TDS.m rule: only the middle point of each centred window of
+        ``stability_window`` points is labeled, stable iff at least
+        ``stability_min`` of the points (itself included) lie within
+        ``tolerance`` of it. It **uses look-ahead** of ``h = stability_window // 2``
+        points; the first and last ``h`` points are untested (label 0) and
+        excluded from the score. Needs an odd ``stability_window >= 3``.
+        ``"any"`` reproduces the Bashan et al. 2012 offline definition and
+        **uses look-ahead** — a label at index ``j`` can be set by a window
+        starting at ``j``, so it depends on tau up to index
+        ``j + stability_window - 1``.
         ``"end"`` is causal: within each stability window only the last index
         may be labeled, and only if that last point is itself within
         ``tolerance`` of ANY qualifying candidate delay in that window; guarantees
@@ -79,7 +86,7 @@ class TDSParams:
     n_surrogates: int = 1000
     alpha: float = 0.05
     window_anchor: str = "center"  # "center" → start + L//2; "end" → start + L
-    stability_anchor: str = "any"  # "any" → any point in a stable window; "end" → causal, last point only
+    stability_anchor: str = "center"  # "center" → Bartsch middle-point rule; "any" → any point in a stable window; "end" → causal, last point only
     fs: float = 1.0  # sampling rate (Hz); window/overlap/max_lag/tolerance stay in samples
     max_window_seconds: float | None = None  # optional aTDS window limit in seconds; None → off
 
@@ -93,6 +100,12 @@ class TDSParams:
             raise ValueError(
                 f"stability_anchor must be one of {VALID_STABILITY_ANCHORS}, "
                 f"got {self.stability_anchor!r}"
+            )
+        if self.stability_anchor == "center" and (
+                self.stability_window < 3 or self.stability_window % 2 == 0):
+            raise ValueError(
+                "stability_anchor='center' needs an odd stability_window >= 3, "
+                f"got {self.stability_window!r}"
             )
         if not (self.fs > 0 and math.isfinite(self.fs)):
             raise ValueError(f"fs must be finite and > 0, got {self.fs!r}")
