@@ -25,3 +25,12 @@ Source files: results/physio_<ds>_summary.csv (commands in *_meta.json). "publis
   after R (max 0.15–0.35 s, min 0.26–0.41 s) → pleth_1 is likely inverted; the TDS lead (~0.15 s) matches the
   inverted-signal foot (max). The pre-registered reference (R → minimum) is therefore ambiguous; report delay
   accuracy for PTT as "not interpretable", not as a TDS failure.
+
+## Caveat: `win_only` ablation is degenerate on beat-level / gait data (found 2026-12-10)
+`win_only` = aTDS window/step/lag with the *published* tolerance. On physiological data, published tolerance is ±1 s,
+which in samples (e.g. 250 at CEBS 250 Hz) is ≥ the aTDS max_lag (< 1 s, rhythm cap). Every window is then "stable":
+CEBS win_only mean score 99.55% for true pairs and 99.55% for cross-subject nulls (results/physio_cebs_rows.csv), so AUC ≈ 0.5.
+Same pattern on BIDMC (AUC 0.500) and gait (scores ~84% in both groups). This is a design flaw of the ablation, not of
+pyTDS or aTDS; the pre-registered analysis is kept unchanged and win_only is reported as "not interpretable" for these datasets.
+Consequence: on beat-level data the component attribution "window vs tolerance" cannot be made from win_only; use `rescaled`
+(aTDS window + tolerance max(1, L/60)) instead, which behaves like full aTDS (CEBS 0.976, BIDMC 0.970).
