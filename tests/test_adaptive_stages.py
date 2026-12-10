@@ -31,7 +31,7 @@ def test_vectorized_core_identical_to_loop(seed):
     p = TDSParams(window=L, overlap=int(rng.integers(1, L + 3)),
                   max_lag=int(rng.integers(0, 100)), tolerance=int(rng.integers(0, 4)),
                   window_anchor=["center", "end"][seed % 2],
-                  stability_anchor=["any", "end"][(seed // 2) % 2])
+                  stability_anchor=["center", "any", "end"][(seed // 2) % 3])
     x = rng.standard_normal(n)
     y = np.roll(x, int(rng.integers(-15, 15))) + rng.random() * rng.standard_normal(n)
     if seed % 5 == 0:
@@ -49,7 +49,7 @@ def test_vectorized_core_benchmark_data_identical():
     d = os.path.join(os.path.dirname(__file__), "..", "data")
     x = np.loadtxt(os.path.join(d, "data-delta.txt"))[:, 1]
     y = np.loadtxt(os.path.join(d, "data-sigma.txt"))[:, 1]
-    for p in (TDSParams(), TDSParams(stability_anchor="end")):
+    for p in (TDSParams(), TDSParams(stability_anchor="any"), TDSParams(stability_anchor="end")):
         assert pyTDS.tds(x, y, p)["score"] == REF.tds(x, y, p)["score"]
 
 
@@ -179,3 +179,15 @@ def test_within_bout_bartlett_ignores_stage_cycling():
     assert bout_bartlett_factor(x, st) < 2                 # inside bouts: white noise
     p = adaptive_params([x, x[::-1].copy()], hypnograms=st, calibrate=False)
     assert p.window == 61
+
+
+def test_stage_scores_tested_excludes_untested_windows():
+    from pyTDS.stages import stage_scores
+    labels = np.array([0, 1, 1, 1, 0])
+    ws = np.array([1, 1, 1, 1, 1])
+    assert stage_scores(labels, ws, [1])[0] == pytest.approx(60.0)
+    tested = np.array([False, True, True, True, False])
+    assert stage_scores(labels, ws, [1], tested=tested)[0] == pytest.approx(100.0)
+    # too few tested windows -> NaN
+    tested = np.array([False, True, True, False, False])
+    assert np.isnan(stage_scores(labels, ws, [1], tested=tested)[0])

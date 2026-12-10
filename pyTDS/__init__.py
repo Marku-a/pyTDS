@@ -22,7 +22,7 @@ Adaptive TDS (aTDS): parameters derived from the signals
 """
 
 from .params import TDSParams
-from .core import tds, tds_score, stable_label, time_delay_interaction
+from .core import tds, tds_score, tested_mask, stable_label, time_delay_interaction
 from .network import tds_matrix, fix_symmetry, apply_threshold, to_networkx
 from .surrogate import surrogate_tds, significance_threshold
 from .adaptive import adaptive_params, calibrate_tolerance, bartlett_factor
@@ -33,6 +33,7 @@ __all__ = [
     "TDSParams",
     "tds",
     "tds_score",
+    "tested_mask",
     "stable_label",
     "time_delay_interaction",
     "tds_matrix",

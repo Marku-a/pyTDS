@@ -2,7 +2,7 @@
 Core TDS algorithm — 3 steps:
   1. time_delay_interaction() : sliding-window PBC cross-correlation → τ₀(t)
   2. stable_label()           : label each τ₀ as stable or unstable
-  3. tds_score()              : fraction of stable points × 100
+  3. tds_score()              : fraction of stable (tested) points × 100
   4. tds()                    : full pipeline combining all three
 """
 
@@ -120,7 +120,15 @@ def stable_label(
     Which points within a winning window get labeled is controlled by
     ``params.stability_anchor`` (see ``TDSParams.stability_anchor``):
 
-    - ``"any"`` (default): non-causal / look-ahead. A label at index ``j``
+    - ``"center"`` (default): Bartsch et al. / Ronny's TDS.m rule. With
+      ``h = stability_window // 2``, only the middle point ``j`` of each
+      centred window ``tau[j-h : j+h+1]`` is labeled. It is stable iff the
+      window has no NaN and no sentinel (``|tau| > max_lag``) and at least
+      ``stability_min`` of its points (``tau[j]`` itself included) lie
+      within ``±tolerance`` of ``tau[j]``. Look-ahead of ``h`` points. The
+      first and last ``h`` indices are not tested (label 0; see
+      ``tested_mask``). Requires an odd ``stability_window >= 3``.
+    - ``"any"``: non-causal / look-ahead. A label at index ``j``
       may be set by any window start in ``[j - stability_window + 1, j]``,
       so it depends on future tau values up to ``j + stability_window - 1``.
       Union over all qualifying candidates' in-range points in that window.
@@ -172,6 +180,11 @@ def stable_label(
     tol = params.tolerance             # default 1
     max_lag = params.max_lag           # sentinel threshold
 
+    if anchor == "center" and (win < 3 or win % 2 == 0):
+        raise ValueError(
+            f"stability_anchor='center' needs an odd stability_window >= 3, got {win}"
+        )
+
     stbl_lbl = np.zeros(N, dtype=int)
     if N < win:
         return stbl_lbl
@@ -179,6 +192,15 @@ def stable_label(
     # Vectorized over all stability windows (same rule as the per-window loop:
     # skip windows with NaN/sentinel; candidate d = each point in the window).
     seg = np.lib.stride_tricks.sliding_window_view(tau, win)        # (n, win)
+    if anchor == "center":
+        h = win // 2
+        mid = seg[:, h]
+        with np.errstate(invalid="ignore"):
+            valid = ~(np.any(np.isnan(seg), axis=1) | np.any(np.abs(seg) > max_lag, axis=1))
+            cnt = np.sum(np.abs(seg - mid[:, None]) <= tol, axis=1)
+        stbl_lbl[h:h + seg.shape[0]] = (valid & (cnt >= min_stable)).astype(int)
+        return stbl_lbl
+
     with np.errstate(invalid="ignore"):
         valid = ~(np.any(np.isnan(seg), axis=1) | np.any(np.abs(seg) > max_lag, axis=1))
         in_range = np.abs(seg[:, :, None] - seg[:, None, :]) <= tol  # (n, cand, point)
@@ -196,23 +218,53 @@ def stable_label(
     return stbl_lbl
 
 
-def tds_score(stbl_lbl: np.ndarray) -> float:
+def tested_mask(n: int, params: TDSParams | None = None) -> np.ndarray:
     """
-    Step 3: compute the TDS score as the percentage of stable points.
+    Boolean mask (length ``n``) of the points the stability rule actually
+    tests; this is the denominator of the TDS score.
+
+    ``"center"``: True for indices ``h .. n-h-1`` (``h = stability_window // 2``),
+    False elsewhere (all False if ``n < stability_window``).
+    ``"any"`` / ``"end"``: all True.
+    """
+    if params is None:
+        params = TDSParams()
+    if params.stability_anchor != "center":
+        return np.ones(n, dtype=bool)
+    win = params.stability_window
+    mask = np.zeros(n, dtype=bool)
+    if n >= win:
+        h = win // 2
+        mask[h:n - h] = True
+    return mask
+
+
+def tds_score(stbl_lbl: np.ndarray, params: TDSParams | None = None) -> float:
+    """
+    Step 3: compute the TDS score as the percentage of stable points among
+    the tested points (see ``tested_mask``).
 
     Parameters
     ----------
     stbl_lbl : np.ndarray
         Binary stability label array from stable_label().
+    params : TDSParams, optional
+        Must match the params used for stable_label(). Default ``TDSParams()``
+        (``"center"`` rule).
 
     Returns
     -------
     float
-        TDS score in [0.0, 100.0].
+        TDS score in [0.0, 100.0]; 0.0 if no point is tested.
     """
+    stbl_lbl = np.asarray(stbl_lbl)
     if len(stbl_lbl) == 0:
         return 0.0
-    return float(np.mean(stbl_lbl) * 100)
+    mask = tested_mask(len(stbl_lbl), params)
+    n_tested = int(mask.sum())
+    if n_tested == 0:
+        return 0.0
+    return float(np.mean(stbl_lbl[mask]) * 100)
 
 
 def tds(
@@ -250,6 +302,8 @@ def tds(
         'cmax'      : ndarray — peak cross-correlation per window
         'stbl_lbl'  : ndarray — binary stable/unstable labels
         'stable_taus': ndarray — τ₀ values at stable points only
+        'tested'    : ndarray — bool, True where the stability rule tests the
+                                point (the score's denominator; see tested_mask())
 
     'stbl_lbl' and 'score' honour params.stability_anchor (see
     TDSParams.stability_anchor and stable_label()).
@@ -269,7 +323,7 @@ def tds(
 
     tau, t_vec, cmax = time_delay_interaction(s1, s2, params)
     stbl_lbl = stable_label(tau, params)
-    score = tds_score(stbl_lbl)
+    score = tds_score(stbl_lbl, params)
     stable_taus = tau[stbl_lbl == 1]
 
     out = {
@@ -279,6 +333,7 @@ def tds(
         "cmax": cmax,
         "stbl_lbl": stbl_lbl,
         "stable_taus": stable_taus,
+        "tested": tested_mask(len(tau), params),
     }
     if adaptive:
         out["params"] = params

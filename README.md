@@ -68,7 +68,7 @@ params = TDSParams(
     stability_window=5,   # points assessed together
     stability_min=4,      # min points that must agree
     tolerance=1,          # allowed deviation ±1 sample
-    stability_anchor="any", # "any" (default, look-ahead) or "end" (causal)
+    stability_anchor="center", # "center" (default, Bartsch middle-point rule, look-ahead h=2), "any" (look-ahead) or "end" (causal)
 )
 
 result = pyTDS.tds(s1, s2, params)
@@ -118,7 +118,7 @@ All algorithm parameters in one place. Pass a single instance through all functi
 | `stability_min` | `4` | Minimum points within tolerance to call stable (out of `stability_window`) |
 | `tolerance` | `1` | Allowed deviation in τ₀ to still count as "same lag" (±samples) |
 | `window_anchor` | `"center"` | Where to stamp each `t_vec` timestamp: `"center"` = window midpoint (`start + L//2`); `"end"` = last sample of window — the earliest moment the result could be known in real time |
-| `stability_anchor` | `"any"` | Which points inside a stable window get labeled: `"any"` (default) = original Bashan et al. definition, **uses look-ahead**; `"end"` = causal, only the window's last point — safe for real-time / walk-forward use |
+| `stability_anchor` | `"center"` | Which points get labeled: `"center"` (default) = Bartsch et al. / Ronny's TDS.m rule, only the middle point of each centred window, **uses look-ahead** of `stability_window // 2` points, first/last `h` points untested and excluded from the score (needs odd `stability_window >= 3`); `"any"` = original Bashan et al. definition, **uses look-ahead**; `"end"` = causal, only the window's last point — safe for real-time / walk-forward use |
 | `n_surrogates` | `1000` | Number of surrogate subjects for null distribution |
 | `alpha` | `0.05` | Significance level — threshold = (1−α) percentile of null scores |
 | `fs` | `1.0` | Sampling rate (Hz). Window/lag/tolerance stay in samples |
@@ -159,19 +159,33 @@ Step 1 only. Returns the raw time delay series without stability labeling.
 
 Step 2 only. Takes a τ₀ series and returns binary stability labels.
 
-**Warning — look-ahead by default.** With the default `stability_anchor="any"`,
+With the default `stability_anchor="center"` (Bartsch / Ronny's TDS.m rule), only the
+middle point of each centred window of `stability_window` points is labeled: it is
+stable iff at least `stability_min` of the window's points (itself included) lie within
+`±tolerance` of it. The first and last `h = stability_window // 2` points are not tested
+(label 0; see `tested_mask`).
+
+**Warning — look-ahead by default.** With the default `stability_anchor="center"`,
 labeling is non-causal: the label at index `j` depends on τ₀ values up to
-`j + stability_window - 1` (4 future windows at the default
-`stability_window=5`) — only the final element of the series is causal. For
+`j + h` (2 future windows at the default `stability_window=5`). `"any"` looks
+ahead even further (up to `j + stability_window - 1`). For
 real-time or walk-forward/backtest use, pass `TDSParams(stability_anchor="end")`,
 which guarantees `stable_label(tau)[:k] == stable_label(tau[:k])`, zeroes the
 first `stability_window - 1` labels (warm-up), and yields scores no higher
 than `"any"` (its labels are always a subset). Note that `window_anchor="end"` alone
 does **not** make labels causal — both flags are needed together.
 
-#### `tds_score(stbl_lbl) → float`
+#### `tested_mask(n, params=None) → ndarray[bool]`
 
-Step 3 only. Computes the TDS score from a binary label array.
+Which of the `n` τ₀ points the stability rule tests (the denominator of the score).
+`"center"`: indices `h .. n-h-1`; `"any"` / `"end"`: all points.
+
+#### `tds_score(stbl_lbl, params=None) → float`
+
+Step 3 only. Computes the TDS score (%) from a binary label array as the share of
+stable points among the tested points (`tested_mask`). Pass the same `params` as
+for `stable_label`; `None` means the default `TDSParams()` (`"center"` rule).
+`tds()` also returns the boolean `"tested"` array.
 
 ---
 

@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.3.0] - 2026-12-10
+
+### Changed
+
+- Default stability rule is now `"center"` (Bartsch/Ronny TDS.m centred
+  middle-point rule); the %TDS denominator is the tested points (N - 2h);
+  scores are lower than with the 0.2.x default `"any"` (δ/σ: 58.07 % →
+  41.99 %). Old rules remain via `stability_anchor="any"`/`"end"`.
+
+### Added
+
+- `tested_mask()`, and a `"tested"` key in the `tds()` result.
+
+### Removed
+
+- The 43.6 % benchmark claim for `"end"` (coincidental match).
+
 ## [0.2.1] - 2026-09-25
 
 ### Fixed

@@ -4,7 +4,7 @@
 Core TDS algorithm — 3 steps:
   1. time_delay_interaction() : sliding-window PBC cross-correlation → τ₀(t)
   2. stable_label()           : label each τ₀ as stable or unstable
-  3. tds_score()              : fraction of stable points × 100
+  3. tds_score()              : fraction of stable (tested) points × 100
   4. tds()                    : full pipeline combining all three
 """
 
@@ -111,7 +111,9 @@ def stable_label(
     Which points within a winning window get labeled is controlled by
     ``params.stability_anchor`` (see ``TDSParams.stability_anchor``):
 
-    - ``"any"`` (default): non-causal / look-ahead. A label at index ``j``
+    - ``"center"`` (default): only the middle of each centred window is
+      labeled; stable iff >= stability_min points are within tolerance of it.
+    - ``"any"``: non-causal / look-ahead. A label at index ``j``
       may be set by any window start in ``[j - stability_window + 1, j]``,
       so it depends on future tau values up to ``j + stability_window - 1``.
       Union over all qualifying candidates' in-range points in that window.
@@ -164,6 +166,18 @@ def stable_label(
 
     stbl_lbl = np.zeros(N, dtype=int)
 
+    if anchor == "center":
+        if win < 3 or win % 2 == 0:
+            raise ValueError("center needs an odd stability_window >= 3")
+        h = win // 2
+        for j in range(h, N - h):
+            seg = np.asarray(tau[j - h: j + h + 1], dtype=float)
+            if np.any(np.isnan(seg)) or np.any(np.abs(seg) > max_lag):
+                continue
+            if sum(1 for v in seg if abs(v - tau[j]) <= tol) >= min_stable:
+                stbl_lbl[j] = 1
+        return stbl_lbl
+
     for i in range(N - win + 1):
         seg = tau[i: i + win]
 
@@ -191,23 +205,22 @@ def stable_label(
     return stbl_lbl
 
 
-def tds_score(stbl_lbl: np.ndarray) -> float:
-    """
-    Step 3: compute the TDS score as the percentage of stable points.
-
-    Parameters
-    ----------
-    stbl_lbl : np.ndarray
-        Binary stability label array from stable_label().
-
-    Returns
-    -------
-    float
-        TDS score in [0.0, 100.0].
-    """
-    if len(stbl_lbl) == 0:
+def tds_score(stbl_lbl: np.ndarray, params: TDSParams = None) -> float:
+    """TDS score: percentage of stable points among the tested points."""
+    if params is None:
+        params = TDSParams()
+    n = len(stbl_lbl)
+    if n == 0:
         return 0.0
-    return float(np.mean(stbl_lbl) * 100)
+    if params.stability_anchor == "center":
+        h = params.stability_window // 2
+        idx = range(h, n - h) if n >= params.stability_window else range(0)
+    else:
+        idx = range(n)
+    idx = list(idx)
+    if len(idx) == 0:
+        return 0.0
+    return float(np.mean([stbl_lbl[i] for i in idx]) * 100)
 
 
 def tds(
@@ -247,7 +260,7 @@ def tds(
 
     tau, t_vec, cmax = time_delay_interaction(s1, s2, params)
     stbl_lbl = stable_label(tau, params)
-    score = tds_score(stbl_lbl)
+    score = tds_score(stbl_lbl, params)
     stable_taus = tau[stbl_lbl == 1]
 
     return {

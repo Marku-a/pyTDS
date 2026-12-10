@@ -45,30 +45,35 @@ PARAM_FIELDS = ("window", "overlap", "max_lag", "stability_window",
                 "stability_min", "tolerance")
 
 
+# The baseline predates the "center" default (0.3.0); it is computed with the
+# 0.2.x default rule so the stored arrays stay valid.
+ANY = TDSParams(stability_anchor="any")
+
+
 def compute():
     out = {}
     delta, sigma = benchmark_signals()
 
-    r = tds(delta, sigma, TDSParams())
+    r = tds(delta, sigma, ANY)
     for k in ("score", "tau", "t_vec", "cmax", "stbl_lbl"):
         out[f"fixed_{k}"] = np.asarray(r[k])
 
-    r = tds(delta, sigma, params="adaptive")
+    r = tds(delta, sigma, params="adaptive", base=ANY)
     for k in ("score", "tau", "t_vec", "cmax", "stbl_lbl"):
         out[f"adtds_{k}"] = np.asarray(r[k])
     out["adtds_params"] = np.array([getattr(r["params"], f) for f in PARAM_FIELDS])
 
     ar = ar1_system()
-    p, info = adaptive_params(ar, return_info=True)
+    p, info = adaptive_params(ar, base=ANY, return_info=True)
     out["ar1_params"] = np.array([getattr(p, f) for f in PARAM_FIELDS])
     out["ar1_window_uncapped"] = np.array(info["window_uncapped"])
 
-    p, info = adaptive_params(ar, max_window=120, calibrate=False, return_info=True)
+    p, info = adaptive_params(ar, base=ANY, max_window=120, calibrate=False, return_info=True)
     out["ar1_mw120_params"] = np.array([getattr(p, f) for f in PARAM_FIELDS])
 
     sm = short_system()
-    out["adtdsmat"] = tds_matrix(sm, params="adaptive")
-    out["fixedmat"] = tds_matrix(sm, params=TDSParams())
+    out["adtdsmat"] = tds_matrix(sm, params="adaptive", base=ANY)
+    out["fixedmat"] = tds_matrix(sm, params=ANY)
     return out
 
 
