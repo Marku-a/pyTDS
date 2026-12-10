@@ -45,8 +45,8 @@ PARAM_FIELDS = ("window", "overlap", "max_lag", "stability_window",
                 "stability_min", "tolerance")
 
 
-# The baseline predates the "center" default (0.3.0); it is computed with the
-# 0.2.x default rule so the stored arrays stay valid.
+# Computed explicitly with the default "any" rule (same as 0.2.x) so the stored
+# arrays stay valid whatever the default.
 ANY = TDSParams(stability_anchor="any")
 
 

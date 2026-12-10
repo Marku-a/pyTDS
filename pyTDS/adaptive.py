@@ -25,7 +25,7 @@ tolerance       Largest ``t`` for which ``mean + z * SE`` of the chance TDS
                 score on circularly rotated pairs is ``<= 100 * alpha_stab``
                 (5 %). Rotations keep each signal's own dynamics and destroy
                 the coupling.
-stability rule  Centred rule (default): the middle of 5 consecutive windows is stable if at least 4 of the 5 lie within ±tolerance of it.
+stability rule  "any" rule (default): a window is stable if some 5 consecutive windows containing it have at least 4 within ±tolerance of a common delay that it is itself within.
 ==============  ===========================================================
 
 For a cohort (a list of subjects), ``B`` is the slowest-signal factor of

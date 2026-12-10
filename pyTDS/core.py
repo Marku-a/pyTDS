@@ -120,7 +120,7 @@ def stable_label(
     Which points within a winning window get labeled is controlled by
     ``params.stability_anchor`` (see ``TDSParams.stability_anchor``):
 
-    - ``"center"`` (default): Bartsch et al. / Ronny's TDS.m rule. With
+    - ``"center"``: Bartsch et al. / Ronny's TDS.m rule. With
       ``h = stability_window // 2``, only the middle point ``j`` of each
       centred window ``tau[j-h : j+h+1]`` is labeled. It is stable iff the
       window has no NaN and no sentinel (``|tau| > max_lag``) and at least
@@ -128,7 +128,7 @@ def stable_label(
       within ``±tolerance`` of ``tau[j]``. Look-ahead of ``h`` points. The
       first and last ``h`` indices are not tested (label 0; see
       ``tested_mask``). Requires an odd ``stability_window >= 3``.
-    - ``"any"``: non-causal / look-ahead. A label at index ``j``
+    - ``"any"`` (default): non-causal / look-ahead. A label at index ``j``
       may be set by any window start in ``[j - stability_window + 1, j]``,
       so it depends on future tau values up to ``j + stability_window - 1``.
       Union over all qualifying candidates' in-range points in that window.
@@ -250,7 +250,7 @@ def tds_score(stbl_lbl: np.ndarray, params: TDSParams | None = None) -> float:
         Binary stability label array from stable_label().
     params : TDSParams, optional
         Must match the params used for stable_label(). Default ``TDSParams()``
-        (``"center"`` rule).
+        (``"any"`` rule).
 
     Returns
     -------
