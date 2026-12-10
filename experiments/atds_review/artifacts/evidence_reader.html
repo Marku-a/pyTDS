@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aTDS Evidence Reader</title>
+<meta name="claude:search" content="An evidence reader for a re-evaluation of adaptive Time Delay Stability (aTDS) against published TDS. Each old claim is shown with its source, the new result with dataset and command, and a status such as reproduced, reversed or not reproduced. Set like a journal preprint with a status tally, grouped sections and reviewer objections.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE work: a scientific re-evaluation, calm and exact
+   IDEA a journal preprint's errata sheet: each old claim beside what the re-run found
+   PICTURE the status tally: one bar per verdict, counted from the entries below
+   COLOUR paper white / deep ink, blue accent, green = reproduced, red = reversed, orange = not reproduced
+   TYPE Literata for reading, IBM Plex Sans Condensed for labels and tables
+   LAYOUT one reading column with wider tables; claim cards stack then-now side by side, single column on phones */
+:root {
+  --bg: #fbfbf9; --paper: #ffffff; --ink: #16181d; --ink-2: #4b4f58; --ink-3: #6f737c;
+  --rule: #dfe1e4; --tint: #f2f4f6; --accent: #1c5cab;
+  --good: #1f7a3f; --bad: #b3261e; --warn: #b4501f; --mid: #1c5cab; --grey: #6f737c;
+  --f-body: "Literata", Georgia, "Times New Roman", serif;
+  --f-ui: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141517; --paper: #1a1b1d; --ink: #eceae4; --ink-2: #c3c2b7; --ink-3: #9a998f;
+  --rule: #34353a; --tint: #222327; --accent: #86b6ef;
+  --good: #5cc98a; --bad: #ff8a80; --warn: #f0a070; --mid: #86b6ef; --grey: #9a998f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #141517; --paper: #1a1b1d; --ink: #eceae4; --ink-2: #c3c2b7; --ink-3: #9a998f;
+  --rule: #34353a; --tint: #222327; --accent: #86b6ef;
+  --good: #5cc98a; --bad: #ff8a80; --warn: #f0a070; --mid: #86b6ef; --grey: #9a998f; color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.62 var(--f-body); overflow-x: clip; }
+main { max-width: 980px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 80px; }
+.col { max-width: 70ch; }
+.banner { background: var(--accent); color: var(--bg); font: 500 14.5px/1.45 var(--f-ui); padding: 10px max(20px, calc((100vw - 940px) / 2)); }
+header.paper { border-bottom: 1px solid var(--rule); padding-bottom: 24px; margin-bottom: 8px; }
+h1 { font: 600 clamp(28px, 4.2vw, 40px)/1.15 var(--f-body); margin: 10px 0 12px; text-wrap: balance; max-width: 28ch; letter-spacing: -.01em; }
+h2 { font: 600 23px/1.25 var(--f-body); margin: 50px 0 10px; text-wrap: balance; }
+h3 { font: 600 17.5px/1.3 var(--f-body); margin: 28px 0 6px; }
+p, li { margin: 0 0 12px; }
+.byline { font: 400 15px/1.5 var(--f-ui); color: var(--ink-2); }
+.abstract { background: var(--tint); border-radius: 6px; padding: 18px 22px; margin: 20px 0 6px; }
+.abstract p:last-child { margin: 0; }
+a { color: var(--accent); }
+code { font: 13px/1.5 var(--f-mono); background: var(--tint); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.tw { overflow-x: auto; margin: 14px 0 18px; }
+table { border-collapse: collapse; font: 14px/1.4 var(--f-ui); font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+thead th { font-weight: 600; color: var(--ink-2); border-bottom: 1.5px solid var(--ink-3); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
+nav.toc .in { max-width: 980px; margin: 0 auto; padding: 8px 20px; display: flex; gap: 6px 18px; overflow-x: auto; font: 500 14px/1.6 var(--f-ui); white-space: nowrap; }
+nav.toc a { color: var(--ink-2); text-decoration: none; padding: 6px 0; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); text-decoration: underline; }
+.tally { margin: 20px 0 4px; display: grid; gap: 6px; }
+.trow { display: grid; grid-template-columns: 11.5em minmax(0, 1fr) 2.5em; gap: 10px; align-items: center; font: 14px/1.3 var(--f-ui); }
+.trow .bar { height: 16px; background: var(--tint); border-radius: 3px; overflow: hidden; }
+.trow .bar i { display: block; height: 100%; background: var(--c); border-radius: 3px; }
+.trow b { text-align: right; font-variant-numeric: tabular-nums; }
+.verdict { background: var(--tint); border-radius: 6px; padding: 16px 20px; margin: 14px 0 20px; }
+.verdict p:last-child { margin: 0; }
+.cmd { font: 13px/1.5 var(--f-ui); color: var(--ink-2); margin: 6px 0 14px; }
+.cmd code { font-size: 12.5px; }
+.claim { border-top: 1px solid var(--rule); padding: 14px 0 12px; }
+.ch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+.cid { font: 600 14px/1 var(--f-mono); color: var(--accent); }
+.ch h3 { margin: 0; font-size: 16.5px; flex: 1 1 18em; }
+.cg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 6px 26px; font-size: 15.5px; }
+.cg p { margin: 0 0 6px; }
+.lab { font: 600 12.5px/1.3 var(--f-ui); color: var(--ink-3); margin-bottom: 2px; }
+.src { font: 13px/1.45 var(--f-ui); color: var(--ink-3); }
+.status { font: 600 12.5px/1 var(--f-ui); padding: 4px 8px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; color: var(--c); }
+.s-rep { --c: var(--good); } .s-part { --c: var(--mid); } .s-rev { --c: var(--bad); } .s-nrep { --c: var(--warn); }
+.s-nd { --c: var(--grey); } .s-own { --c: var(--grey); } .s-blk { --c: var(--grey); } .s-res { --c: var(--good); }
+.s-own.status, .s-blk.status { border-style: dashed; }
+.note { font: 13.5px/1.45 var(--f-ui); color: var(--ink-3); }
+.legend { font: 14px/1.5 var(--f-ui); color: var(--ink-2); }
+.legend dt { font-weight: 600; color: var(--ink); float: left; clear: left; width: 4.6em; }
+.legend dd { margin: 0 0 4px 4.8em; }
+@media (max-width: 640px) { .cg { grid-template-columns: minmax(0, 1fr); } .trow { grid-template-columns: 9.5em minmax(0, 1fr) 2em; } }
+@media (max-width: 560px) { body { font-size: 15.5px; } main { padding-inline: 16px; } th, td { padding: 5px 7px; } table { font-size: 13px; }
+  .stack thead { display: none; } .stack tr { display: grid; padding-block: 8px; border-bottom: 1px solid var(--rule); }
+  .stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 0; text-align: right; }
+  .stack td::before { content: attr(data-l); color: var(--ink-3); text-align: left; flex: none; max-width: 45%; } }
+</style>
+</head>
+<body>
+<div class="banner">Version 2026-12-10 — re-evaluated on pyTDS master (TDS + aTDS with field-specific max_window_seconds); supersedes earlier version</div>
+<nav class="toc" aria-label="Sections"><div class="in">
+  <a href="#bottom">Bottom line</a><a href="#syn">Synthetic</a><a href="#fields">Fields</a><a href="#physio">Physiology</a><a href="#sleep">Sleep networks</a><a href="#overall">Overall claims</a><a href="#objections">Objections E1–E15</a><a href="#s12">S12 decisive test</a>
+</div></nav>
+<main>
+<header class="paper" id="bottom">
+  <h1>aTDS helps only when the window is too short, and simpler methods do as well</h1>
+  <div class="byline">Every earlier claim, its source, and what a re-run on pyTDS master found. Sources: <code>experiments/atds_review/</code> REPORT.md, REVIEWS.md, REFERENCES.md, LEDGER.md and <code>results/</code>.</div>
+  <div class="abstract">
+    <p><b>Bottom line.</b> aTDS does not work as a general improvement on TDS. It helps only when the published window is too short for the signals' memory: slow synthetic signals, long-memory noise, slow pairs in mixed cohorts, and gait records where published TDS gets ≤ 4 windows and scores 0 by construction. In each of those cases a one-parameter rescaled window or plain cross-correlation does as well. When the published settings already fit the signals, aTDS is equal or slightly worse (beat-level cardiac data, Fantasia, PTT, the non-physiological fields). It is clearly worse on treadmill exercise (a misspecified negative control) and on the energy series.</p>
+    <p><b>Sleep.</b> The field-specific 120 s limit is needed; without it aTDS is significantly worse on UCDDB and CinC. Even with the limit, aTDS improves stage contrasts in 1 of 9 Holm-corrected tests and loses in 1. What holds up is the null-calibrated tolerance on its own at the published 60 s window: 7 of 9 tests improve. On synthetic data the same tolerance lowers AUC, so its value depends on the setting.</p>
+    <p><b>Decisive test (S12).</b> Sliding-window cross-correlation with a 5-window median filter tracks a changing delay better than every TDS variant in 18 of 18 cells; windowed |r| detects intermittent coupling better than the TDS stability label in 6 of 6.</p>
+    <p><b>Publishable?</b> Not as “aTDS improves TDS”. At most a methods / negative-results note: TDS needs a window long enough for the signals' memory (a Bartlett-scaled window is a sufficient rule); a null-calibrated tolerance sharpens sleep-stage contrasts at fixed window; whole-record and sliding-window cross-correlation match or beat TDS on every known-answer test here.</p>
+  </div>
+  <h3>Status of the <span id="ntotal">55</span> earlier claims (LEDGER rows B, C, D, F)</h3>
+  <div class="tally" id="tally" aria-label="Count of claims by status"></div>
+  <p class="note">Statuses: <b>reproduced</b> = the claim's direction and conclusion hold; <b>partly reproduced</b> = part holds, part does not; <b>reversed</b> = the re-run points the other way; <b>not reproduced</b> = the effect is absent or changed; <b>not done</b> = not run in this round (reason given); <b>not redone (owner decision)</b>; <b>blocked</b> = data unreachable; <b>resolved</b> = an earlier gap is now closed.</p>
+  <details><summary class="legend">Source short names</summary>
+  <dl class="legend">
+    <dt>WIN</dt><dd>session on the auto-fitting window (rule v1→v2, synthetic E1–E2, R1–R4, nine fields)</dd>
+    <dt>VS</dt><dd>TDS vs aTDS session (Bashan cohort, Sleep-EDF, Fantasia, Garmin, Reports 01–07)</dd>
+    <dt>BRIEF</dt><dd>aTDS brief and five referee rounds</dd>
+    <dt>PAPER</dt><dd>aTDS paper and seven review rounds</dd>
+    <dt>SN</dt><dd>sleep-network request session (Sleep-EDF / UCDDB / CinC 2018) and master <code>experiments/sleep_networks/</code></dd>
+    <dt>GT</dt><dd>branch <code>experiments/adaptive_groundtruth/</code> (Fantasia / Sleep-EDF / treadmill)</dd>
+    <dt>BENCH</dt><dd>coupling-measure benchmark session (results unreadable)</dd>
+    <dt>MKT</dt><dd>TDS equity-markets session (not aTDS)</dd>
+    <dt>SHHS</dt><dd>SHHS validation session (stopped)</dd>
+  </dl>
+  <p class="note">Eight-character codes after a short name are event identifiers in that session, as listed in LEDGER.md.</p></details>
+</header>
+
+<section id="syn">
+<h2>Synthetic known-answer tests</h2>
+<p class="cmd">Commands: <code>python experiments/atds_review/synthetic.py --jobs 4 [--only Sx]</code> (S1–S6) · <code>python experiments/atds_review/synthetic_extra.py --jobs 2/4 [--only Sx]</code> (S7–S11) · <code>python experiments/atds_review/synthetic_s12.py --jobs 2</code> (S12). AUC = coupled vs uncoupled, 95 % bootstrap CI.</p>
+
+<article class="claim" data-s="rep" id="B1"><div class="ch"><span class="cid">B1</span><h3>AR(1) slow-down sweep, fixed vs aTDS</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>AUC fixed 1.0 / .89 / .6 / .349 / .443 vs aTDS 1.0 / .996 / .97 / .914 / .786 at r = 1, 2, 4, 8, 16; oracle 1 / 1 / 1 / 1 / .925.</p><p class="src">LEDGER B1 · WIN cd39491d; VS aa88eecf</p></div>
+<div><div class="lab">Now</div><p>Published 1.00 / 0.63 / 0.57 / 0.54 vs aTDS 1.00 / 0.93 / 0.82 / 0.79 at r = 1, 4, 8, 16. Gain +0.30 [0.22, 0.38] at r = 4, +0.26 [0.16, 0.35] at r = 8, +0.25 [0.15, 0.35] at r = 16. The window carries the gain: win_only and rescaled reach 0.98 at r = 4; xcorr = 1.00 at every r. Direction reproduced; rescaled = aTDS (E2).</p><p class="src">S1 · <code>synthetic.py --only S1</code> · results/S1_slowdown.csv</p></div></div></article>
+
+<article class="claim" data-s="rep" id="B2"><div class="ch"><span class="cid">B2</span><h3>Slow-down, paper version</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>AUC fixed vs aTDS 0.590 vs 0.923 (4×), 0.541 vs 0.877 (8×); whole-record xcorr and GCC-PHAT 1.0 at all r.</p><p class="src">LEDGER B2 · PAPER (extract §b)</p></div>
+<div><div class="lab">Now</div><p>0.63 vs 0.93 (4×), 0.57 vs 0.82 (8×); xcorr 1.00 at every r. GCC-PHAT was not run.</p><p class="src">S1 · <code>synthetic.py --only S1</code> · results/S1_slowdown.csv</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B3"><div class="ch"><span class="cid">B3</span><h3>TOST equivalence of AUC (±0.05)</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Equivalent at r = 1–2, better at r = 8, undecided at 4 and 16; r = 16: 0.722 → 0.645 vs rescaled 0.688.</p><p class="src">LEDGER B3 · BRIEF 2d584ba6, e6c4704d</p></div>
+<div><div class="lab">Now</div><p>No TOST is reported. S1 gives bootstrap CIs on the gain instead (B1): the gain over published excludes 0 at r = 4, 8 and 16.</p><p class="src">S1 · results/S1_slowdown.csv</p></div></div></article>
+
+<article class="claim" data-s="part" id="B4"><div class="ch"><span class="cid">B4</span><h3>Mixed time scales</h3><span class="status s-part">partly reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>aTDS 1 / 1 in all conditions; fixed .76 / .75 on the (30, 2) pair.</p><p class="src">LEDGER B4 · WIN</p></div>
+<div><div class="lab">Now</div><p>Slow pair: published 0.62 [0.51, 0.74], aTDS 0.77 [0.67, 0.85], rescaled 0.77, xcorr 1.00. Fast pair: every variant 1.00 (tol_only 0.985). aTDS still beats published on the slow pair, but is not perfect, and rescaled and xcorr match or beat it.</p><p class="src">S9 · <code>synthetic_extra.py --only S9</code> · results/S9_mixed.csv</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="B5"><div class="ch"><span class="cid">B5</span><h3>On/off coupling (balanced accuracy)</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>r = 4: fixed .533 vs aTDS .902; nonstationary .96 / .98 vs .71.</p><p class="src">LEDGER B5 · WIN; BRIEF 2d584ba6</p></div>
+<div><div class="lab">Now</div><p>S4: 0.51 → 0.62. “Tracked” was judged against each variant's own tolerance (±54 samples for aTDS); rescaled and win_only tie aTDS at 64 %. Superseded by S12: on intermittent coupling, windowed |r| (AUC 0.52–0.95) beats the TDS stability label (0.50–0.86) in 6 of 6 tests (Holm p = 0.002).</p><p class="src">S4, S12 · <code>synthetic.py --only S4</code>; <code>synthetic_s12.py</code> · results/S4_timevarying.csv, S12_timevarying.csv</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B6"><div class="ch"><span class="cid">B6</span><h3>8-signal network with an indirect edge</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Edge AUC fixed .882 ± .034 (hit .60), aTDS 1.000.</p><p class="src">LEDGER B6 · WIN</p></div>
+<div><div class="lab">Now</div><p>No network experiment is reported in this round (REPORT lists S1–S9, S11, S12).</p><p class="src">REPORT §1–2</p></div></div></article>
+
+<article class="claim" data-s="part" id="B7"><div class="ch"><span class="cid">B7</span><h3>Rulkov maps: only aTDS detects delay 32</h3><span class="status s-part">partly reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>d = 32: only aTDS detects (AUC 1). d = 16: default 1.00 / 20 % exact delay vs aTDS 0.94 / 0 %. d = 8: nobody finds the delay. Brief: Rulkov AUC 1.00 vs 0.73 / 0.79.</p><p class="src">LEDGER B7 · WIN; VS b0dfafa9; BRIEF e6c4704d, 381f0c49</p></div>
+<div><div class="lab">Now</div><p>Published 1.00 at d = 8 and 16, 0.44 at d = 32 (outside its ±30 lag). aTDS 0.77 / 0.96 / 0.99. xcorr, rescaled and win_only also detect d = 32, so “only aTDS” is false. aTDS is worse at d = 8: uncoupled pairs score as stable (11.0 % vs 2.3 % for rescaled).</p><p class="src">S3 · <code>synthetic.py --only S3</code> · results/S3_rulkov.csv</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B8"><div class="ch"><span class="cid">B8</span><h3>Network table with 999 rotations</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>True links 27/30 and 26/30; FDP 8.3 % and 2.5 %; common-driver indirect correlation 0.16.</p><p class="src">LEDGER B8 · BRIEF 381f0c49</p></div>
+<div><div class="lab">Now</div><p>Not run in this round (as B6).</p><p class="src">REPORT §1–2</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="B9"><div class="ch"><span class="cid">B9</span><h3>False alarms above 5 % in 7 cases</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>False alarms &gt; 5 % in 7 cases (EEG 10.1 %, r = 16 6.66 %).</p><p class="src">LEDGER B9 · BRIEF d6f216ae</p></div>
+<div><div class="lab">Now</div><p>Null AR(φ), φ = 0.5–0.999, rotation and IAAFT nulls: point FPR ≤ 0.05 for every TDS variant except tol_only, rotation, φ = 0.999 (0.07). Literal H1 (Wilson upper ≤ 0.075) fails narrowly for several variants, e.g. atds_nolimit at φ = 0.9 (upper 0.085, point 0.03). Raw aTDS null scores are 4–5 % vs 0.2–1 % for published. xcorr's rotation FPR is 0.13–0.17 at φ ≥ 0.99. IAAFT size checked only on Gaussian AR data.</p><p class="src">S2 · <code>synthetic.py --only S2</code> · results/S2_fpr.csv</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B10"><div class="ch"><span class="cid">B10</span><h3>d_max option tested only with a correct d_max</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>AUC 0.56 → 1.00 with a correct d_max.</p><p class="src">LEDGER B10 · BRIEF 381f0c49</p></div>
+<div><div class="lab">Now</div><p>The planned test with a wrong d_max (×0.5, ×2) is not reported.</p><p class="src">REPORT §2</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B11"><div class="ch"><span class="cid">B11</span><h3>Brief illustration (Fig. 2/3)</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Fixed 5.2 % vs aTDS 88.2 %; chance crosses 5 % at ±14.</p><p class="src">LEDGER B11 · BRIEF e193fb37</p></div>
+<div><div class="lab">Now</div><p>Illustration not recomputed.</p><p class="src">REPORT §1</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="B12"><div class="ch"><span class="cid">B12</span><h3>Same δ–σ EEG pair at four sampling rates</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Fixed 75 / 58 / 41 / 27 % at 0.5 / 1 / 2 / 4×; aTDS 100 % (saturated). Fixed defaults were in samples.</p><p class="src">LEDGER B12 · VS bwyfoc; WIN R4</p></div>
+<div><div class="lab">Now</div><p>Published in seconds: 55.1 / 43.5 / 40.9 / 40.5 %. Every variant significant vs rotation (p = 0.005). aTDS without limit hits the 10 % record cap (L = 2324 s at 0.5 Hz, about 1760–1790 s at 1–4 Hz) and scores 83.3–87.9 %, at or near the (n − 4)/n ceiling of 29/33 windows; null 95th percentile 8.3–12.5 %. With the 120 s limit: 71.5–73.7 %. The old collapse was a units artefact.</p><p class="src">S5 · <code>synthetic.py --only S5</code> · results/S5_samplerate.csv</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B13"><div class="ch"><span class="cid">B13</span><h3>ECG→PPG chance score vs sampling rate</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>With fixed ±1, chance 7 → 42 % as fs drops; calibrated 3–9 %.</p><p class="src">LEDGER B13 · BRIEF e193fb37</p></div>
+<div><div class="lab">Now</div><p>The sampling-rate sweep was run on the δ–σ EEG pair only (B12), not on ECG→PPG.</p><p class="src">REPORT §2 (S5)</p></div></div></article>
+
+<article class="claim" data-s="part" id="B14"><div class="ch"><span class="cid">B14</span><h3>Window cap on the δ–σ pair</h3><span class="status s-part">partly reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Caps of 2 / 5 / 10 min give 79 / 90 / 94 % (chance ≈ 5 %); uncapped L = 1760.</p><p class="src">LEDGER B14 · WIN R1</p></div>
+<div><div class="lab">Now</div><p>At 1 Hz: 120 s limit 73.7 % (null 95th percentile 5.6 %); uncapped L = 1760 s, 87.9 % at the window ceiling. 5 and 10 min caps not rerun.</p><p class="src">S5 · <code>synthetic.py --only S5</code> · results/S5_samplerate.csv</p></div></div></article>
+
+<article class="claim" data-s="rev" id="B15"><div class="ch"><span class="cid">B15</span><h3>Calibrated tolerance on its own raises AUC</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>AUC .87 / .83 / .67 vs .83 / .78 / .58.</p><p class="src">LEDGER B15 · BRIEF ba4d23ef</p></div>
+<div><div class="lab">Now</div><p>On synthetic data the calibrated tolerance lowers AUC: tol_only at r = 2 is −0.10 [−0.16, −0.04] vs published; on the S9 slow pair tol_only 0.53 vs published 0.62. In sleep networks the same tolerance improves 7 of 9 contrasts (see F3), so its value is setting-specific.</p><p class="src">S1, S9 · results/S1_slowdown.csv, S9_mixed.csv</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B16"><div class="ch"><span class="cid">B16</span><h3>Coupling-measure benchmark (Granger, TE, CCM, PSI, DTF/PDC)</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Design only; H1 “Granger beats TDS at AR τ = 3, c = 0.2, N = 500”. Results unreadable.</p><p class="src">LEDGER B16 · BENCH</p></div>
+<div><div class="lab">Now</div><p>Only whole-record xcorr and sliding-window xcorr were run as baselines; Granger, TE, CCM, PSI and DTF/PDC were not.</p><p class="src">REPORT §1</p></div></div></article>
+
+<article class="claim" data-s="nd" id="B17"><div class="ch"><span class="cid">B17</span><h3>Window sensitivity, w50 vs w20</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>2/40 and 14/40 pairs differ.</p><p class="src">LEDGER B17 · BENCH 7b0155e4</p></div>
+<div><div class="lab">Now</div><p>Dropped in the ledger: context unknown.</p><p class="src">LEDGER B17</p></div></div></article>
+
+<article class="claim" data-s="blk" id="B18"><div class="ch"><span class="cid">B18</span><h3>Market positive control with a planted lag</h3><span class="status s-blk">blocked</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>TDS finds a planted lag of 1–5 at c ≥ 0.6; at c ≤ 0.15 it detects 3–11 %.</p><p class="src">LEDGER B18 · MKT 83ebd341</p></div>
+<div><div class="lab">Now</div><p>Market data (Yahoo/Stooq) blocked; not run.</p><p class="src">REPORT §6</p></div></div></article>
+
+<div class="verdict col"><p><b>Synthetic, in one line.</b> aTDS beats published only when the window must grow (S1; S7 fGn H = 0.9: 0.89 vs 0.43; S8 rhythm d = 8: 0.93 vs 0.47; S9 slow pair 0.77 vs 0.62). rescaled matches aTDS and xcorr ≥ 0.98 everywhere. At rhythm d = 30 the xcorr and aTDS variants mislocate the delay because their max lag (20) is below 30; rescaled (lag 157) finds 30 in 23 % of runs. MATLAB benchmark: 43.531 % with anchor “end” (MATLAB 43.6 %), 58.07 % with “any” (S6).</p></div>
+</section>
+
+<section id="fields">
+<h2>Non-physiological fields</h2>
+<p class="cmd">Command: <code>python experiments/atds_review/fields.py --jobs 4</code> · results/fields.csv. Published uses the pyTDS defaults; significance against IAAFT surrogates.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Field</th><th>Expected lag</th><th>Published</th><th>aTDS (limit if any)</th><th>xcorr</th></tr></thead><tbody>
+<tr><td data-l="Field">Hydrology hourly</td><td data-l="Expected">1–24 h</td><td data-l="Published">10 h; p 0.27 (n.s.)</td><td data-l="aTDS">10 h; p 0.01; ±134 h</td><td data-l="xcorr">8 h</td></tr>
+<tr><td data-l="Field">Hydrology daily</td><td data-l="Expected">0–3 d</td><td data-l="Published">2 d ✓</td><td data-l="aTDS">2 d ✓</td><td data-l="xcorr">2 d ✓</td></tr>
+<tr><td data-l="Field">Electricity–temperature</td><td data-l="Expected">0–2 h</td><td data-l="Published">0 h, n.s.</td><td data-l="aTDS">no stable windows</td><td data-l="xcorr">−1 h, n.s.</td></tr>
+<tr><td data-l="Field">Air (wind→PM2.5)</td><td data-l="Expected">0–12 h</td><td data-l="Published">none</td><td data-l="aTDS">none</td><td data-l="xcorr">0 h, n.s.</td></tr>
+<tr><td data-l="Field">Jena weather</td><td data-l="Expected">−1..1 h</td><td data-l="Published">0 ✓</td><td data-l="aTDS">0 ✓</td><td data-l="xcorr">0 ✓</td></tr>
+<tr><td data-l="Field">ENSO→temperature</td><td data-l="Expected">1–6 mo</td><td data-l="Published">3 mo ✓</td><td data-l="aTDS">1 mo ✓</td><td data-l="xcorr">2 mo ✓</td></tr>
+<tr><td data-l="Field">Gas furnace</td><td data-l="Expected">2–6 samples</td><td data-l="Published">5 ✓</td><td data-l="aTDS">5 ✓</td><td data-l="xcorr">5 ✓</td></tr>
+<tr><td data-l="Field">WTI→gasoline</td><td data-l="Expected">1–2 wk</td><td data-l="Published">0 ✗ (significant)</td><td data-l="aTDS">0 ✗</td><td data-l="xcorr">0 ✗</td></tr>
+</tbody></table></div>
+
+<article class="claim" data-s="rep" id="C1"><div class="ch"><span class="cid">C1</span><h3>Rain → river flow, hourly</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Fixed 1.2 % / 1.1 % at −9 h; aTDS 82 % / 14 % at −10 h.</p><p class="src">LEDGER C1 · WIN f93fcb45; VS cdbfe756</p></div>
+<div><div class="lab">Now</div><p>Published 0.41 % (10 h, p_IAAFT 0.27, n.s.); aTDS 52 % (10 h, p 0.01, tolerance ±134 h). Direction reproduced, but the gain comes from the window: win_only (±1 h) is already significant (p 0.01).</p><p class="src"><code>fields.py</code> · results/fields.csv (hydro_hourly)</p></div></div></article>
+
+<article class="claim" data-s="rep" id="C2"><div class="ch"><span class="cid">C2</span><h3>Rain → river flow, daily</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Fixed 59 % / 2.6 %; aTDS 98 % / 20 % at −2 d.</p><p class="src">LEDGER C2 · WIN f93fcb45; VS cdbfe756</p></div>
+<div><div class="lab">Now</div><p>Every method finds 2 d (p_IAAFT 0.01). Published 36.8 % (chance 95th pct 1.3 %); aTDS 80.6 % with the limit (6.8 %), 75.0 % without (15.0 %), close to the (n − 4)/n ceiling.</p><p class="src"><code>fields.py</code> · results/fields.csv (hydro_daily)</p></div></div></article>
+
+<article class="claim" data-s="rev" id="C3"><div class="ch"><span class="cid">C3</span><h3>Heat → electricity demand</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Fixed 12 %, τ 0 ✗; aTDS 100 % / 26 % at −1 h.</p><p class="src">LEDGER C3 · WIN f93fcb45</p></div>
+<div><div class="lab">Now</div><p>aTDS 0 %: no stable windows (tolerance calibrated to 0). Published 0 h, n.s.; xcorr −1 h, n.s. Nobody detects. Diurnal cycle; the rotation null is not coupling-free here.</p><p class="src"><code>fields.py</code> · results/fields.csv (energy)</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="C4"><div class="ch"><span class="cid">C4</span><h3>Wind → PM2.5 (Beijing)</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>5.4 % vs 57 % / 12 %.</p><p class="src">LEDGER C4 · WIN f93fcb45</p></div>
+<div><div class="lab">Now</div><p>Neither published nor aTDS finds a stable lag; xcorr 0 h, n.s. Only 5410 gap-free samples.</p><p class="src"><code>fields.py</code> · results/fields.csv (air)</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="C5"><div class="ch"><span class="cid">C5</span><h3>El Niño → global temperature: fixed right, aTDS wrong</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Fixed −3 mo ✓; aTDS −1 mo ✗.</p><p class="src">LEDGER C5 · WIN</p></div>
+<div><div class="lab">Now</div><p>Published 3 mo, aTDS 1 mo, xcorr 2 mo: all inside the pre-registered 1–6 mo range. win_only gives 0 mo ✗.</p><p class="src"><code>fields.py</code> · results/fields.csv (climate)</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="C6"><div class="ch"><span class="cid">C6</span><h3>Gas furnace: aTDS worse</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Fixed 100 % / 0 %; aTDS 55 % / 25 %, worse.</p><p class="src">LEDGER C6 · WIN</p></div>
+<div><div class="lab">Now</div><p>All equal at 5 samples ✓; every variant sits at the 4/8-window ceiling (50 %).</p><p class="src"><code>fields.py</code> · results/fields.csv (furnace)</p></div></div></article>
+
+<article class="claim" data-s="rep" id="C7"><div class="ch"><span class="cid">C7</span><h3>Crude → gasoline price: nobody finds the lag</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Tie; neither finds the lag.</p><p class="src">LEDGER C7 · WIN</p></div>
+<div><div class="lab">Now</div><p>All methods significant at lag 0, outside the expected 1–2 weeks.</p><p class="src"><code>fields.py</code> · results/fields.csv (wti_gasoline)</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="C8"><div class="ch"><span class="cid">C8</span><h3>Jena temperature ↔ humidity: calibration failed</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>aTDS calibration failed.</p><p class="src">LEDGER C8 · WIN</p></div>
+<div><div class="lab">Now</div><p>Runs; all methods give lag 0 ✓.</p><p class="src"><code>fields.py</code> · results/fields.csv (jena)</p></div></div></article>
+
+<article class="claim" data-s="rev" id="C10"><div class="ch"><span class="cid">C10</span><h3>Nine fields: “4 better / 4 tie / 1 worse”</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>aTDS better in 4, tie in 4, worse in 1; fixed defaults were in samples.</p><p class="src">LEDGER C10 · VS cdbfe756; BRIEF 3ae47b15</p></div>
+<div><div class="lab">Now</div><p>0 better (lag), 5 tie, 1 worse (energy), 2 nobody. Published has the right lag in 6 of 8 and is significant under IAAFT in 5 (one, WTI, at the wrong lag). aTDS is right and significant in 5 of 8 and never finds a correct lag that published misses.</p><p class="src"><code>fields.py</code> · results/fields.csv</p></div></div></article>
+
+<article class="claim" data-s="blk" id="C11"><div class="ch"><span class="cid">C11</span><h3>Market known-lag controls (oil / economics)</h3><span class="status s-blk">blocked</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Idea only (US close → Asia open, futures vs cash, S&amp;P vs VIX, null pairs); never run.</p><p class="src">LEDGER C11 · VS 64fe0e22</p></div>
+<div><div class="lab">Now</div><p>Market data sources blocked; not run.</p><p class="src">REPORT §6</p></div></div></article>
+</section>
+
+<section id="physio">
+<h2>Physiological data</h2>
+<p class="cmd">Commands: <code>python experiments/atds_review/physio.py --datasets fantasia,cebs,ptt,treadmill --jobs 4</code> · <code>python experiments/atds_review/physio_extra.py --datasets bidmc,gait,cves,prcp,apnea --jobs 2</code> · verdict <code>python experiments/atds_review/verdict.py</code>. Record-cluster bootstrap B = 5000; Holm over 11 datasets. Physiology “published” = 60 / 30 / 30 s window / step / lag, ±1 s.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Dataset (n)</th><th class="n">Published AUC</th><th class="n">aTDS AUC</th><th>Δ [95 % CI], Holm p</th><th class="n">aTDS FPR</th></tr></thead><tbody>
+<tr><td data-l="Dataset">Fantasia resp→HR (40)</td><td class="n" data-l="Published">0.998</td><td class="n" data-l="aTDS">1.000</td><td data-l="Δ">+0.002, 1.0</td><td class="n" data-l="FPR">0.000</td></tr>
+<tr><td data-l="Dataset">CEBS ECG→SCG (40)</td><td class="n" data-l="Published">1.000</td><td class="n" data-l="aTDS">0.976</td><td data-l="Δ">−0.024 [−0.075, 0.000], 1.0</td><td class="n" data-l="FPR">0.025</td></tr>
+<tr><td data-l="Dataset">PTT ECG→PPG (66)</td><td class="n" data-l="Published">1.000</td><td class="n" data-l="aTDS">0.991</td><td data-l="Δ">−0.009 [−0.021, −0.001], 0.23</td><td class="n" data-l="FPR">0.015</td></tr>
+<tr><td data-l="Dataset">BIDMC ECG→PPG (53)</td><td class="n" data-l="Published">1.000</td><td class="n" data-l="aTDS">0.968</td><td data-l="Δ">−0.032 [−0.072, −0.001], 0.23</td><td class="n" data-l="FPR">0.038</td></tr>
+<tr><td data-l="Dataset">Treadmill speed→HR (197)</td><td class="n" data-l="Published">0.589</td><td class="n" data-l="aTDS">0.497</td><td data-l="Δ">−0.092 [−0.154, −0.034], 0.025</td><td class="n" data-l="FPR">0.127</td></tr>
+<tr><td data-l="Dataset">Gait L/R (165)</td><td class="n" data-l="Published">0.503</td><td class="n" data-l="aTDS">0.985</td><td data-l="Δ">+0.482 [0.468, 0.493], &lt; 0.001</td><td class="n" data-l="FPR">0.036</td></tr>
+<tr><td data-l="Dataset">Gait heel/toe (165)</td><td class="n" data-l="Published">0.503</td><td class="n" data-l="aTDS">0.976</td><td data-l="Δ">+0.473 [0.455, 0.489], &lt; 0.001</td><td class="n" data-l="FPR">0.024</td></tr>
+<tr><td data-l="Dataset">CVES ABP→CBFV (23)</td><td class="n" data-l="Published">0.880</td><td class="n" data-l="aTDS">0.928</td><td data-l="Δ">+0.048 [−0.050, 0.153], 1.0</td><td class="n" data-l="FPR">0.000</td></tr>
+<tr><td data-l="Dataset">CVES CO2→CBFV (23)</td><td class="n" data-l="Published">0.587</td><td class="n" data-l="aTDS">0.619</td><td data-l="Δ">+0.032, 1.0</td><td class="n" data-l="FPR">0.087</td></tr>
+<tr><td data-l="Dataset">prcp posture (10)</td><td class="n" data-l="Published">0.945</td><td class="n" data-l="aTDS">1.000</td><td data-l="Δ">+0.055 [0.000, 0.195], 1.0</td><td class="n" data-l="FPR">0.000</td></tr>
+<tr><td data-l="Dataset">UCDDB breathing→SpO2 (18)</td><td class="n" data-l="Published">0.927</td><td class="n" data-l="aTDS">0.983 limit / 1.000 no limit</td><td data-l="Δ">+0.056 / +0.073 [0.003, 0.154]; Holm 0.72 / 0.25</td><td class="n" data-l="FPR">0.056 / 0.000</td></tr>
+</tbody></table></div>
+<p class="note">Verdict (SPEC §6, post hoc: point FPR ≤ 0.05 and non-inferiority by CI): no dataset reaches “works”. Gait L/R and heel/toe: “improves TDS but xcorr does as well or better”. All others: no significant gain. Cross-subject controls are trivial for periodic signals, so AUCs ≈ 1 do not show coupling detection; calibrated tolerances are often wider than the physiological delay. UCDDB breathing→SpO2 delay (ref 25.5 s, within 5 s): no limit 72 %, limit 28 %, published 12 %; xcorr 83 %; the field limit hurts.</p>
+
+<article class="claim" data-s="rev" id="D11"><div class="ch"><span class="cid">D11</span><h3>Fantasia: young &gt; elderly stands out more with aTDS</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>d 1.25 → 1.54 (+0.29 [−0.37, 1.07]); cross-subject false links 4/40 vs 1/40; detection ≈ 1.0 for all.</p><p class="src">LEDGER D11 · GT; VS d2acab21; PAPER cec65bfd</p></div>
+<div><div class="lab">Now</div><p>Young &gt; elderly d: published 1.19 [0.62, 1.94]; aTDS with 300 s limit 1.00; without limit 0.96. AUC 0.998 vs 1.000. aTDS cross FPR 0.000 (no limit 0.100); tolerance ±27 s.</p><p class="src"><code>physio.py --datasets fantasia</code> · results/physio_fantasia_*</p></div></div></article>
+
+<article class="claim" data-s="rep" id="D12"><div class="ch"><span class="cid">D12</span><h3>Treadmill CPET is uninformative</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Uninformative (design flaw: 120 s high-pass removed the ramp).</p><p class="src">LEDGER D12 · GT; PAPER</p></div>
+<div><div class="lab">Now</div><p>Still uninformative, now as a misspecified negative control: HR follows first-order kinetics and the shared ramp protocol invalidates the cross-test null (xcorr FPR 0.30–0.44). Published 0.589 vs aTDS 0.497 (Δ −0.092 [−0.154, −0.034], Holm 0.025); aTDS FPR 0.127.</p><p class="src"><code>physio.py --datasets treadmill</code> · results/physio_treadmill_*</p></div></div></article>
+
+<article class="claim" data-s="rev" id="D13"><div class="ch"><span class="cid">D13</span><h3>BIDMC ICU ECG→PPG: aTDS far better</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>AUC fixed 0.686, aTDS 0.96 (50/53), rescaled 0.962 (43/53); control p95 39 % vs 1.3 %.</p><p class="src">LEDGER D13 · PAPER 1dc0e48b, 732339dc</p></div>
+<div><div class="lab">Now</div><p>Published 1.000 vs aTDS 0.968 (Δ −0.032 [−0.072, −0.001], Holm 0.23). The old fixed run used sample defaults. Delay: reference 0.48 s exceeds aTDS's lag cap of 0.34 s; within 100 ms aTDS 2 % (54 % on the alternate reference), published 55 % (64 %).</p><p class="src"><code>physio_extra.py --datasets bidmc</code> · results/physio_bidmc_*</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="D14"><div class="ch"><span class="cid">D14</span><h3>CEBS ECG→SCG: AUC gain</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>AUC 0.57 vs 0.97 (rescaled .968, xcorr 1.0); 38/39 within 50 ms.</p><p class="src">LEDGER D14 · PAPER 9bf76b56</p></div>
+<div><div class="lab">Now</div><p>Published 1.000 vs aTDS 0.976 (Δ −0.024 [−0.075, 0.000], Holm 1.0): the AUC gain is gone. aTDS delay is better: 100 % within 50 ms vs published 87.5 %.</p><p class="src"><code>physio.py --datasets cebs</code> · results/physio_cebs_*</p></div></div></article>
+
+<article class="claim" data-s="rev" id="D15"><div class="ch"><span class="cid">D15</span><h3>PTT ECG→PPG: aTDS far better</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>AUC 0.67 vs 1.00 (xcorr 1.0); 18 ms shortening not detected.</p><p class="src">LEDGER D15 · PAPER f71a0e1c</p></div>
+<div><div class="lab">Now</div><p>Published 1.000 vs aTDS 0.991 (Δ −0.009 [−0.021, −0.001], Holm 0.23). aTDS tolerance ±0.66 s vs a 0.31 s reference. Delay not interpretable: PPG polarity unresolved (checked on 2 subjects); the delay claim is withdrawn.</p><p class="src"><code>physio.py --datasets ptt</code> · results/physio_ptt_*</p></div></div></article>
+
+<article class="claim" data-s="nrep" id="D16"><div class="ch"><span class="cid">D16</span><h3>Negative / neutral sets: fixed better</h3><span class="status s-nrep">not reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Gait, baroreflex, CO2→CBFV, ABP→CBFV: fixed better.</p><p class="src">LEDGER D16 · PAPER cec65bfd</p></div>
+<div><div class="lab">Now</div><p>CVES ABP→CBFV 0.880 vs 0.928 (+0.048, Holm 1.0; xcorr 0.938); CO2→CBFV 0.587 vs 0.619 (all poor). Gait L/R 0.503 vs 0.985 and heel/toe 0.503 vs 0.976, because published scores 0 by construction (about 2.5 windows); aTDS delay wrong on gait (median error 0.52 s); xcorr 1.00 on heel/toe. Baroreflex not run.</p><p class="src"><code>physio_extra.py --datasets gait,cves</code> · results/physio_gait_*, physio_cves_*</p></div></div></article>
+
+<article class="claim" data-s="nd" id="C9"><div class="ch"><span class="cid">C9</span><h3>ECG → finger pulse (NeuroKit2, 430 ms)</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Nobody recovered 430 ms (half-period lag cap).</p><p class="src">LEDGER C9 · WIN R2</p></div>
+<div><div class="lab">Now</div><p>This record was not rerun. The closest test is BIDMC ECG→PPG (D13), where the 0.48 s reference also exceeds aTDS's 0.34 s lag cap.</p><p class="src">REPORT §4</p></div></div></article>
+
+<article class="claim" data-s="part" id="D9"><div class="ch"><span class="cid">D9</span><h3>Apnea, within subject: event vs event-free windows</h3><span class="status s-part">partly reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>dz CinC 0.97 / 1.31; UCDDB 0.88 / 1.73 (published / aTDS); 97 % of people. Caveat: events drive all signals.</p><p class="src">LEDGER D9 · SN; SHHS 808c8310</p></div>
+<div><div class="lab">Now</div><p>UCDDB: published 0.88 [0.68, 1.50] (n 25), aTDS with stage cap 1.76 [1.37, 2.60] (n 24), aTDS 120 s limit 1.51. CinC stage cohort (AHI &lt; 5): published 0.49 [0.31, 0.70] (n 76), aTDS with stage cap 0.79 [0.57, 1.05] (n 70), limit 0.95. UCDDB matches; CinC is lower. The event-locked shared-drive control is not reported. Not summarised in REPORT.</p><p class="src"><code>sleep.py analyse ucddb / cinc</code> · results/sleep_ucddb.json, sleep_cinc_stage.json (apnea_events)</p></div></div></article>
+
+<article class="claim" data-s="nd" id="D10"><div class="ch"><span class="cid">D10</span><h3>Apnea between subjects (AHI, partial on age)</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>CinC REM mean TDS vs AHI −0.26 / −0.36.</p><p class="src">LEDGER D10 · SN</p></div>
+<div><div class="lab">Now</div><p>The age-partial AHI analysis is not reported; the CinC run here is the AHI &lt; 5 stage cohort.</p><p class="src">REPORT §5</p></div></div></article>
+
+<article class="claim" data-s="own" id="D18"><div class="ch"><span class="cid">D18</span><h3>Charité apnea cohort (thesis outputs)</h3><span class="status s-own">not redone (owner decision)</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Stored outputs only; ρ = 0.52 links vs AHI.</p><p class="src">LEDGER D18 · VS 3f4e3dc1</p></div>
+<div><div class="lab">Now</div><p>Dropped by the owner on 2026-12-09; no 1 Hz inputs.</p><p class="src">REPORT §6</p></div></div></article>
+
+<article class="claim" data-s="own" id="D19"><div class="ch"><span class="cid">D19</span><h3>Garmin runs, speed → heart rate</h3><span class="status s-own">not redone (owner decision)</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>aTDS 8/30 vs fixed 4/30 (McNemar p 0.29); false links 1/30 vs 0/30; held-out 2/4 vs 0/4.</p><p class="src">LEDGER D19 · VS bi1fzy</p></div>
+<div><div class="lab">Now</div><p>Dropped by the owner on 2026-12-09.</p><p class="src">REPORT §6</p></div></div></article>
+</section>
+
+<section id="sleep">
+<h2>Sleep networks</h2>
+<p class="cmd">Commands: <code>python experiments/atds_review/sleep.py analyse &lt;cohort&gt; --workers 4</code> · <code>python experiments/atds_review/sleep_verdict.py</code> · results/sleep_*.json, verdict_sleep.csv. Gain in paired dz over published, metric n_links_sm, Holm over 3 cohorts × 3 contrasts per variant. Bold = Holm p &lt; 0.05.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Cohort, contrast (n)</th><th class="n">Published dz</th><th>aTDS 120 s limit</th><th>aTDS stage cap</th><th>aTDS no limit</th><th>Tolerance only, 60 s</th></tr></thead><tbody>
+<tr><td data-l="Cohort">Sleep-EDF LS−DS (37)</td><td class="n" data-l="Published">3.57</td><td data-l="120 s limit">+1.57 [0.56, 2.68], 0.050</td><td data-l="Stage cap">+1.03, 0.27</td><td data-l="No limit">−0.18</td><td data-l="Tol. only"><b>+1.63, 0.013</b></td></tr>
+<tr><td data-l="Cohort">Sleep-EDF W−DS (37)</td><td class="n" data-l="Published">2.64</td><td data-l="120 s limit">+0.31, 0.60</td><td data-l="Stage cap">+0.06</td><td data-l="No limit">−0.73, 0.12</td><td data-l="Tol. only"><b>+1.20, 0.014</b></td></tr>
+<tr><td data-l="Cohort">Sleep-EDF REM−DS (36)</td><td class="n" data-l="Published">0.96</td><td data-l="120 s limit"><b>+1.19 [0.67, 1.99], &lt; 0.001</b></td><td data-l="Stage cap"><b>+0.90, 0.01</b></td><td data-l="No limit">+0.55</td><td data-l="Tol. only"><b>+1.12, &lt; 0.001</b></td></tr>
+<tr><td data-l="Cohort">UCDDB LS−DS (21)</td><td class="n" data-l="Published">3.57</td><td data-l="120 s limit">+1.27 [0.35, 3.38], 0.050</td><td data-l="Stage cap">+1.29, 0.42</td><td data-l="No limit">+0.09</td><td data-l="Tol. only"><b>+0.92, 0.028</b></td></tr>
+<tr><td data-l="Cohort">UCDDB W−DS (20)</td><td class="n" data-l="Published">2.40</td><td data-l="120 s limit">+0.40, 0.47</td><td data-l="Stage cap">−0.55</td><td data-l="No limit"><b>−1.81, 0.03</b></td><td data-l="Tol. only"><b>+0.91, 0.028</b></td></tr>
+<tr><td data-l="Cohort">UCDDB REM−DS (20)</td><td class="n" data-l="Published">1.26</td><td data-l="120 s limit">+0.45, 0.45</td><td data-l="Stage cap">+0.10</td><td data-l="No limit">−0.21</td><td data-l="Tol. only"><b>+0.32, 0.028</b></td></tr>
+<tr><td data-l="Cohort">CinC 2018 LS−DS (92)</td><td class="n" data-l="Published">3.19</td><td data-l="120 s limit">+0.16, 0.60</td><td data-l="Stage cap"><b>−0.68, 0.01</b></td><td data-l="No limit"><b>−1.03, &lt; 0.001</b></td><td data-l="Tol. only"><b>+0.41, 0.024</b></td></tr>
+<tr><td data-l="Cohort">CinC 2018 W−DS (60)</td><td class="n" data-l="Published">2.33</td><td data-l="120 s limit"><b>−0.66 [−1.06, −0.37], &lt; 0.001</b></td><td data-l="Stage cap"><b>−1.11, &lt; 0.001</b></td><td data-l="No limit"><b>−1.50, &lt; 0.001</b></td><td data-l="Tol. only">−0.09, 1.0</td></tr>
+<tr><td data-l="Cohort">CinC 2018 REM−DS (82)</td><td class="n" data-l="Published">0.99</td><td data-l="120 s limit">+0.18, 0.45</td><td data-l="Stage cap">−0.23</td><td data-l="No limit">−0.20</td><td data-l="Tol. only">+0.01, 1.0</td></tr>
+</tbody></table></div>
+<p class="note">Tolerance only at 60 s: 7 of 9 improve, none hurts. aTDS with the 120 s limit: 1 of 9 improves, 1 hurts. Without the limit: significantly worse in 4 of 9. The 120 s limit came from an earlier cap sweep on Sleep-EDF (disclosed, not blind).</p>
+
+<article class="claim" data-s="rep" id="D1"><div class="ch"><span class="cid">D1</span><h3>Sleep-EDF SC, 78 nights: stage contrasts</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>dz published / aTDS: LS−DS 3.57 / 4.60 (gain +1.03 [−0.02, 2.28]); REM−DS 0.96 / 1.86 (+0.90 [0.43, 1.41]); W−DS 2.64 / 2.70. Tolerance only: LS−DS +1.63 [0.78, 2.90].</p><p class="src">LEDGER D1 · SN 2997f2cc</p></div>
+<div><div class="lab">Now</div><p>Reproduced exactly: 3.57 / 4.60 (+1.03, Holm 0.27); REM−DS +0.90 (Holm 0.01); W−DS +0.06. Tolerance only +1.63 (Holm 0.013). With the 120 s limit: LS−DS +1.57 [0.56, 2.68] (0.050), REM−DS +1.19 [0.67, 1.99] (&lt; 0.001).</p><p class="src"><code>sleep.py analyse</code> (Sleep-EDF) · results/sleep_sleepedf.json, verdict_sleep.csv</p></div></div></article>
+
+<article class="claim" data-s="nd" id="D2"><div class="ch"><span class="cid">D2</span><h3>Sleep-EDF, 20 nights, band powers (earlier pipeline)</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>LS&gt;DS 2.67 → 3.97; REM&gt;DS 0.41 → 1.13; W&gt;DS 1.40 → 1.18.</p><p class="src">LEDGER D2 · GT README; VS d2acab21</p></div>
+<div><div class="lab">Now</div><p>The earlier band-power pipeline was not rerun; Sleep-EDF is covered by D1 on 78 nights.</p><p class="src">REPORT §5</p></div></div></article>
+
+<article class="claim" data-s="rep" id="D3"><div class="ch"><span class="cid">D3</span><h3>UCDDB, 25 subjects</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>LS−DS 3.57 / 4.86 (+1.29 [−0.35, 3.45]); classification .53 / .72.</p><p class="src">LEDGER D3 · SN</p></div>
+<div><div class="lab">Now</div><p>3.57 / 4.86 (+1.29, Holm 0.42): reproduced and not significant. 120 s limit +1.27 [0.35, 3.38] (0.050); tolerance only +0.92 (0.028). Classification not compared (see D7).</p><p class="src"><code>sleep.py analyse</code> (UCDDB) · results/sleep_ucddb.json</p></div></div></article>
+
+<article class="claim" data-s="rep" id="D4"><div class="ch"><span class="cid">D4</span><h3>CinC 2018 stage cohort: aTDS weaker</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>LS−DS 3.19 / 2.51 (−0.68 [−1.16, −0.26]); W−DS 2.33 / 1.22; REM−DS 0.99 / 0.76; tolerance only +0.41.</p><p class="src">LEDGER D4 · SN</p></div>
+<div><div class="lab">Now</div><p>LS−DS 3.19 / 2.51 (−0.68, Holm 0.01); W−DS −1.11 (&lt; 0.001); REM−DS −0.23. Tolerance only LS−DS +0.41 (0.024). With the 120 s limit W−DS is still worse: −0.66 [−1.06, −0.37].</p><p class="src"><code>sleep.py analyse</code> (CinC) · results/sleep_cinc_stage.json</p></div></div></article>
+
+<article class="claim" data-s="rep" id="D5"><div class="ch"><span class="cid">D5</span><h3>Window-cap sweep: best about 1–2 min</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Best ≈ 1–2 min; &gt; 2 min weakens contrasts; long caps drop DS/REM subjects.</p><p class="src">LEDGER D5 · SN</p></div>
+<div><div class="lab">Now</div><p>Sleep-EDF LS−DS gain by cap: 60 s +1.63, 90 s +1.43, 180 s +0.15, 300 s +0.31, uncapped −0.18. Longer windows straddle stage bouts. No CIs on the sweep.</p><p class="src">results/sleep_sleepedf.json</p></div></div></article>
+
+<article class="claim" data-s="nd" id="D6"><div class="ch"><span class="cid">D6</span><h3>Stage-matched vs rotation null</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Thresholds nearly identical; atds_tol1 null p95 = 0 % (not a calibrated test).</p><p class="src">LEDGER D6 · SN</p></div>
+<div><div class="lab">Now</div><p>Null size and stage purity not reported (E13 open).</p><p class="src">REPORT §5</p></div></div></article>
+
+<article class="claim" data-s="nd" id="D7"><div class="ch"><span class="cid">D7</span><h3>Stage classification (leave-one-subject-out)</h3><span class="status s-nd">not done</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>.71 / .72, .69 / .72, .75 / .79, .53 / .72.</p><p class="src">LEDGER D7 · SN</p></div>
+<div><div class="lab">Now</div><p>Computed but not compared: published 0.754, aTDS limit 0.788, no limit 0.833 come from different subject sets (n 56 / 46 / 36).</p><p class="src">REPORT §5</p></div></div></article>
+
+<article class="claim" data-s="rep" id="D8"><div class="ch"><span class="cid">D8</span><h3>Age correlations</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>CinC DS links −0.51 / −0.44; Sleep-EDF LS −0.48 / −0.49; UCDDB none.</p><p class="src">LEDGER D8 · SN</p></div>
+<div><div class="lab">Now</div><p>CinC DS, n_links_sm: published −0.51 (n 112), aTDS with stage cap −0.44 (n 107). Sleep-EDF LS, mean TDS: −0.48 / −0.49 (n 78). UCDDB: no age correlation with p &lt; 0.05 in any stage or metric (n 25). Not summarised in REPORT.</p><p class="src"><code>sleep.py analyse</code> · results/sleep_*.json (correlations)</p></div></div></article>
+
+<article class="claim" data-s="own" id="D17"><div class="ch"><span class="cid">D17</span><h3>Bashan-2012 35-subject cohort</h3><span class="status s-own">not redone (owner decision)</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>H6 AUC 0.778 vs 0.736; H5 inconclusive; wake undefined in 25/35 at 300 s.</p><p class="src">LEDGER D17 · VS 92446ccf</p></div>
+<div><div class="lab">Now</div><p>Dropped by the owner on 2026-12-09 (private data).</p><p class="src">REPORT §6</p></div></div></article>
+
+<article class="claim" data-s="blk" id="D20"><div class="ch"><span class="cid">D20</span><h3>SHHS (NSRR)</h3><span class="status s-blk">blocked</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Never run (token / TLS / no university account).</p><p class="src">LEDGER D20 · SN; SHHS</p></div>
+<div><div class="lab">Now</div><p>NSRR access still blocked; not run.</p><p class="src">REPORT §6</p></div></div></article>
+</section>
+
+<section id="overall">
+<h2>Overall claims and the paper</h2>
+<p class="cmd">These claims are tested by all of the blocks above; no separate command.</p>
+
+<article class="claim" data-s="rev" id="F1"><div class="ch"><span class="cid">F1</span><h3>“TDS you can use on any system without knowing the right settings”</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Headline claim of the brief.</p><p class="src">LEDGER F1 · BRIEF 6773ab29, dec0d02f</p></div>
+<div><div class="lab">Now</div><p>Not a general improvement: aTDS helps only when the published window is too short, rescaled or xcorr do as well there, and it is equal or worse elsewhere (fields 0 better / 1 worse; physiology no significant gain except window-count artefacts in gait).</p><p class="src">REPORT Bottom line, §3–4</p></div></div></article>
+
+<article class="claim" data-s="part" id="F2"><div class="ch"><span class="cid">F2</span><h3>aTDS works for slow signals in long records; tolerance makes long windows safe</h3><span class="status s-part">partly reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Gain = enough independent samples per window; calibrated tolerance makes long windows safe; price = time resolution.</p><p class="src">LEDGER F2 · GT README</p></div>
+<div><div class="lab">Now</div><p>The window part holds (S1, S7, hydrology), but a rescaled window gives the same gain. Point FPR stays ≤ 0.05 (S2), yet on synthetic data the calibrated tolerance lowers AUC, and in sleep longer windows straddle stage bouts.</p><p class="src">REPORT §2, §5</p></div></div></article>
+
+<article class="claim" data-s="rep" id="F3"><div class="ch"><span class="cid">F3</span><h3>Sleep: aTDS not sharper; only the calibrated tolerance at 60 s sharpens</h3><span class="status s-rep">reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Verdict of the sleep-network requests.</p><p class="src">LEDGER F3 · SN 3ca21aa9</p></div>
+<div><div class="lab">Now</div><p>Confirmed: tolerance only at 60 s gives 7 of 9 significant gains, none worse; aTDS with the 120 s limit 1 better, 1 worse.</p><p class="src">results/verdict_sleep.csv</p></div></div></article>
+
+<article class="claim" data-s="rev" id="F4"><div class="ch"><span class="cid">F4</span><h3>Venue: network-physiology or physiological-measurement journal (~6/10)</h3><span class="status s-rev">reversed</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>About 6/10 (7 with a &gt; 1 Hz experiment); methods or software journal as alternatives.</p><p class="src">LEDGER F4 · PAPER 97b8ad43, 2956297d, 180d96ec</p></div>
+<div><div class="lab">Now</div><p>Not publishable as “aTDS improves TDS”; at most a methods / negative-results note. Reviewer scores 6/10, 4/10, 4/10, all major revision; originality judged low.</p><p class="src">REPORT Bottom line; REVIEWS.md</p></div></div></article>
+
+<article class="claim" data-s="part" id="F5"><div class="ch"><span class="cid">F5</span><h3>Citations named in the paper</h3><span class="status s-part">partly reproduced</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Bashan 2012, Bartsch 2015, Bartlett 1946, Bayley &amp; Hammersley 1946, Pimentel 2017, Goldberger 2000.</p><p class="src">LEDGER F5 · PAPER b83d6bd6, a96d7b4b</p></div>
+<div><div class="lab">Now</div><p>Five verified by DOI on Crossref (10.1038/ncomms1705, 10.1371/journal.pone.0142143, 10.2307/2983611, 10.1109/tbme.2016.2613124, 10.1161/01.cir.101.23.e215). Bayley &amp; Hammersley 1946 is not in the verified list.</p><p class="src">REFERENCES.md</p></div></div></article>
+
+<article class="claim" data-s="res" id="F6"><div class="ch"><span class="cid">F6</span><h3>Lin et al. 2020 never fetched</h3><span class="status s-res">resolved</span></div>
+<div class="cg"><div><div class="lab">Then</div><p>Never fetched or cited (blocked).</p><p class="src">LEDGER F6 · VS 260ff35f</p></div>
+<div><div class="lab">Now</div><p>Verified on Crossref: 10.1038/s42003-020-0878-4, Communications Biology.</p><p class="src">REFERENCES.md</p></div></div></article>
+</section>
+
+<section id="objections">
+<h2>Reviewer objections E1–E15: where they stand</h2>
+<p class="cmd">Three blind reviews of this round (statistician 6/10, physiologist 4/10, signal processing 4/10; all major revision). Consensus: honest and mostly correct negative conclusions, but some nulls unfit, the tolerance over-credited, several contrasts artefacts, and the decisive time-varying test missing (now S12). Source: REVIEWS.md.</p>
+<div class="tw"><table class="stack"><thead><tr><th>E</th><th>Objection</th><th>Status now</th></tr></thead><tbody>
+<tr><td data-l="E">E1</td><td data-l="Objection">Straw-man baseline</td><td data-l="Status">Partly resolved: published now in seconds; rescaled and xcorr baselines included. Published still degenerate where windows ≤ 4 (gait).</td></tr>
+<tr><td data-l="E">E2</td><td data-l="Objection">Rescaled matches aTDS</td><td data-l="Status">Confirmed: rescaled ≈ aTDS in S1, S3, S7–S9, sleep (win_only). It uses aTDS's own B, not an independent estimate.</td></tr>
+<tr><td data-l="E">E3</td><td data-l="Objection">Wide tolerances</td><td data-l="Status">Open; now reported in physical units.</td></tr>
+<tr><td data-l="E">E4</td><td data-l="Objection">Rotation null weak</td><td data-l="Status">Partly: IAAFT and cross-subject nulls added; protocol-locked data remain a problem.</td></tr>
+<tr><td data-l="E">E5</td><td data-l="Objection">Originality</td><td data-l="Status">Low.</td></tr>
+<tr><td data-l="E">E6</td><td data-l="Objection">Chance stability is not a significance level</td><td data-l="Status">Resolved: per-pair surrogate p for every method.</td></tr>
+<tr><td data-l="E">E7</td><td data-l="Objection">No CIs</td><td data-l="Status">Resolved (except the cap sweep).</td></tr>
+<tr><td data-l="E">E8</td><td data-l="Objection">n_eff = 30 untested</td><td data-l="Status">Open.</td></tr>
+<tr><td data-l="E">E9</td><td data-l="Objection">No gain on 1 Hz sleep</td><td data-l="Status">Field limit gives a gain on Sleep-EDF; tolerance alone gives as much. Replicated in the sleep section.</td></tr>
+<tr><td data-l="E">E10</td><td data-l="Objection">Matched FPR; reference delays</td><td data-l="Status">Partly: independent references where they exist; no matched-FPR ROC.</td></tr>
+<tr><td data-l="E">E11</td><td data-l="Objection">Train/test separation</td><td data-l="Status">Partly: cohort-mode parameters are outcome-blind; the LOSO comparison was dropped.</td></tr>
+<tr><td data-l="E">E12</td><td data-l="Objection">Cluster SE</td><td data-l="Status">Resolved.</td></tr>
+<tr><td data-l="E">E13</td><td data-l="Objection">Stage purity, null size</td><td data-l="Status">Open.</td></tr>
+<tr><td data-l="E">E14</td><td data-l="Objection">Time-varying delay test</td><td data-l="Status">New S12; result below.</td></tr>
+<tr><td data-l="E">E15</td><td data-l="Objection">Market paper</td><td data-l="Status">Not applicable to aTDS.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="s12">
+<h2>S12: the decisive test finds nothing TDS adds over sliding-window cross-correlation</h2>
+<p class="cmd">Command: <code>python experiments/atds_review/synthetic_s12.py --jobs 2</code> · results/S12_timevarying.csv, S12_timevarying_reps.csv. Added after review and pre-registered before running (SPEC v1.4). Common max lag 40 and common hit tolerance ±2 for every method.</p>
+<div class="col">
+<p>The test: a known delay that steps, ramps or switches on and off. TDS's per-window delay is, by construction, the windowed cross-correlation peak, so the question is whether the stability label adds anything.</p>
+<ul>
+<li><b>Tracking a changing delay.</b> A 5-window running median of windowed xcorr beats TDS's per-window delay in all 18 scenario × coupling × variant cells (Holm p = 0.006 each). Step at c = 0.6: aTDS 0.963 vs median-filtered xcorr 0.997 of windows within ±2.</li>
+<li><b>Stable windows only.</b> TDS is accurate where it calls a window stable (rescaled 0.999 at c = 0.6), but covers only 0.89 of windows.</li>
+<li><b>Intermittent coupling.</b> Coupled vs uncoupled windows: AUC 0.50–0.86 with the stability label, 0.52–0.95 with windowed |r|; |r| better in all 6 tests (Holm p = 0.002).</li>
+</ul>
+</div>
+<div class="verdict col"><p><b>Answer to E14:</b> on this test, TDS adds no detectable value over sliding-window cross-correlation.</p></div>
+<h3>Still not done</h3>
+<p class="col note">SHHS (NSRR access) and market data blocked. Bashan cohort, Charité apnea and Garmin dropped by the owner. Not run: rate-matched controls, all-pairs cross controls, IAAFT size on nonlinear generators, n_eff sweep (E8), limit sweeps outside sleep, xcorr with a variant-independent lag in S1–S11 (done in S12 only). A pyTDS issue was reported and not fixed: windows containing NaN get τ ≈ −max_lag and are labelled stable; the experiments guard against it with <code>check_finite</code>.</p>
+</section>
+</main>
+<script>
+{
+  const S = [["rep", "reproduced", "--good"], ["part", "partly reproduced", "--mid"], ["rev", "reversed", "--bad"], ["nrep", "not reproduced", "--warn"],
+    ["nd", "not done", "--grey"], ["own", "not redone (owner)", "--grey"], ["blk", "blocked", "--grey"], ["res", "resolved", "--good"]];
+  const all = document.querySelectorAll("article.claim[data-s]");
+  const n = {}; all.forEach(a => { n[a.dataset.s] = (n[a.dataset.s] || 0) + 1; });
+  const max = Math.max(1, ...Object.values(n));
+  document.getElementById("ntotal").textContent = all.length;
+  document.getElementById("tally").innerHTML = S.filter(s => n[s[0]]).map(([k, label, c]) =>
+    `<div class="trow"><span>${label}</span><span class="bar"><i style="--c:var(${c});width:${(n[k] / max * 100).toFixed(1)}%"></i></span><b>${n[k]}</b></div>`).join("");
+}
+</script>
+</body>
+</html>
