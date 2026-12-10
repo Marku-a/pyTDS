@@ -173,6 +173,17 @@ Bold = Holm p < 0.05.
 - The LOSO stage-classification accuracies (published 0.754, atds_limit 0.788, nolimit 0.833) come from different subject sets (n 56/46/36) and are not compared.
 - Not done: link-level drivers, stage purity, null size (E13).
 
+**Apnea within sleep (CinC 2018 apnea cohort, 157 subjects; UCDDB 25).** Effect of an event on stage-matched
+link counts, events vs event-free LS windows (paired dz, 95 % CI):
+- CinC: published 0.97 [0.84, 1.16], aTDS stage cap 1.31 [1.18, 1.48], aTDS 120 s limit 1.28 [1.15, 1.44], calibrated tolerance only 1.19 [1.05, 1.35].
+- UCDDB: published 0.88 [0.68, 1.50], aTDS stage cap 1.76 [1.37, 2.60], aTDS 120 s limit 1.51 [1.17, 2.86].
+
+These are larger with aTDS, but events drive every signal at once (shared response). No shared-drive control was run, so this is not evidence of coupling (G5 open).
+
+AHI vs REM link count, CinC: published ρ −0.15 [−0.31, 0.03]; aTDS 120 s ρ −0.30 [−0.45, −0.14].
+
+On the CinC apnea cohort LS−DS: published dz 4.68; aTDS 120 s +1.20; calibrated tolerance only +0.93. This cohort is not part of the pre-registered H4 family.
+
 ## 6. Blocked / not done
 
 - SHHS (NSRR access) and market data (Yahoo/Stooq blocked): not run.
@@ -212,6 +223,8 @@ Bold = Holm p < 0.05.
 | Sleep-EDF LS−DS dz 3.57/4.60; pub_caltol +1.63 | RONNY 2997f2cc (D1) | 3.57/4.60; +1.63 (Holm 0.013) | reproduced exactly |
 | UCDDB LS−DS 3.57/4.86 (+1.29) | RONNY (D3) | 3.57/4.86 (+1.29, Holm 0.42) | reproduced; n.s. |
 | CinC LS−DS 3.19/2.51 (−0.68) | RONNY (D4) | 3.19/2.51 (−0.68, Holm 0.01) | reproduced |
+| Apnea events vs clean LS windows dz, CinC 0.97/1.31; UCDDB 0.88/1.73 | RONNY; SHHS 808c8310 (D9) | CinC 0.97/1.31 (limit 1.28); UCDDB 0.88/1.76 (limit 1.51); no shared-drive control | reproduced; interpretation open |
+| AHI vs REM, CinC −0.26/−0.36 (mean TDS) | RONNY (D10) | links: ρ −0.15 / −0.30 (aTDS 120 s) | direction reproduced (different metric) |
 | Cap sweep: best ≈ 1–2 min | RONNY (D5) | 60–90 s best on Sleep-EDF | reproduced |
 | RONNY verdict: only the calibrated tolerance at 60 s sharpens | RONNY 3ca21aa9 (F3) | 7/9 significant gains | **confirmed** |
 | Bashan cohort, Charité, Garmin (D17–D19) | VS sessions | not redone (owner decision) | — |
