@@ -331,11 +331,11 @@ Results:
 
 | Test | TDS Score | Result |
 |------|-----------|--------|
-| Coupled Rulkov (g=0.12, delay=16) | ~18% | Stable coupling detected at correct lag |
-| Uncoupled Rulkov (g=0) | ~2.5% | Below threshold — no significant coupling |
+| Coupled Rulkov (g=0.12, delay=16) | ~5.1% | More than 2× the uncoupled pair: coupling detected |
+| Uncoupled Rulkov (g=0) | ~1.5% | Below the coupled pair — no significant coupling |
 | White noise | 0.0% | Exactly zero — true null |
 
-The detected lag matches the true delay of 16 samples.
+Scores are for the default centred stability rule (pyTDS ≥ 0.3.0). With `stability_anchor="any"` (the 0.2.x default) they were about 18.6 %, 2.5 % and 0 %. The detected lag (18) is within 3 samples of the true delay of 16.
 
 ---
 

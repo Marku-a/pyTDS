@@ -169,7 +169,10 @@ def run_validation():
     print("  VALIDATION SUMMARY")
     print("-" * 55)
     # Bidirectional coupling: either oscillator can lead → check |lag| ~ tau_true
-    coupled_pass  = score_c > 10.0
+    # The default centred stability rule (Bartsch/TDS.m, pyTDS >= 0.3.0) gives
+    # lower scores than the old "any" rule (coupled ~5 % instead of ~18 %), so
+    # the coupled pair must beat the uncoupled pair by 2x instead of a fixed 10 %.
+    coupled_pass  = score_c > 2.0 * score_r
     rulkov_unc_pass = score_r < 10.0   # below surrogate threshold (~7%)
     noise_pass    = score_n == 0.0
     delay_pass    = (
@@ -177,7 +180,7 @@ def run_validation():
         and abs(abs(detected_delay) - tau_true) <= 3
     )
 
-    print(f"  Coupled TDS > 10%            : {'PASS' if coupled_pass else 'FAIL'}  ({score_c:.1f}%)")
+    print(f"  Coupled TDS > 2x uncoupled   : {'PASS' if coupled_pass else 'FAIL'}  ({score_c:.1f}%)")
     print(f"  Uncoupled Rulkov TDS < 10%   : {'PASS' if rulkov_unc_pass else 'FAIL'}  ({score_r:.1f}%)")
     print(f"  White noise TDS = 0%         : {'PASS' if noise_pass else 'FAIL'}  ({score_n:.1f}%)")
     print(f"  |Detected lag| near {tau_true}   : {'PASS' if delay_pass else 'FAIL'}  ({detected_delay})")
