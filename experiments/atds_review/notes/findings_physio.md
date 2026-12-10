@@ -34,3 +34,12 @@ Same pattern on BIDMC (AUC 0.500) and gait (scores ~84% in both groups). This is
 pyTDS or aTDS; the pre-registered analysis is kept unchanged and win_only is reported as "not interpretable" for these datasets.
 Consequence: on beat-level data the component attribution "window vs tolerance" cannot be made from win_only; use `rescaled`
 (aTDS window + tolerance max(1, L/60)) instead, which behaves like full aTDS (CEBS 0.976, BIDMC 0.970).
+
+## Verdict rule applied (verdict.py → results/verdict_physio.csv), 2026-12-10
+Literal pre-registered rule (H1 = Wilson upper bound of cross-subject FPR ≤ 0.075): every dataset except gait_heeltoe fails H1.
+This mostly reflects **sample size**, not false positives. With n = 10–66 cross pairs, even 0 false positives gives a Wilson upper bound of 0.06–0.28 (prcp: 0/10 → 0.278).
+The literal verdict is reported as pre-registered. A **post-hoc** reading (H1 = point FPR ≤ 0.05, labelled post hoc) gives:
+- Significant Holm-corrected gain over published: only gait (ΔAUC +0.47/+0.48). Published there has only 3 windows per record and is degenerate.
+  gait_lr then counts as "works" (within 0.02 of xcorr). gait_heeltoe counts as "improves TDS but xcorr does as well" (−0.024).
+- Treadmill: aTDS significantly *worse* than published (−0.092, Holm p 0.025) and FPR 0.127.
+- All other datasets: no significant gain (BIDMC, CEBS, PTT: small losses whose CIs exclude 0 before correction; apnea nolimit +0.073, Holm p 0.245).
