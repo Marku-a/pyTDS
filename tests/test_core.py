@@ -251,7 +251,7 @@ def test_tds_threads_stability_anchor():
     )
 
 
-# ── Benchmark: centred rule on Ronny's data ───────────────────────────────────
+# ── Benchmark: default and centred rules on Ronny's data ─────────────────────
 
 def load_ronny_data():
     """Load data-delta.txt and data-sigma.txt from the data/ folder."""
