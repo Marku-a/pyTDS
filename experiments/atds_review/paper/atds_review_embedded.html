@@ -74,8 +74,10 @@ sleep networks, the null-calibrated tolerance alone, at the published
 60 s window, sharpened stage contrasts in 7 of 9 Holm-corrected tests;
 aTDS with a 120 s limit improved 1 of 9 and lost 1. With a time-varying
 delay, sliding-window cross-correlation followed by a 5-window median
-filter beat every TDS variant in 18 of 18 cells. We report this as a
-methods and negative-results note; its originality is low.</p>
+filter beat every TDS variant in 18 of 18 cells. In a common-driver
+network, every TDS variant rejected indirect links that whole-record
+cross-correlation reported. We report this as a methods and
+negative-results note; its originality is low.</p>
 </div>
 </header>
 <h1 data-number="1" id="sec:intro"><span
@@ -547,8 +549,22 @@ aTDS scores 71.5–73.7 %.</p>
 class="header-section-number">3.1.0.7</span> MATLAB benchmark (S6).</h4>
 <p>pyTDS gives 43.531 % with anchor “end” (MATLAB: 43.6 %) and 58.07 %
 with anchor “any”.</p>
-<h4 data-number="3.1.0.8" id="other-signal-classes-s7s9-s11."><span
-class="header-section-number">3.1.0.8</span> Other signal classes
+<h4 data-number="3.1.0.8" id="networks-with-a-common-driver-s10."><span
+class="header-section-number">3.1.0.8</span> Networks with a common
+driver (S10).</h4>
+<p>In six-node networks (10 repetitions, Benjamini–Hochberg over the 15
+pairs of each network), disjoint coupled pairs were found in 10/30 cases
+by published TDS, 29/30 by aTDS, 30/30 by <code>rescaled</code> and
+30/30 by <code>xcorr</code>. With a common driver, whole-record
+<code>xcorr</code> reported all 10 indirect links (false-discovery
+proportion 0.40) and 2 false links in uncoupled networks, whereas no TDS
+variant reported an indirect link; aTDS found 14/20 true links and
+<code>rescaled</code> 20/20 (FDP 0.03). This is the one test in which
+windowed TDS beats whole-record cross-correlation; the rescaled window
+does at least as well as aTDS, and sliding-window cross-correlation was
+not tested on networks.</p>
+<h4 data-number="3.1.0.9" id="other-signal-classes-s7s9-s11."><span
+class="header-section-number">3.1.0.9</span> Other signal classes
 (S7–S9, S11).</h4>
 <p>aTDS beats published only when the window must grow: fractional
 Gaussian noise with
@@ -1339,9 +1355,8 @@ used <code>atds_nolimit</code>’s maximum lag; a variant-independent lag
 was used only in S12. No matched-FPR ROC was computed (E10).</p></li>
 <li><p><em>Missing data and experiments.</em> SHHS (access) and market
 data (blocked hosts) were not run; a private sleep cohort, an apnea
-cohort and wearable running data were dropped by the repository owner. A
-network experiment with a common driver (S10) was pre-registered in v1.3
-but has no reported result here.</p></li>
+cohort and wearable running data were dropped by the repository
+owner.</p></li>
 <li><p><em>Software issue.</em> In pyTDS, windows containing NaN get
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>≈</mo><mo>−</mo><msub><mi>τ</mi><mo>max</mo></msub></mrow><annotation encoding="application/x-tex">\tau\approx-\tau_{\max}</annotation></semantics></math>
 and are labelled stable. This is reported and not fixed; the experiments

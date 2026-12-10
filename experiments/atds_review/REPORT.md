@@ -19,6 +19,9 @@ and loses in 1. The component that holds up in sleep is the **null-calibrated to
 published 60 s window: 7 of 9 tests improve**. On synthetic data the same tolerance lowers AUC, so its value
 is setting-specific.
 
+One positive exception: in a common-driver network (S10), every TDS variant rejects the indirect links, while
+whole-record cross-correlation reports all of them (FDP 0.40). The rescaled window does as well as aTDS there.
+
 The decisive test of whether windowed TDS adds anything over simpler estimators gives a negative answer
 (S12, time-varying delay). Sliding-window cross-correlation with a 5-window median filter tracks a changing
 delay better than every TDS variant in 18 of 18 cells. Windowed |r| detects intermittent coupling better than
@@ -34,7 +37,7 @@ whole-record and sliding-window cross-correlation match or beat TDS on every kno
 | Block | Data | Command | Result files |
 |---|---|---|---|
 | Synthetic S1–S6 | AR slow-down, null AR(φ), Rulkov maps, delay switch, δ–σ EEG pair resampled, MATLAB benchmark (data/) | `python experiments/atds_review/synthetic.py --jobs 4 [--only Sx]` | results/S1–S6_*.csv |
-| Synthetic S7–S11 | fGn long memory, shared rhythm, mixed time scales, changing memory | `python experiments/atds_review/synthetic_extra.py --jobs 2/4 [--only Sx]` | results/S7–S11_*.csv |
+| Synthetic S7–S11 | fGn long memory, shared rhythm, mixed time scales, common-driver network (S10), changing memory | `python experiments/atds_review/synthetic_extra.py --jobs 2/4 [--only Sx]` | results/S7–S11_*.csv |
 | Synthetic S12 | time-varying delay (step, ramp, intermittent), TDS vs sliding-window xcorr (SPEC v1.4, added after review, before running) | `python experiments/atds_review/synthetic_s12.py --jobs 2` | results/S12_timevarying*.csv |
 | Fields | 8 non-physiological systems (hydrology hourly/daily, electricity–temperature, Beijing air, Jena weather, ENSO–temperature, Box–Jenkins gas furnace, WTI–gasoline) | `python experiments/atds_review/fields.py --jobs 4` | results/fields.csv |
 | Physiology P2–P5 | Fantasia, CEBS, PTT-PPG, treadmill CPET | `python experiments/atds_review/physio.py --datasets fantasia,cebs,ptt,treadmill --jobs 4` | results/physio_{fantasia,cebs,ptt,treadmill}_* |
@@ -99,6 +102,10 @@ whole-record and sliding-window cross-correlation match or beat TDS on every kno
   - aTDS without the limit hits the 10 % record cap (L = 2324 s at 0.5 Hz, about 1760–1790 s at 1–4 Hz). It scores 83.3–87.9 %, at or near the (n − 4)/n ceiling of 29/33 windows, so the contrast is largely a window-count artefact. Its null 95th percentile is 8.3–12.5 %.
   - With the 120 s limit, aTDS scores 71.5–73.7 %.
 - **Benchmark (S6):** 43.531 % with anchor "end" (MATLAB 43.6 %); 58.07 % with "any".
+- **Networks (S10; 6-node networks, 10 reps, BH over the 15 pairs per network):**
+  - Disjoint coupled pairs: true links found 10/30 published, 29/30 aTDS, 30/30 rescaled, 30/30 xcorr; tol_only 4/30.
+  - Common driver (10 indirect pairs per design): xcorr reports all 10 indirect links (FDP 0.40) and 2 false links in uncoupled networks. Every TDS variant reports 0 indirect links; aTDS finds 14/20 true links and rescaled 20/20 (FDP 0.03).
+  - **This is the one test where windowed TDS beats whole-record xcorr: it rejects common-driver links.** The rescaled window does at least as well as aTDS, and sliding-window xcorr was not tested here.
 - **S7–S9, S11:** aTDS beats published only when the window must grow: fGn H = 0.9 0.89 vs 0.43; rhythm d = 8 0.93 vs 0.47; slow pair 0.77 vs 0.62. rescaled matches aTDS, and xcorr ≥ 0.98 everywhere. At rhythm d = 30, xcorr and the aTDS variants mislocate the delay because their max lag (20) is below 30; rescaled (lag 157) finds 30 in 23 % of runs.
 
 ## 3. Non-physiological fields (H6, descriptive)
@@ -206,6 +213,7 @@ On the CinC apnea cohort LS−DS: published dz 4.68; aTDS 120 s +1.20; calibrate
 | Slow-down AUC fixed vs aTDS, r = 4/8/16 | 0.60/0.349/0.443 vs 0.97/0.914/0.786 (LEDGER B1; WIN cd39491d) | 0.63/0.57/0.54 vs 0.93/0.82/0.79 (S1) | direction reproduced; rescaled = aTDS (E2) |
 | False alarms > 5 % in 7 cases | BRIEF d6f216ae (B9) | point FPR ≤ 0.05 in all TDS cells except one (0.07) (S2) | not reproduced |
 | Rulkov: only aTDS detects d = 32 | WIN; VS b0dfafa9 (B7) | aTDS 0.99, but rescaled, win_only and xcorr also detect it; aTDS worse at d = 8 | partly reproduced; "only aTDS" false |
+| 8-signal network: fixed hit .60, v2 1.000; indirect link (B6, B8) | WIN; BRIEF 381f0c49 | S10: true links 10/30 published, 29/30 aTDS, 30/30 rescaled; 0 indirect links for TDS vs 10/10 for xcorr | reproduced; rescaled ≥ aTDS |
 | On/off coupling balanced acc. 0.533 → 0.902 | WIN; BRIEF 2d584ba6 (B5) | S4 0.51 → 0.62; S12: windowed xcorr beats TDS | not reproduced |
 | Sampling-rate sweep fixed 75/58/41/27 %, aTDS 100 % | VS bwyfoc (B12; defaults in samples) | published in seconds 55/44/41/41 %; aTDS 83–88 % at the window ceiling | old collapse was a units artefact |
 | Rain→river hourly fixed 1.2 %, aTDS 82 % at −10 h | WIN f93fcb45 (C1) | published 0.41 % (10 h, n.s.); aTDS 52 % (10 h, p 0.01, ±134 h) | direction reproduced; gain is from the window |

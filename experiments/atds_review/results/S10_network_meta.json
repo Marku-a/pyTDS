@@ -1,0 +1,56 @@
+{
+  "git_head": "bfd1b694f28f8152151713d50d4bef8e4df0e145",
+  "command": "/usr/local/bin/python experiments/atds_review/synthetic_extra.py --jobs 4 --only S10",
+  "wall_time_s": 161.7,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S10",
+  "smoke": false,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "atds_nolimit",
+    "rescaled",
+    "tol_only",
+    "xcorr"
+  ],
+  "reps": 10,
+  "T": 10000,
+  "K": 199,
+  "q": 0.05,
+  "designs": {
+    "a_disjoint": [
+      [
+        0,
+        1,
+        5
+      ],
+      [
+        2,
+        3,
+        10
+      ],
+      [
+        4,
+        5,
+        20
+      ]
+    ],
+    "b_common_driver": [
+      [
+        0,
+        1,
+        10
+      ],
+      [
+        0,
+        2,
+        20
+      ]
+    ]
+  },
+  "cal_realisations": 10,
+  "note": "BH over the 15 pairs of a network per variant; link = undirected pair (i<j, test x=i, y=j); FDP counts every reported non-true pair (incl. indirect); delay hit = |lag+d|<=2; min p with K=199 is 0.005, so BH needs >=2 links at the minimum p to report anything",
+  "seeds": "stable_seed(S10,design,coupled,rep); nulls stable_seed(S10null,design,coupled,rep,i,j); calibration stable_seed(S10cal,design,i)"
+}
