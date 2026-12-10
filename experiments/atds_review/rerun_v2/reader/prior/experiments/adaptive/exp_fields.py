@@ -118,6 +118,11 @@ def d_hrrsp():
                      "cubic-interpolated to 4 Hz, RSP low-passed and decimated to 4 Hz), z-scored; s1=HR, s2=RSP.")
 
 
+LIMITS_S = {"gas_furnace": None, "climate_nino34_gistemp": None, "hydrology_hourly": 91 * DAY,
+            "hydrology_daily": 91 * DAY, "energy_vic_summer": 91 * DAY, "beijing_pm25": 91 * DAY,
+            "jena_T_rh": 91 * DAY, "gasoline_weekly_diff": None, "sleep_eeg_delta_sigma": 120.0,
+            "neurokit_hr_rsp": 300.0}
+
 DATASETS = [
     ("gas_furnace", d_furnace), ("climate_nino34_gistemp", d_climate), ("hydrology_hourly", d_hydro_hourly),
     ("hydrology_daily", d_hydro_daily), ("energy_vic_summer", d_energy), ("beijing_pm25", d_beijing),
@@ -260,10 +265,13 @@ def main():
         d["s1"], d["s2"] = s1, s2
         n = len(s1)
         variants = {"fixed_default": (TDSParams(), {})}
-        variants["adaptive"] = adaptive_params([s1, s2], window_rule="bartlett", tolerance="calibrated")
-        if d.get("eeg"):
+        # rerun_v2: aTDS = master via shim; field window limit (seconds) per dataset (LIMITS_S below)
+        fs_ = 1.0 / d["dt"]
+        variants["adaptive"] = adaptive_params([s1, s2], window_rule="bartlett", tolerance="calibrated",
+                                               limit_s=None if d.get("eeg") else LIMITS_S.get(name), fs=fs_)
+        if d.get("eeg"):  # old 5-min cap variant -> 120 s sleep limit, same variant name the page expects
             variants["adaptive_cap5min"] = adaptive_params([s1, s2], window_rule="bartlett", tolerance="calibrated",
-                                                           max_window=300)
+                                                           limit_s=LIMITS_S[name], fs=fs_)
         entry = {"n": n, "sampling_interval_s": d["dt"], "leader": d["names"][0], "follower": d["names"][1],
                  "expected": {"kind": d["expected"][0], "value_samples": d["expected"][1]},
                  "preprocessing": d["prep"], "variants": {}}

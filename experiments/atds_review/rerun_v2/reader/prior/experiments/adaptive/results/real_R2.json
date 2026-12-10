@@ -61,17 +61,17 @@
      "info": {
       "T": 30000,
       "tau_c": [
-       2.713998226180653,
-       11.603041858538841
+       2.713998226175463,
+       11.603041858541582
       ],
       "periods": [
        null,
        70
       ],
-      "tau_sys": 11.603041858538841,
+      "tau_sys": 11.603041858541582,
       "bartlett": [
-       3.4232864802017824,
-       14.986462119699482
+       3.423286480193199,
+       14.986462119702642
       ],
       "window_rule": "decorr",
       "window": 116,
@@ -104,17 +104,17 @@
      "info": {
       "T": 30000,
       "tau_c": [
-       2.713998226180653,
-       11.603041858538841
+       2.713998226175463,
+       11.603041858541582
       ],
       "periods": [
        null,
        70
       ],
-      "tau_sys": 11.603041858538841,
+      "tau_sys": 11.603041858541582,
       "bartlett": [
-       3.4232864802017824,
-       14.986462119699482
+       3.423286480193199,
+       14.986462119702642
       ],
       "window_rule": "decorr",
       "window": 116,
@@ -152,17 +152,17 @@
      "info": {
       "T": 30000,
       "tau_c": [
-       2.713998226180653,
-       11.603041858538841
+       2.713998226175463,
+       11.603041858541582
       ],
       "periods": [
        null,
        70
       ],
-      "tau_sys": 11.603041858538841,
+      "tau_sys": 11.603041858541582,
       "bartlett": [
-       3.4232864802017824,
-       14.986462119699482
+       3.423286480193199,
+       14.986462119702642
       ],
       "window_rule": "bartlett",
       "window": 450,
@@ -193,27 +193,48 @@
      "max_lag": 35,
      "tolerance": 1,
      "info": {
+      "n_systems": 1,
+      "median_length": 30000.0,
+      "bartlett_per_system_max": [
+       14.986462119702642
+      ],
+      "bartlett_system": 14.986462119702642,
+      "bartlett_within_bouts": false,
+      "window_uncapped": 450,
+      "window": 450,
+      "step": 225,
+      "max_lag": 35,
+      "lag_capped_by_rhythm": true,
+      "window_floor": 61,
+      "window_ceiling": 3000,
+      "window_clipped": false,
+      "window_capped": false,
+      "null_by_tolerance": {
+       "0": {
+        "mean": 0.15151515151515152,
+        "upper": 0.4545454545454546
+       },
+       "1": {
+        "mean": 1.6666666666666667,
+        "upper": 2.570425618277971
+       },
+       "2": {
+        "mean": 6.25,
+        "upper": 7.923810267029694
+       }
+      },
+      "calibration_failed": false,
+      "tolerance": 1,
       "T": 30000,
-      "tau_c": [
-       2.713998226180653,
-       11.603041858538841
+      "bartlett": [
+       3.423286480193199,
+       14.986462119702642
       ],
       "periods": [
        null,
        70
       ],
-      "tau_sys": 11.603041858538841,
-      "bartlett": [
-       3.4232864802017824,
-       14.986462119699482
-      ],
       "window_rule": "bartlett",
-      "window": 450,
-      "step": 225,
-      "max_lag": 35,
-      "window_clipped": false,
-      "tolerance": 1,
-      "calibration_failed": false,
       "null_score_by_tolerance": {
        "0": 0.15151515151515152,
        "1": 1.6666666666666667,
@@ -273,17 +294,17 @@
      "info": {
       "T": 15000,
       "tau_c": [
-       1.463103977157559,
-       5.799588819874119
+       1.4631039771542214,
+       5.799588819875497
       ],
       "periods": [
        null,
        35
       ],
-      "tau_sys": 5.799588819874119,
+      "tau_sys": 5.799588819875497,
       "bartlett": [
-       1.7126310659362247,
-       7.492901818014138
+       1.712631065931952,
+       7.492901818015711
       ],
       "window_rule": "decorr",
       "window": 58,
@@ -316,17 +337,17 @@
      "info": {
       "T": 15000,
       "tau_c": [
-       1.463103977157559,
-       5.799588819874119
+       1.4631039771542214,
+       5.799588819875497
       ],
       "periods": [
        null,
        35
       ],
-      "tau_sys": 5.799588819874119,
+      "tau_sys": 5.799588819875497,
       "bartlett": [
-       1.7126310659362247,
-       7.492901818014138
+       1.712631065931952,
+       7.492901818015711
       ],
       "window_rule": "decorr",
       "window": 58,
@@ -364,17 +385,17 @@
      "info": {
       "T": 15000,
       "tau_c": [
-       1.463103977157559,
-       5.799588819874119
+       1.4631039771542214,
+       5.799588819875497
       ],
       "periods": [
        null,
        35
       ],
-      "tau_sys": 5.799588819874119,
+      "tau_sys": 5.799588819875497,
       "bartlett": [
-       1.7126310659362247,
-       7.492901818014138
+       1.712631065931952,
+       7.492901818015711
       ],
       "window_rule": "bartlett",
       "window": 225,
@@ -405,27 +426,44 @@
      "max_lag": 17,
      "tolerance": 0,
      "info": {
+      "n_systems": 1,
+      "median_length": 15000.0,
+      "bartlett_per_system_max": [
+       7.492901818015711
+      ],
+      "bartlett_system": 7.492901818015711,
+      "bartlett_within_bouts": false,
+      "window_uncapped": 225,
+      "window": 225,
+      "step": 112,
+      "max_lag": 17,
+      "lag_capped_by_rhythm": true,
+      "window_floor": 61,
+      "window_ceiling": 1500,
+      "window_clipped": false,
+      "window_capped": false,
+      "null_by_tolerance": {
+       "0": {
+        "mean": 0.6818181818181819,
+        "upper": 1.3218169131493878
+       },
+       "1": {
+        "mean": 10.530303030303031,
+        "upper": 13.481626264028211
+       }
+      },
+      "calibration_failed": false,
+      "tolerance": 0,
       "T": 15000,
-      "tau_c": [
-       1.463103977157559,
-       5.799588819874119
+      "bartlett": [
+       1.712631065931952,
+       7.492901818015711
       ],
       "periods": [
        null,
        35
       ],
-      "tau_sys": 5.799588819874119,
-      "bartlett": [
-       1.7126310659362247,
-       7.492901818014138
-      ],
       "window_rule": "bartlett",
-      "window": 225,
-      "step": 112,
-      "max_lag": 17,
-      "window_clipped": false,
-      "tolerance": 0,
-      "calibration_failed": false,
       "null_score_by_tolerance": {
        "0": 0.6818181818181819,
        "1": 10.530303030303031
@@ -484,17 +522,17 @@
      "info": {
       "T": 7500,
       "tau_c": [
-       0.88566959951144,
-       2.897348600832374
+       0.8856695995089717,
+       2.897348600833083
       ],
       "periods": [
        null,
        17
       ],
-      "tau_sys": 2.897348600832374,
+      "tau_sys": 2.897348600833083,
       "bartlett": [
-       1.1639118920474867,
-       3.7475858943586893
+       1.163911892045209,
+       3.7475858943594513
       ],
       "window_rule": "decorr",
       "window": 29,
@@ -527,17 +565,17 @@
      "info": {
       "T": 7500,
       "tau_c": [
-       0.88566959951144,
-       2.897348600832374
+       0.8856695995089717,
+       2.897348600833083
       ],
       "periods": [
        null,
        17
       ],
-      "tau_sys": 2.897348600832374,
+      "tau_sys": 2.897348600833083,
       "bartlett": [
-       1.1639118920474867,
-       3.7475858943586893
+       1.163911892045209,
+       3.7475858943594513
       ],
       "window_rule": "decorr",
       "window": 29,
@@ -574,17 +612,17 @@
      "info": {
       "T": 7500,
       "tau_c": [
-       0.88566959951144,
-       2.897348600832374
+       0.8856695995089717,
+       2.897348600833083
       ],
       "periods": [
        null,
        17
       ],
-      "tau_sys": 2.897348600832374,
+      "tau_sys": 2.897348600833083,
       "bartlett": [
-       1.1639118920474867,
-       3.7475858943586893
+       1.163911892045209,
+       3.7475858943594513
       ],
       "window_rule": "bartlett",
       "window": 112,
@@ -615,30 +653,42 @@
      "max_lag": 8,
      "tolerance": 0,
      "info": {
+      "n_systems": 1,
+      "median_length": 7500.0,
+      "bartlett_per_system_max": [
+       3.7475858943594513
+      ],
+      "bartlett_system": 3.7475858943594513,
+      "bartlett_within_bouts": false,
+      "window_uncapped": 112,
+      "window": 112,
+      "step": 56,
+      "max_lag": 8,
+      "lag_capped_by_rhythm": true,
+      "window_floor": 61,
+      "window_ceiling": 750,
+      "window_clipped": false,
+      "window_capped": false,
+      "null_by_tolerance": {
+       "0": {
+        "mean": 3.75,
+        "upper": 5.255050059050346
+       }
+      },
+      "calibration_failed": true,
+      "tolerance": 0,
       "T": 7500,
-      "tau_c": [
-       0.88566959951144,
-       2.897348600832374
+      "bartlett": [
+       1.163911892045209,
+       3.7475858943594513
       ],
       "periods": [
        null,
        17
       ],
-      "tau_sys": 2.897348600832374,
-      "bartlett": [
-       1.1639118920474867,
-       3.7475858943586893
-      ],
       "window_rule": "bartlett",
-      "window": 112,
-      "step": 56,
-      "max_lag": 8,
-      "window_clipped": false,
-      "tolerance": 0,
-      "calibration_failed": false,
       "null_score_by_tolerance": {
-       "0": 3.75,
-       "1": 31.09848484848485
+       "0": 3.75
       }
      }
     }

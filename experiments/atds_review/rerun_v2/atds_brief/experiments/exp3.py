@@ -7,7 +7,7 @@ from scipy.signal import lfilter
 W, BD = sys.argv[1], sys.argv[2]
 sys.path.insert(0, W + "/experiments/adaptive"); sys.path.insert(0, W); sys.path.insert(0, BD)
 from tests import pair, score, auc, calibrate, mode_tau, N
-from adaptive import adaptive_params, acf, bartlett_factor
+from adaptive_old import adaptive_params, acf, bartlett_factor  # historical v2.0 rule (min window 20, mean-only calibration): the "earlier rule" baseline
 from generators import ar1, coupled_pair, rulkov_pair
 from pyTDS.params import TDSParams
 from pyTDS.core import time_delay_interaction, stable_label, tds_score

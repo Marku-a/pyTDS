@@ -48,13 +48,16 @@ def z(x):
     return (x - x.mean()) / x.std()
 
 
-def make_params(system, variant, **kw):
-    """Return (params, info) for a variant; system = list of equal-length signals."""
+def make_params(system, variant, limit_s=None, fs=None, **kw):
+    """Return (params, info) for a variant; system = list of equal-length signals (or cohort: list of T x N arrays).
+    rerun_v2: limit_s/fs = field window limit in seconds / sampling rate, used by the aTDS variant v2_calibrated only."""
     if variant == "fixed_default":
         p = TDSParams()
         return p, {"window": p.window, "step": p.overlap, "max_lag": p.max_lag, "tolerance": p.tolerance}
     tol = "fixed" if variant in ("adaptive_fixedtol", "v2_fixedtol") else "calibrated"
     if variant.startswith("v2_"):
+        if variant == "v2_calibrated" and limit_s is not None:
+            kw = dict(kw, limit_s=limit_s, fs=fs)
         return adaptive_params(system, window_rule="bartlett", tolerance=tol, **kw)
     return adaptive_params(system, tolerance=tol, **kw)
 
@@ -236,7 +239,7 @@ def exp_R2():
         p_ = ppg if q == 1 else z(resample_poly(ppg_f, 1, q))
         out["rates"][fs] = {}
         for v in VARIANTS:
-            par, info = make_params([e, p_], v)
+            par, info = make_params([e, p_], v, limit_s=60, fs=fs)  # rerun_v2: ECG->PPG limit 60 s
             res, r = run_pair(e, p_, par)
             st = np.asarray(r["stable_taus"])
             ms = st * 1000.0 / fs
@@ -311,12 +314,12 @@ def exp_R3():
         san[n] = s
         print("  R3 sanity", n, s)
     T = min(len(x) for p in sig.values() for x in p)
-    system = [x[:T] for n in RECS for x in sig[n]]
+    system = [np.column_stack([x[:T] for x in sig[n]]) for n in RECS]  # rerun_v2: cohort of 3 (HR, RSP) recordings
     names = list(RECS)
     out = {"sanity": san, "variants": {}}
     rows = []
     for v in VARIANTS:
-        par, info = make_params(system, v)
+        par, info = make_params(system, v, limit_s=300, fs=4.0)  # rerun_v2: HR-resp limit 300 s
         out["variants"][v] = {"params": pinfo(par, info), "true": {}, "cross": {}}
         for n in names:
             h, r = sig[n]
@@ -376,7 +379,7 @@ def exp_R4():
         fs = up / dn
         out[lab] = {}
         for v in VARIANTS:
-            par, info = make_params([a, b], v)
+            par, info = make_params([a, b], v)  # rerun_v2: R4 stays uncapped (page: "aTDS, no window cap")
             res, _ = run_pair(a, b, par, null=False)
             mt = res["median_stable_tau_samples"]
             res["median_stable_tau_s"] = None if mt is None else mt / fs

@@ -1,9 +1,9 @@
 {
  "dataset": "sleep-edfx",
- "wall_time_s": 1270.1908535957336,
- "jobs": 2,
+ "wall_time_s": 54.76812124252319,
+ "jobs": 4,
  "n_null": 100,
- "max_window_s": 300,
+ "max_window_s": 120,
  "annotation_labels_seen": {
   "Sleep stage W": 281,
   "Sleep stage 1": 436,

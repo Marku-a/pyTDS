@@ -39,7 +39,7 @@ DATASET = "sleep-edfx"
 BASE = "https://physionet-open.s3.amazonaws.com"
 PREFIX = "sleep-edfx/1.0.0/sleep-cassette/"
 FS = 1.0
-MAX_WINDOW_S = 300
+MAX_WINDOW_S = 120  # rerun_v2: master aTDS sleep window limit (old study: 300)
 N_SUBJECTS_DEFAULT = 20
 CHANNELS = ["EEG Fpz-Cz", "EEG Pz-Oz"]
 BANDS = [("delta", 0.5, 4), ("theta", 4, 8), ("alpha", 8, 12), ("sigma", 12, 16), ("beta", 16, 30)]
@@ -107,23 +107,29 @@ def load_night(info: dict, data_dir: str) -> dict:
     """Cached band powers + per-second stage codes (0 W, 1 LS, 2 DS, 3 REM, -1 other) + provenance."""
     cache = os.path.join(data_dir, info["subject"] + ".npz")
     if not os.path.exists(cache):
-        import mne
-        mne.set_log_level("ERROR")
+        import pyedflib  # rerun_v2: pyedflib instead of mne (not installed); same physical uV signals and annotations
         psg, hyp = os.path.join(data_dir, info["psg"]), os.path.join(data_dir, info["hyp"])
         download(info["hyp"], hyp)
         download(info["psg"], psg)
-        raw = mne.io.read_raw_edf(psg, include=CHANNELS, preload=True, verbose="ERROR")
-        assert raw.ch_names == CHANNELS or sorted(raw.ch_names) == sorted(CHANNELS), raw.ch_names
+        f = pyedflib.EdfReader(psg)
+        labels = f.getSignalLabels()
         sig = []
         for ch in CHANNELS:
-            x = raw.get_data(picks=[ch])[0] * 1e6
-            sig.append(band_powers(x, raw.info["sfreq"]))
+            k = labels.index(ch)
+            assert f.getPhysicalDimension(k).strip() == "uV", f.getPhysicalDimension(k)
+            x = f.readSignal(k)
+            fs_in = float(f.getSampleFrequency(k))
+            sig.append(band_powers(x, fs_in))
+        t_last = (len(x) - 1) / fs_in
+        f.close()
         bp = np.vstack(sig)  # (10, n_sec): fpz bands then pz bands
         n_sec = bp.shape[1]
-        ann = mne.read_annotations(hyp)
-        st = np.full(int(np.ceil(raw.times[-1])) + 1, -1, dtype=np.int8)
+        fh = pyedflib.EdfReader(hyp)
+        onsets, durs, descr = fh.readAnnotations()
+        fh.close()
+        st = np.full(int(np.ceil(t_last)) + 1, -1, dtype=np.int8)
         descs = {}
-        for on, du, de in zip(ann.onset, ann.duration, ann.description):
+        for on, du, de in zip(onsets, durs, descr):
             descs[de] = descs.get(de, 0) + 1
             code = {"W": 0, "LS": 1, "DS": 2, "REM": 3}.get(STAGE_MAP.get(de), -1)
             st[int(round(on)):int(round(on + du))] = code

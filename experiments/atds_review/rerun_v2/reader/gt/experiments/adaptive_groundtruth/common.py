@@ -103,8 +103,9 @@ def variant_params(signals, fs: float, max_window_s: float, seed: int = 0) -> di
     p, info = calibrate_tolerance(signals, pub, seed=seed)
     out["tol_only"] = (p, info)
 
+    # rerun_v2: aTDS = master pyTDS.adaptive (via shim); limit in seconds -> base.max_window_seconds
     p, info = adaptive_params(signals, window_rule="bartlett", tolerance="calibrated", base=pub,
-                              max_window=cap, n_shifts=10, max_pairs=10, seed=seed)
+                              limit_s=max_window_s, fs=fs, n_shifts=10, max_pairs=10, seed=seed)
     out["v2_calibrated"] = (p, {"window_clipped": info["window_clipped"],
                                 "calibration_failed": info["calibration_failed"]})
 

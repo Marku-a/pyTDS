@@ -38,7 +38,7 @@ __ANIMCSS__
     <div class="fig-title">Figure 1 · One coupled pair, two parameter sets</div>
     <div class="chart" id="f1"></div>
     <figcaption>
-      <p>y follows x with a true delay of 20 samples (dashed line). Each dot is the delay τ₀ found in one window; filled dots are stable windows. With the published setting (top) τ₀ scatters and the score is <b>5.2 %</b>. With the parameters aTDS chose by itself (bottom: window 259, lag ±129, tolerance ±13) τ₀ sits on the true delay and the score is <b>91.3 %</b>.</p>
+      <p>y follows x with a true delay of 20 samples (dashed line). Each dot is the delay τ₀ found in one window; filled dots are stable windows. With the published setting (top) τ₀ scatters and the score is <b>5.2 %</b>. With the parameters aTDS chose by itself (bottom: window 242, lag ±120, tolerance ±12) τ₀ sits on the true delay and the score is <b>81.3 %</b>.</p>
     </figcaption>
   </figure>
 </section>
@@ -90,7 +90,7 @@ __ANIMCSS__
     <div class="why">
       <p><b>Why a wider tolerance at all.</b> A real delay wobbles a little from window to window; a tolerance lets TDS accept that wobble. Too wide, and random delays agree by luck.</p>
       <p><b>Why 5 %.</b> A false-alarm budget, not a significance level: on average at most 5 % of windows of uncoupled signals may look stable. It is a design constant; 1 % would be stricter. Whether a link is significant still needs its own rotation test.</p>
-      <p><b>Why two standard errors.</b> With the mean alone, the chance score on <i>new</i> pairs reached 6.7 %. With the margin, and rotations pooled over all recordings available, it stayed at 3.3–4.4 %.</p>
+      <p><b>Why two standard errors.</b> With the mean alone, the chance score on <i>new</i> pairs reached 6.7 %. With the margin, and rotations pooled over all recordings available, it stayed at 2.9–4.4 %.</p>
     </div>
   </div>
   <div class="step">
@@ -159,7 +159,7 @@ __ANIMCSS__
     <div class="fig-title">Figure 2 · A lag range that is too short gives a confident wrong answer</div>
     <div class="chart" id="f2"></div>
     <figcaption>
-      <p>Slow signals with true delays from 5 to 160 samples, 10 pairs per delay. Only the lag range differs. With the published ±30, every delay beyond 30 is reported as about ±30 (hollow dots), 16 of 50 with the wrong sign, while the TDS score stays high (72–96 %). With the aTDS lag range the reported delay is exact in all 90 pairs. A high TDS score shows a stable delay, not a correct one.</p>
+      <p>Slow signals with true delays from 5 to 160 samples, 10 pairs per delay. Only the lag range differs. With the published ±30, every delay beyond 30 is reported as about ±30 (hollow dots), 16 of 50 with the wrong sign, while the TDS score stays high (74–99 %). With the aTDS lag range the reported delay is exact in all 90 pairs. A high TDS score shows a stable delay, not a correct one.</p>
     </figcaption>
   </figure>
 
@@ -170,7 +170,7 @@ __ANIMCSS__
       <div class="chart" id="f3b"></div>
     </div>
     <figcaption>
-      <p>Weak coupling; 100 coupled and 100 uncoupled pairs per r; bars are 95 % intervals. The published setting is close to chance from r = 4 on. aTDS, without being told r, is equivalent to the rescaled setting at r = 1–2 (AUC difference within ±0.05), better at r = 8 (0.88 vs 0.81; delay found in 85 % vs 60 % of pairs), and undecided at r = 4 and 16, where it is slightly lower (0.92 vs 0.96, 0.65 vs 0.69). The oracle does better still, mostly with much longer windows.</p>
+      <p>Weak coupling; 100 coupled and 100 uncoupled pairs per r; bars are 95 % intervals. The published setting is close to chance from r = 4 on. aTDS, without being told r, is equivalent to the rescaled setting at r = 1–2 (AUC difference within ±0.05), better at r = 8 (0.86 vs 0.81; delay found in 77 % vs 60 % of pairs), and undecided at r = 4 and 16, where it is slightly lower (0.90 vs 0.96, 0.76 vs 0.69). The oracle does better still, mostly with much longer windows.</p>
     </figcaption>
   </figure>
 </section>
@@ -181,7 +181,7 @@ __ANIMCSS__
     <li><b>Much better than the published setting</b> whenever the system is slower than that setting assumes; equal where it fits.</li>
     <li><b>Close to the setting rescaled by hand, without being told r:</b> equivalent at r = 1–2, better at r = 8, undecided at r = 4 and 16, where aTDS is slightly lower.</li>
     <li><b>Not optimal.</b> A setting tuned on labelled data does better; aTDS's value is that it needs no tuning.</li>
-    <li><b>False alarms:</b> the mean chance score on new uncoupled pairs was 3.3–4.4 % in the main test and ≤ 5 % in all other tests but one (5.2 %). Single recordings can exceed it (95th percentile up to 20 %), so each link still needs its own rotation test; with that test and false-discovery control, no false link appeared in 20 uncoupled networks (calibrated without labels on each network).</li>
+    <li><b>False alarms:</b> the mean chance score on new uncoupled pairs was 2.9–4.4 % in the main test and ≤ 5 % in all other tests but one (5.2 %). Single recordings can exceed it (95th percentile up to 21 %), so each link still needs its own rotation test; with that test and false-discovery control, no false link appeared in 20 uncoupled networks (calibrated without labels on each network).</li>
     <li><b>Other signals:</b> better on long memory (H = 0.9), rhythms with a delay below half a period, and signals whose dynamics change halfway; equal on long memory with H = 0.6 and 0.75; detects bursting neurons but reports their delay 3 steps too long.</li>
   </ul>
 </section>
@@ -191,7 +191,7 @@ __ANIMCSS__
   <ul class="limits">
     <li><b>Long delays in fast signals</b> are missed silently unless the optional d<sub>max</sub> is given (delay 50: AUC 0.56 without it, 1.00 with it). Rhythms with a delay beyond half a period give a wrong delay.</li>
     <li><b>Coarser timing:</b> longer windows mean one answer per window, so short coupling episodes can be missed; a maximum window can be set.</li>
-    <li><b>The delay is known only within the tolerance</b>, which grows for slow signals (up to ±56 here).</li>
+    <li><b>The delay is known only within the tolerance</b>, which grows for slow signals (up to ±49 here).</li>
     <li><b>Scores are on a different scale:</b> aTDS scores are not comparable with published TDS scores; compare each with its own chance level.</li>
     <li><b>Window depends on record length</b> for long-memory signals: at H = 0.9, B, and so the window, grew from 13 to 84 as the record grew from 5 000 to 80 000 samples.</li>
     <li><b>Untested so far:</b> whether aTDS changes or sharpens sleep-stage contrasts in real sleep networks; the cross-subject, stage-matched surrogates of the original method; coupling that switches on and off with the sleep stage.</li>
@@ -216,7 +216,7 @@ __LIB__
   const c = document.getElementById("f1"), E = EX;
   legend(c, [{ n: "Stable window", c: "var(--ink-2)", k: "dot" }, { n: "Unstable window", c: "var(--ink-2)", k: "ring" }, { n: "True delay", c: "", k: "dash" }]);
   [["fixed", "Published setting · window 60, lag ±30, tol ±1 · score 5.2 %", "var(--fixed)"],
-   ["atds", "aTDS · window 259, lag ±129, tol ±13 · score 91.3 %", "var(--atds)"]].forEach(([k, title, col], idx) => {
+   ["atds", "aTDS · window 242, lag ±120, tol ±12 · score 81.3 %", "var(--atds)"]].forEach(([k, title, col], idx) => {
     const S = E[k];
     const p = plot(c, { h: 220, title, aria: title, m: { b: idx ? 46 : 28 },
       x: { min: 0, max: 12000, ticks: [0, 3000, 6000, 9000, 12000], label: idx ? "Time (samples)" : "" },

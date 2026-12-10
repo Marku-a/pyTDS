@@ -19,18 +19,18 @@ from adaptive import bartlett_factor
 from common import published_params
 
 rows = []
-for p in sorted(glob.glob("/home/user/data_gt/sleep-edfx/SC4*.npz")):
+for p in sorted(glob.glob("/home/user/data_atds/sleep_gt/sleepedf/SC4*.npz")):
     z = np.load(p)
     sigs, _, _ = sleep_edf.build_system({"bp": z["bp"], "stage": z["stage"]})
     rows.append(("sleep_edf", os.path.basename(p)[:6], 1.0, max(bartlett_factor(s) for s in sigs)))
 
 beats = fantasia.beat_symbols()
-for rec in sorted({os.path.basename(p)[:5] for p in glob.glob("/home/user/data_gt/fantasia/f*.hea")}):
-    data, _, _ = fantasia.preprocess("/home/user/data_gt/fantasia", rec, beats)
+for rec in sorted({os.path.basename(p)[:5] for p in glob.glob("/home/user/data_atds/physio/fantasia/f*.hea")}):
+    data, _, _ = fantasia.preprocess("/home/user/data_atds/physio/fantasia", rec, beats)
     if data is not None:
         rows.append(("fantasia", rec, 4.0, max(bartlett_factor(s) for s in data)))
 
-df = pd.read_csv("/home/user/data_gt/treadmill/test_measure.csv")
+df = pd.read_csv("/home/user/data_atds/physio/treadmill/test_measure.csv")
 ids, _ = treadmill.select_tests(df, None)
 for tid in ids:
     sig = treadmill.preprocess(df[df["ID_test"] == tid])

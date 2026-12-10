@@ -9,9 +9,9 @@ from exp4 import calib, summarize, run_methods, FIXED, MINW
 from adaptive import adaptive_params
 
 def atds_opt(train, d_max=None):
-    x, y = train[0]; mw = MINW if d_max is None else max(MINW, 2 * d_max + 1)
-    p0, _ = adaptive_params([x, y], window_rule="bartlett", tolerance="fixed", min_window=mw)
-    return calib(p0, train)
+    import pyTDS.adaptive as _pa
+    p, info = _pa.adaptive_params([np.column_stack([x, y]) for x, y in train], d_max=d_max, min_window=61, calibrate=True, seed=0, return_info=True)
+    return p, bool(info.get("calibration_failed"))
 
 def W1(d):
     tc, c, n = 1, 0.5, 100

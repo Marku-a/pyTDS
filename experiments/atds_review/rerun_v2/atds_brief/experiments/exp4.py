@@ -37,7 +37,9 @@ def atds2(train, cap=None, pairwise=False):
         Bxy = pair_bart(x, y); n = len(x); L = int(np.clip(round(30 * Bxy), MINW, max(MINW, 0.1 * n)))
         p0 = TDSParams(window=L, overlap=L // 2, max_lag=(L - 1) // 2)
     else:
-        p0, _ = adaptive_params([x, y], window_rule="bartlett", tolerance="fixed", min_window=MINW, max_window=cap)
+        import pyTDS.adaptive as _pa
+        p, info = _pa.adaptive_params([np.column_stack([x, y]) for x, y in train], min_window=61, max_window=cap, calibrate=True, seed=0, return_info=True)
+        return p, bool(info.get("calibration_failed"))
     return calib(p0, train)
 
 def boot_diff90(pa, na, pb, nb, B=1000, seed=1):
@@ -127,7 +129,7 @@ def U4(d):
 def U5(H):
     d, c, n = 20, 0.2, 40
     train = [fgn_pair(500000 + int(H * 100) + j, H, d, c) for j in range(5)]; ad, fail = atds2(train)
-    old, _ = adaptive_params(list(train[0]), window_rule="bartlett", tolerance="calibrated")
+    import adaptive_old; old, _ = adaptive_old.adaptive_params(list(train[0]), window_rule="bartlett", tolerance="calibrated")
     M = {"fixed": FIXED, "atds": ad, "atds_v2_min20": old}
     res = run_methods(M, lambda k: fgn_pair(510000 + int(H * 1000) + k, H, d, c), lambda k: fgn_pair(520000 + int(H * 1000) + k, H, d, 0.0), n, d)
     return dict(H=H, calib_failed=fail, params={k: dict(window=p.window, max_lag=p.max_lag, tol=p.tolerance) for k, p in M.items()},
@@ -184,7 +186,7 @@ def U8(_):
     a = np.loadtxt("/home/user/pyTDS/data/data-delta.txt")[:, 1]; b = np.loadtxt("/home/user/pyTDS/data/data-sigma.txt")[:, 1]
     n = min(len(a), len(b)); h = n // 2; A1, B1, A2, B2 = a[:h], b[:h], a[h:n], b[h:n]
     out = dict(n_half=h)
-    variants = [("fixed", FIXED), ("fixed_end", replace(FIXED, stability_anchor="end")), ("atds", atds2([(A1, B1)])[0]), ("atds_cap300", atds2([(A1, B1)], cap=300)[0])]
+    variants = [("fixed", FIXED), ("fixed_end", replace(FIXED, stability_anchor="end")), ("atds", atds2([(A1, B1)], cap=120)[0]), ("atds_cap300", atds2([(A1, B1)], cap=300)[0])]
     for name, p in variants:
         s, tau, lab = score(A2, B2, p); rng = np.random.default_rng(9); null = []
         for _ in range(100):

@@ -75,7 +75,7 @@ def sys_signals(spec_c, spec_u, eid, ci):
         for t in range(3):
             # separate seeds (trial index + 1000) from the evaluated trials
             x, y, _ = gen_trial(spec, seed_key(eid, ci, flag, t + 1000))
-            sig += [x, y]
+            sig.append(np.column_stack([x, y]))  # rerun_v2: cohort of 6 T x 2 systems (shim flattens for old baselines)
     return sig
 
 

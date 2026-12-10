@@ -39,13 +39,13 @@
     "why": "Fixed default TDSParams (window=60, step=30, max_lag=30, tolerance=1 sample), independent of the signals."
    },
    "adaptive": {
-    "score": 55.00000000000001,
-    "n_windows": 20,
-    "n_stable": 11,
-    "null_mean": 4.325,
-    "null95": 25.0,
+    "score": 100.0,
+    "n_windows": 8,
+    "n_stable": 8,
+    "null_mean": 3.625,
+    "null95": 50.0,
     "p": 0.004975124378109453,
-    "z": 5.601978214923142,
+    "z": 6.862595295442373,
     "n_null": 200,
     "median_stable_tau_samples": -5.0,
     "median_stable_tau_phys": "-45 s",
@@ -53,26 +53,23 @@
     "match": false,
     "sign_ok": true,
     "params_samples": {
-     "window": 29,
-     "step": 14,
-     "max_lag": 14,
-     "tolerance": 1
+     "window": 61,
+     "step": 30,
+     "max_lag": 30,
+     "tolerance": 5
     },
     "params_phys": {
-     "window": "4.35 min",
-     "step": "2.1 min",
-     "max_lag": "2.1 min",
-     "tolerance": "9 s"
+     "window": "9.15 min",
+     "step": "4.5 min",
+     "max_lag": "4.5 min",
+     "tolerance": "45 s"
     },
     "info": {
      "bartlett": [
       7.219832532989863,
       9.996867155315318
      ],
-     "tau_c": [
-      5.443696573976832,
-      7.954983739487592
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -80,13 +77,17 @@
      "window_clipped": true,
      "calibration_failed": false,
      "null_score_by_tolerance": {
-      "0": 2.0,
-      "1": 4.0,
-      "2": 11.0
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0,
+      "6": 11.25
      },
      "T": 296
     },
-    "why": "Slowest signal: CO2, 1 independent sample per 1.5 min (B=10) -> window = 30x1.5 min = 45 min, clipped to 4.35 min (29 samples); no rhythm detected -> max lag = half window = 2.1 min; tolerance +-9 s keeps fake stability <= 5%."
+    "why": "Slowest signal: CO2, 1 independent sample per 1.5 min (B=10) -> window = 30x1.5 min = 45 min, clipped to 9.15 min (61 samples); no rhythm detected -> max lag = half window = 4.5 min; tolerance +-45 s keeps fake stability <= 5%."
    }
   }
  },
@@ -133,10 +134,10 @@
     "score": 68.42105263157895,
     "n_windows": 19,
     "n_stable": 13,
-    "null_mean": 5.052631578947368,
-    "null95": 26.31578947368421,
+    "null_mean": 0.6578947368421052,
+    "null95": 0.0,
     "p": 0.004975124378109453,
-    "z": 6.170354463519039,
+    "z": 17.994507512391024,
     "n_null": 200,
     "median_stable_tau_samples": -1.0,
     "median_stable_tau_phys": "-1 months",
@@ -147,23 +148,20 @@
      "window": 159,
      "step": 79,
      "max_lag": 79,
-     "tolerance": 10
+     "tolerance": 4
     },
     "params_phys": {
      "window": "13.2 years",
      "step": "6.58 years",
      "max_lag": "6.58 years",
-     "tolerance": "10 months"
+     "tolerance": "4 months"
     },
     "info": {
      "bartlett": [
       7.154614811914666,
       3.46918851603433
      ],
-     "tau_c": [
-      6.2396661053231695,
-      3.931963065841103
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -176,17 +174,11 @@
       "2": 1.0526315789473684,
       "3": 1.0526315789473684,
       "4": 1.0526315789473684,
-      "5": 2.3684210526315788,
-      "6": 2.3684210526315788,
-      "7": 3.4210526315789473,
-      "8": 3.4210526315789473,
-      "9": 3.4210526315789473,
-      "10": 3.9473684210526314,
-      "11": 6.052631578947368
+      "5": 2.3684210526315788
      },
      "T": 1595
     },
-    "why": "Slowest signal: Nino3.4, 1 independent sample per 7.15 months (B=7.15) -> window = 30x7.15 months = 17.9 years, clipped to 13.2 years (159 samples); no rhythm detected -> max lag = half window = 6.58 years; tolerance +-10 months keeps fake stability <= 5%."
+    "why": "Slowest signal: Nino3.4, 1 independent sample per 7.15 months (B=7.15) -> window = 30x7.15 months = 17.9 years, clipped to 13.2 years (159 samples); no rhythm detected -> max lag = half window = 6.58 years; tolerance +-4 months keeps fake stability <= 5%."
    }
   }
  },
@@ -230,13 +222,13 @@
     "why": "Fixed default TDSParams (window=60, step=30, max_lag=30, tolerance=1 sample), independent of the signals."
    },
    "adaptive": {
-    "score": 81.81818181818183,
+    "score": 79.54545454545455,
     "n_windows": 44,
-    "n_stable": 36,
-    "null_mean": 4.193181818181818,
-    "null95": 13.636363636363635,
+    "n_stable": 35,
+    "null_mean": 1.7045454545454544,
+    "null95": 9.090909090909092,
     "p": 0.004975124378109453,
-    "z": 13.311066680843654,
+    "z": 20.00168962443043,
     "n_null": 200,
     "median_stable_tau_samples": -10.0,
     "median_stable_tau_phys": "-10 h",
@@ -247,23 +239,20 @@
      "window": 1914,
      "step": 957,
      "max_lag": 956,
-     "tolerance": 71
+     "tolerance": 43
     },
     "params_phys": {
      "window": "79.8 days",
      "step": "39.9 days",
      "max_lag": "39.8 days",
-     "tolerance": "2.96 days"
+     "tolerance": "1.79 days"
     },
     "info": {
      "bartlett": [
       5.988033626314437,
       63.801527328773425
      ],
-     "tau_c": [
-      5.455534103087553,
-      61.95337009958596
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -315,39 +304,11 @@
       "41": 2.2727272727272725,
       "42": 2.7272727272727275,
       "43": 2.7272727272727275,
-      "44": 3.181818181818182,
-      "45": 3.181818181818182,
-      "46": 3.181818181818182,
-      "47": 3.2954545454545454,
-      "48": 3.2954545454545454,
-      "49": 3.2954545454545454,
-      "50": 3.2954545454545454,
-      "51": 3.2954545454545454,
-      "52": 3.2954545454545454,
-      "53": 3.2954545454545454,
-      "54": 3.2954545454545454,
-      "55": 3.2954545454545454,
-      "56": 3.2954545454545454,
-      "57": 3.2954545454545454,
-      "58": 3.2954545454545454,
-      "59": 3.2954545454545454,
-      "60": 3.75,
-      "61": 3.75,
-      "62": 3.75,
-      "63": 3.75,
-      "64": 4.204545454545455,
-      "65": 4.204545454545455,
-      "66": 4.204545454545455,
-      "67": 4.204545454545455,
-      "68": 4.204545454545455,
-      "69": 4.659090909090909,
-      "70": 4.659090909090909,
-      "71": 4.659090909090909,
-      "72": 5.113636363636364
+      "44": 3.181818181818182
      },
      "T": 43848
     },
-    "why": "Slowest signal: river flow, 1 independent sample per 2.66 days (B=63.8) -> window = 30x2.66 days = 79.8 days; no rhythm detected -> max lag = half window = 39.8 days; tolerance +-2.96 days keeps fake stability <= 5%."
+    "why": "Slowest signal: river flow, 1 independent sample per 2.66 days (B=63.8) -> window = 30x2.66 days = 79.8 days; no rhythm detected -> max lag = half window = 39.8 days; tolerance +-1.79 days keeps fake stability <= 5%."
    }
   }
  },
@@ -391,13 +352,13 @@
     "why": "Fixed default TDSParams (window=60, step=30, max_lag=30, tolerance=1 sample), independent of the signals."
    },
    "adaptive": {
-    "score": 97.5609756097561,
-    "n_windows": 41,
-    "n_stable": 40,
-    "null_mean": 5.48780487804878,
-    "null95": 19.51219512195122,
+    "score": 74.78632478632478,
+    "n_windows": 234,
+    "n_stable": 175,
+    "null_mean": 2.290598290598291,
+    "null95": 5.5769230769230695,
     "p": 0.004975124378109453,
-    "z": 12.250957860926137,
+    "z": 35.71311749006931,
     "n_null": 200,
     "median_stable_tau_samples": -2.0,
     "median_stable_tau_phys": "-2 days",
@@ -405,63 +366,39 @@
     "match": true,
     "sign_ok": true,
     "params_samples": {
-     "window": 501,
-     "step": 250,
-     "max_lag": 250,
-     "tolerance": 24
+     "window": 91,
+     "step": 45,
+     "max_lag": 45,
+     "tolerance": 3
     },
     "params_phys": {
-     "window": "501 days",
-     "step": "250 days",
-     "max_lag": "250 days",
-     "tolerance": "24 days"
+     "window": "91 days",
+     "step": "45 days",
+     "max_lag": "45 days",
+     "tolerance": "3 days"
     },
     "info": {
      "bartlett": [
       1.1241367653461878,
       16.695947317994772
      ],
-     "tau_c": [
-      0.8166249865763388,
-      14.497491255148363
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
      ],
-     "window_clipped": false,
+     "window_clipped": true,
      "calibration_failed": false,
      "null_score_by_tolerance": {
-      "0": 0.0,
-      "1": 0.0,
-      "2": 0.0,
-      "3": 0.4878048780487805,
-      "4": 0.4878048780487805,
-      "5": 0.4878048780487805,
-      "6": 0.4878048780487805,
-      "7": 0.4878048780487805,
-      "8": 0.4878048780487805,
-      "9": 0.4878048780487805,
-      "10": 0.4878048780487805,
-      "11": 0.975609756097561,
-      "12": 0.975609756097561,
-      "13": 0.975609756097561,
-      "14": 0.975609756097561,
-      "15": 0.975609756097561,
-      "16": 0.975609756097561,
-      "17": 0.975609756097561,
-      "18": 0.975609756097561,
-      "19": 0.975609756097561,
-      "20": 1.4634146341463414,
-      "21": 2.926829268292683,
-      "22": 3.414634146341464,
-      "23": 4.390243902439025,
-      "24": 5.0,
-      "25": 5.487804878048781
+      "0": 0.08547008547008547,
+      "1": 0.25641025641025644,
+      "2": 0.8547008547008549,
+      "3": 2.2222222222222223,
+      "4": 4.594017094017094
      },
      "T": 10593
     },
-    "why": "Slowest signal: river flow, 1 independent sample per 16.7 days (B=16.7) -> window = 30x16.7 days = 501 days; no rhythm detected -> max lag = half window = 250 days; tolerance +-24 days keeps fake stability <= 5%."
+    "why": "Slowest signal: river flow, 1 independent sample per 16.7 days (B=16.7) -> window = 30x16.7 days = 501 days, clipped to 91 days (91 samples); no rhythm detected -> max lag = half window = 45 days; tolerance +-3 days keeps fake stability <= 5%."
    }
   }
  },
@@ -508,10 +445,10 @@
     "score": 100.0,
     "n_windows": 19,
     "n_stable": 19,
-    "null_mean": 4.999999999999999,
-    "null95": 26.31578947368421,
+    "null_mean": 1.9999999999999998,
+    "null95": 21.052631578947366,
     "p": 0.004975124378109453,
-    "z": 9.696982440708165,
+    "z": 15.289979169315519,
     "n_null": 200,
     "median_stable_tau_samples": -2.0,
     "median_stable_tau_phys": "-1 h",
@@ -522,23 +459,20 @@
      "window": 1300,
      "step": 650,
      "max_lag": 649,
-     "tolerance": 89
+     "tolerance": 49
     },
     "params_phys": {
      "window": "27.1 days",
      "step": "13.5 days",
      "max_lag": "13.5 days",
-     "tolerance": "1.85 days"
+     "tolerance": "1.02 days"
     },
     "info": {
      "bartlett": [
       51.6322063901898,
       77.64895780434894
      ],
-     "tau_c": [
-      50.46596406043108,
-      62.773915632284364
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -596,51 +530,11 @@
       "47": 1.0526315789473684,
       "48": 1.0526315789473684,
       "49": 1.0526315789473684,
-      "50": 2.1052631578947367,
-      "51": 2.1052631578947367,
-      "52": 2.1052631578947367,
-      "53": 2.1052631578947367,
-      "54": 2.1052631578947367,
-      "55": 3.4210526315789473,
-      "56": 4.473684210526315,
-      "57": 4.473684210526315,
-      "58": 4.473684210526315,
-      "59": 4.473684210526315,
-      "60": 4.473684210526315,
-      "61": 4.473684210526315,
-      "62": 4.473684210526315,
-      "63": 4.473684210526315,
-      "64": 4.473684210526315,
-      "65": 4.473684210526315,
-      "66": 4.473684210526315,
-      "67": 4.473684210526315,
-      "68": 4.473684210526315,
-      "69": 4.473684210526315,
-      "70": 4.473684210526315,
-      "71": 4.473684210526315,
-      "72": 4.473684210526315,
-      "73": 4.473684210526315,
-      "74": 4.473684210526315,
-      "75": 4.473684210526315,
-      "76": 4.473684210526315,
-      "77": 4.473684210526315,
-      "78": 4.473684210526315,
-      "79": 4.473684210526315,
-      "80": 4.473684210526315,
-      "81": 4.473684210526315,
-      "82": 4.473684210526315,
-      "83": 4.473684210526315,
-      "84": 4.473684210526315,
-      "85": 4.473684210526315,
-      "86": 4.473684210526315,
-      "87": 4.473684210526315,
-      "88": 4.473684210526315,
-      "89": 4.473684210526315,
-      "90": 5.526315789473683
+      "50": 2.1052631578947367
      },
      "T": 13008
     },
-    "why": "Slowest signal: electricity demand, 1 independent sample per 1.62 days (B=77.6) -> window = 30x1.62 days = 48.5 days, clipped to 27.1 days (1300 samples); no rhythm detected -> max lag = half window = 13.5 days; tolerance +-1.85 days keeps fake stability <= 5%."
+    "why": "Slowest signal: electricity demand, 1 independent sample per 1.62 days (B=77.6) -> window = 30x1.62 days = 48.5 days, clipped to 27.1 days (1300 samples); no rhythm detected -> max lag = half window = 13.5 days; tolerance +-1.02 days keeps fake stability <= 5%."
    }
   }
  },
@@ -687,10 +581,10 @@
     "score": 57.2463768115942,
     "n_windows": 138,
     "n_stable": 79,
-    "null_mean": 5.213768115942028,
-    "null95": 12.318840579710146,
+    "null_mean": 3.938405797101449,
+    "null95": 9.420289855072465,
     "p": 0.004975124378109453,
-    "z": 14.266119632013138,
+    "z": 16.44311802618329,
     "n_null": 200,
     "median_stable_tau_samples": 0.0,
     "median_stable_tau_phys": "0 s",
@@ -701,23 +595,20 @@
      "window": 629,
      "step": 314,
      "max_lag": 314,
-     "tolerance": 38
+     "tolerance": 33
     },
     "params_phys": {
      "window": "26.2 days",
      "step": "13.1 days",
      "max_lag": "13.1 days",
-     "tolerance": "1.58 days"
+     "tolerance": "1.38 days"
     },
     "info": {
      "bartlett": [
       20.982219464153342,
       20.756123387143752
      ],
-     "tau_c": [
-      16.611467644822067,
-      22.34888271257782
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -759,16 +650,11 @@
       "31": 3.2971014492753623,
       "32": 3.6231884057971016,
       "33": 3.6231884057971016,
-      "34": 3.768115942028986,
-      "35": 4.202898550724638,
-      "36": 4.239130434782608,
-      "37": 4.710144927536232,
-      "38": 4.746376811594203,
-      "39": 5.253623188405797
+      "34": 3.768115942028986
      },
      "T": 43824
     },
-    "why": "Slowest signal: cumulated wind speed, 1 independent sample per 21 h (B=21) -> window = 30x21 h = 26.2 days; no rhythm detected -> max lag = half window = 13.1 days; tolerance +-1.58 days keeps fake stability <= 5%."
+    "why": "Slowest signal: cumulated wind speed, 1 independent sample per 21 h (B=21) -> window = 30x21 h = 26.2 days; no rhythm detected -> max lag = half window = 13.1 days; tolerance +-1.38 days keeps fake stability <= 5%."
    }
   }
  },
@@ -812,13 +698,13 @@
     "why": "Fixed default TDSParams (window=60, step=30, max_lag=30, tolerance=1 sample), independent of the signals."
    },
    "adaptive": {
-    "score": 100.0,
-    "n_windows": 19,
-    "n_stable": 19,
-    "null_mean": 13.89473684210526,
-    "null95": 42.10526315789473,
+    "score": 96.82539682539682,
+    "n_windows": 63,
+    "n_stable": 61,
+    "null_mean": 6.047619047619048,
+    "null95": 17.539682539682534,
     "p": 0.009900990099009901,
-    "z": 5.854636195342964,
+    "z": 14.336516921532768,
     "n_null": 100,
     "median_stable_tau_samples": 0.0,
     "median_stable_tau_phys": "0 s",
@@ -826,14 +712,14 @@
     "match": true,
     "sign_ok": null,
     "params_samples": {
-     "window": 7009,
-     "step": 3504,
+     "window": 2184,
+     "step": 1092,
      "max_lag": 24,
      "tolerance": 0
     },
     "params_phys": {
-     "window": "292 days",
-     "step": "146 days",
+     "window": "91 days",
+     "step": "45.5 days",
      "max_lag": "1 days",
      "tolerance": "0"
     },
@@ -842,10 +728,7 @@
       932.9496079175926,
       16.35217134612329
      ],
-     "tau_c": [
-      1090.422031699413,
-      7.125034673043072
-     ],
+     "tau_c": null,
      "periods": [
       8377,
       48
@@ -853,11 +736,11 @@
      "window_clipped": true,
      "calibration_failed": true,
      "null_score_by_tolerance": {
-      "0": 12.631578947368421
+      "0": 6.507936507936508
      },
      "T": 70091
     },
-    "why": "Slowest signal: temperature, 1 independent sample per 38.9 days (B=933) -> window = 30x38.9 days = 1.17e+03 days, clipped to 292 days (7009 samples); rhythm detected (2 days) -> max lag capped at 1 days; tolerance +-0: even tolerance 0 gives fake stability above 5% (calibration failed, null 12.6%)."
+    "why": "Slowest signal: temperature, 1 independent sample per 38.9 days (B=933) -> window = 30x38.9 days = 1.17e+03 days, clipped to 91 days (2184 samples); rhythm detected (2 days) -> max lag capped at 1 days; tolerance +-0: even tolerance 0 gives fake stability above 5% (calibration failed, null 6.5%)."
    }
   }
  },
@@ -901,13 +784,13 @@
     "why": "Fixed default TDSParams (window=60, step=30, max_lag=30, tolerance=1 sample), independent of the signals."
    },
    "adaptive": {
-    "score": 94.33962264150944,
+    "score": 92.45283018867924,
     "n_windows": 53,
-    "n_stable": 50,
-    "null_mean": 6.8113207547169825,
-    "null95": 18.867924528301888,
+    "n_stable": 49,
+    "null_mean": 3.7547169811320757,
+    "null95": 15.09433962264151,
     "p": 0.004975124378109453,
-    "z": 12.530319996915507,
+    "z": 17.61090752972853,
     "n_null": 200,
     "median_stable_tau_samples": 0.0,
     "median_stable_tau_phys": "0 s",
@@ -918,23 +801,20 @@
      "window": 64,
      "step": 32,
      "max_lag": 31,
-     "tolerance": 4
+     "tolerance": 3
     },
     "params_phys": {
      "window": "64 weeks",
      "step": "32 weeks",
      "max_lag": "31 weeks",
-     "tolerance": "4 weeks"
+     "tolerance": "3 weeks"
     },
     "info": {
      "bartlett": [
       1.080516954241892,
       2.121296762908817
      ],
-     "tau_c": [
-      0.731769767397813,
-      1.9075396741200148
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -946,12 +826,11 @@
       "1": 0.4716981132075472,
       "2": 0.8490566037735849,
       "3": 2.0754716981132075,
-      "4": 3.867924528301887,
-      "5": 8.773584905660375
+      "4": 3.867924528301887
      },
      "T": 1746
     },
-    "why": "Slowest signal: retail gasoline price, 1 independent sample per 2.12 weeks (B=2.12) -> window = 30x2.12 weeks = 63.6 weeks; no rhythm detected -> max lag = half window = 31 weeks; tolerance +-4 weeks keeps fake stability <= 5%."
+    "why": "Slowest signal: retail gasoline price, 1 independent sample per 2.12 weeks (B=2.12) -> window = 30x2.12 weeks = 63.6 weeks; no rhythm detected -> max lag = half window = 31 weeks; tolerance +-3 weeks keeps fake stability <= 5%."
    }
   }
  },
@@ -998,10 +877,10 @@
     "score": 100.0,
     "n_windows": 33,
     "n_stable": 33,
-    "null_mean": 6.015151515151515,
-    "null95": 24.242424242424242,
+    "null_mean": 4.242424242424242,
+    "null95": 15.151515151515152,
     "p": 0.004975124378109453,
-    "z": 11.300665660227295,
+    "z": 13.627673878072617,
     "n_null": 200,
     "median_stable_tau_samples": 0.0,
     "median_stable_tau_phys": "0 s",
@@ -1012,23 +891,20 @@
      "window": 1760,
      "step": 880,
      "max_lag": 879,
-     "tolerance": 116
+     "tolerance": 103
     },
     "params_phys": {
      "window": "29.3 min",
      "step": "14.7 min",
      "max_lag": "14.7 min",
-     "tolerance": "1.93 min"
+     "tolerance": "1.72 min"
     },
     "info": {
      "bartlett": [
       58.65267680531182,
       14.631286659772943
      ],
-     "tau_c": [
-      33.65321119699291,
-      2.8304548564479712
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -1140,33 +1016,20 @@
       "101": 2.5757575757575757,
       "102": 2.5757575757575757,
       "103": 2.5757575757575757,
-      "104": 3.181818181818182,
-      "105": 3.181818181818182,
-      "106": 3.181818181818182,
-      "107": 3.181818181818182,
-      "108": 3.7878787878787876,
-      "109": 3.7878787878787876,
-      "110": 3.7878787878787876,
-      "111": 3.7878787878787876,
-      "112": 4.393939393939394,
-      "113": 5.0,
-      "114": 5.0,
-      "115": 5.0,
-      "116": 5.0,
-      "117": 5.151515151515151
+      "104": 3.181818181818182
      },
      "T": 29941
     },
-    "why": "Slowest signal: delta power, 1 independent sample per 0.978 min (B=58.7) -> window = 30x0.978 min = 29.3 min; no rhythm detected -> max lag = half window = 14.7 min; tolerance +-1.93 min keeps fake stability <= 5%."
+    "why": "Slowest signal: delta power, 1 independent sample per 0.978 min (B=58.7) -> window = 30x0.978 min = 29.3 min; no rhythm detected -> max lag = half window = 14.7 min; tolerance +-1.72 min keeps fake stability <= 5%."
    },
    "adaptive_cap5min": {
-    "score": 89.8989898989899,
-    "n_windows": 198,
-    "n_stable": 178,
-    "null_mean": 4.684343434343435,
-    "null95": 10.126262626262617,
+    "score": 78.5140562248996,
+    "n_windows": 498,
+    "n_stable": 391,
+    "null_mean": 3.95281124497992,
+    "null95": 7.028112449799197,
     "p": 0.004975124378109453,
-    "z": 28.762594788559127,
+    "z": 44.85790556812846,
     "n_null": 200,
     "median_stable_tau_samples": 0.0,
     "median_stable_tau_phys": "0 s",
@@ -1174,26 +1037,23 @@
     "match": true,
     "sign_ok": null,
     "params_samples": {
-     "window": 300,
-     "step": 150,
-     "max_lag": 149,
-     "tolerance": 14
+     "window": 120,
+     "step": 60,
+     "max_lag": 59,
+     "tolerance": 5
     },
     "params_phys": {
-     "window": "5 min",
-     "step": "2.5 min",
-     "max_lag": "2.48 min",
-     "tolerance": "14 s"
+     "window": "2 min",
+     "step": "1 min",
+     "max_lag": "0.983 min",
+     "tolerance": "5 s"
     },
     "info": {
      "bartlett": [
       58.65267680531182,
       14.631286659772943
      ],
-     "tau_c": [
-      33.65321119699291,
-      2.8304548564479712
-     ],
+     "tau_c": null,
      "periods": [
       null,
       null
@@ -1202,25 +1062,16 @@
      "calibration_failed": false,
      "null_score_by_tolerance": {
       "0": 0.0,
-      "1": 0.0,
-      "2": 0.0,
-      "3": 0.0,
-      "4": 0.4040404040404041,
-      "5": 0.505050505050505,
-      "6": 0.9595959595959597,
-      "7": 1.1616161616161615,
-      "8": 1.2626262626262625,
-      "9": 1.8181818181818183,
-      "10": 2.2474747474747474,
-      "11": 2.676767676767677,
-      "12": 3.282828282828283,
-      "13": 3.9898989898989896,
-      "14": 4.722222222222222,
-      "15": 5.303030303030303
+      "1": 0.4518072289156626,
+      "2": 1.004016064257028,
+      "3": 1.7469879518072289,
+      "4": 2.349397590361446,
+      "5": 3.7449799196787152,
+      "6": 4.7991967871485945
      },
      "T": 29941
     },
-    "why": "Slowest signal: delta power, 1 independent sample per 0.978 min (B=58.7) -> window = 30x0.978 min = 29.3 min, clipped to 5 min (300 samples); no rhythm detected -> max lag = half window = 2.48 min; tolerance +-14 s keeps fake stability <= 5%."
+    "why": "Slowest signal: delta power, 1 independent sample per 0.978 min (B=58.7) -> window = 30x0.978 min = 29.3 min, clipped to 2 min (120 samples); no rhythm detected -> max lag = half window = 0.983 min; tolerance +-5 s keeps fake stability <= 5%."
    }
   }
  },
@@ -1264,13 +1115,13 @@
     "why": "Fixed default TDSParams (window=60, step=30, max_lag=30, tolerance=1 sample), independent of the signals."
    },
    "adaptive": {
-    "score": 78.94736842105263,
+    "score": 42.10526315789473,
     "n_windows": 19,
-    "n_stable": 15,
-    "null_mean": 2.4473684210526314,
-    "null95": 21.052631578947366,
+    "n_stable": 8,
+    "null_mean": 0.4473684210526315,
+    "null95": 0.0,
     "p": 0.004975124378109453,
-    "z": 10.439646481042478,
+    "z": 13.199499514611826,
     "n_null": 200,
     "median_stable_tau_samples": 0.0,
     "median_stable_tau_phys": "0 s",
@@ -1281,23 +1132,20 @@
      "window": 201,
      "step": 100,
      "max_lag": 15,
-     "tolerance": 1
+     "tolerance": 0
     },
     "params_phys": {
      "window": "50.2 s",
      "step": "25 s",
      "max_lag": "3.75 s",
-     "tolerance": "0.25 s"
+     "tolerance": "0"
     },
     "info": {
      "bartlett": [
       9.930627735605018,
-      6.3774496657423025
+      6.377449665749508
      ],
-     "tau_c": [
-      4.699836751980784,
-      5.070038626137544
-     ],
+     "tau_c": null,
      "periods": [
       null,
       30
@@ -1306,12 +1154,11 @@
      "calibration_failed": false,
      "null_score_by_tolerance": {
       "0": 0.0,
-      "1": 2.1052631578947367,
-      "2": 8.68421052631579
+      "1": 2.1052631578947367
      },
      "T": 2019
     },
-    "why": "Slowest signal: heart rate, 1 independent sample per 2.48 s (B=9.93) -> window = 30x2.48 s = 1.24 min, clipped to 50.2 s (201 samples); rhythm detected (7.5 s) -> max lag capped at 3.75 s; tolerance +-0.25 s keeps fake stability <= 5%."
+    "why": "Slowest signal: heart rate, 1 independent sample per 2.48 s (B=9.93) -> window = 30x2.48 s = 1.24 min, clipped to 50.2 s (201 samples); rhythm detected (7.5 s) -> max lag capped at 3.75 s; tolerance +-0 keeps fake stability <= 5%."
    }
   }
  }

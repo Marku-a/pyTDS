@@ -2,3 +2,6 @@ reader/paper/paper/results/
 *.npz
 *.npy
 logs/
+__pycache__/
+serve/
+serve_old/

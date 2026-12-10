@@ -31,7 +31,7 @@ from common import VARIANTS, pair_test, params_row, stable_seed, variant_params
 
 DATASET = "treadmill"
 FS = 0.5
-MAX_WINDOW_S = 240
+MAX_WINDOW_S = 180  # rerun_v2: master aTDS treadmill window limit (old study: 240)
 BASE = "https://physionet-open.s3.amazonaws.com/treadmill-exercise-cardioresp/1.0.1/"
 FILES = ("test_measure.csv", "subject-info.csv")
 PAIRS = {"speed_hr": 1, "speed_vo2": 2}  # name -> index of y in system [speed, hr, vo2, ve]
