@@ -1,0 +1,4 @@
+reader/paper/paper/results/
+*.npz
+*.npy
+logs/

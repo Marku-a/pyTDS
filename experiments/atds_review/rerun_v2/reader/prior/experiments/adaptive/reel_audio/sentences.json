@@ -1,0 +1,1043 @@
+{
+ "hook": {
+  "dur": 6.487165532879819,
+  "sentences": [
+   {
+    "text": "How can an algorithm tune itself?",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "How can an algorithm tune itself?",
+      "start": 0.0,
+      "end": 2.3103854875283445
+     }
+    ],
+    "end": 2.3103854875283445
+   },
+   {
+    "text": "Part one: how adaptive T D S works.",
+    "start": 2.760362811791383,
+    "chunks": [
+     {
+      "text": "Part one: how adaptive T D S works.",
+      "start": 2.760362811791383,
+      "end": 6.487165532879819
+     }
+    ],
+    "end": 6.487165532879819
+   }
+  ]
+ },
+ "what": {
+  "dur": 18.843356009070295,
+  "sentences": [
+   {
+    "text": "First, what does T D S do?",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "First, what does T D S do?",
+      "start": 0.0,
+      "end": 2.1710657596371883
+     }
+    ],
+    "end": 2.1710657596371883
+   },
+   {
+    "text": "It slides a window along two signals.",
+    "start": 2.6210430839002266,
+    "chunks": [
+     {
+      "text": "It slides a window along two signals.",
+      "start": 2.6210430839002266,
+      "end": 5.662857142857143
+     }
+    ],
+    "end": 5.662857142857143
+   },
+   {
+    "text": "In each window, it finds the delay where the two signals match best.",
+    "start": 6.112834467120181,
+    "chunks": [
+     {
+      "text": "In each window, it finds the delay where the two signals match best.",
+      "start": 6.112834467120181,
+      "end": 11.081904761904761
+     }
+    ],
+    "end": 11.081904761904761
+   },
+   {
+    "text": "Then it counts how often that delay stays the same.",
+    "start": 11.531882086167801,
+    "chunks": [
+     {
+      "text": "Then it counts how often that delay stays the same.",
+      "start": 11.531882086167801,
+      "end": 15.328344671201814
+     }
+    ],
+    "end": 15.328344671201814
+   },
+   {
+    "text": "That share is the T D S score.",
+    "start": 15.778321995464852,
+    "chunks": [
+     {
+      "text": "That share is the T D S score.",
+      "start": 15.778321995464852,
+      "end": 18.843356009070295
+     }
+    ],
+    "end": 18.843356009070295
+   }
+  ]
+ },
+ "problem": {
+  "dur": 19.042585034013605,
+  "sentences": [
+   {
+    "text": "The original method uses fixed numbers: a window of sixty samples, for every kind of data.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "The original method uses fixed numbers: a window of sixty samples,",
+      "start": 0.0,
+      "end": 5.6540589569161
+     },
+     {
+      "text": "for every kind of data.",
+      "start": 5.804036281179139,
+      "end": 7.3133333333333335
+     }
+    ],
+    "end": 7.3133333333333335
+   },
+   {
+    "text": "Here is one night of sleep, recorded at different sampling rates.",
+    "start": 7.763310657596372,
+    "chunks": [
+     {
+      "text": "Here is one night of sleep, recorded at different sampling rates.",
+      "start": 7.763310657596372,
+      "end": 11.95451247165533
+     }
+    ],
+    "end": 11.95451247165533
+   },
+   {
+    "text": "Same brain.",
+    "start": 12.404489795918368,
+    "chunks": [
+     {
+      "text": "Same brain.",
+      "start": 12.404489795918368,
+      "end": 13.507437641723357
+     }
+    ],
+    "end": 13.507437641723357
+   },
+   {
+    "text": "But the score drops from seventy five, to twenty seven percent.",
+    "start": 13.957414965986395,
+    "chunks": [
+     {
+      "text": "But the score drops from seventy five, to twenty seven percent.",
+      "start": 13.957414965986395,
+      "end": 19.042585034013605
+     }
+    ],
+    "end": 19.042585034013605
+   }
+  ]
+ },
+ "how_intro": {
+  "dur": 11.047074829931972,
+  "sentences": [
+   {
+    "text": "So we let the algorithm choose its own settings, in four steps.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "So we let the algorithm choose its own settings, in four steps.",
+      "start": 0.0,
+      "end": 4.35374149659864
+     }
+    ],
+    "end": 4.35374149659864
+   },
+   {
+    "text": "Our example is a river.",
+    "start": 4.803718820861678,
+    "chunks": [
+     {
+      "text": "Our example is a river.",
+      "start": 4.803718820861678,
+      "end": 6.5568253968253964
+     }
+    ],
+    "end": 6.5568253968253964
+   },
+   {
+    "text": "Rain falls, and the river rises a few hours later.",
+    "start": 7.006802721088436,
+    "chunks": [
+     {
+      "text": "Rain falls, and the river rises a few hours later.",
+      "start": 7.006802721088436,
+      "end": 11.047074829931972
+     }
+    ],
+    "end": 11.047074829931972
+   }
+  ]
+ },
+ "step1_memory": {
+  "dur": 16.614240362811792,
+  "sentences": [
+   {
+    "text": "Step one: measure each signal's memory.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Step one: measure each signal's memory.",
+      "start": 0.0,
+      "end": 3.5526530612244898
+     }
+    ],
+    "end": 3.5526530612244898
+   },
+   {
+    "text": "The algorithm compares each signal with a shifted copy of itself.",
+    "start": 4.002630385487528,
+    "chunks": [
+     {
+      "text": "The algorithm compares each signal with a shifted copy of itself.",
+      "start": 4.002630385487528,
+      "end": 8.646621315192744
+     }
+    ],
+    "end": 8.646621315192744
+   },
+   {
+    "text": "Rain forgets fast.",
+    "start": 9.096598639455783,
+    "chunks": [
+     {
+      "text": "Rain forgets fast.",
+      "start": 9.096598639455783,
+      "end": 10.73360544217687
+     }
+    ],
+    "end": 10.73360544217687
+   },
+   {
+    "text": "After a few hours, it is new weather.",
+    "start": 11.18358276643991,
+    "chunks": [
+     {
+      "text": "After a few hours, it is new weather.",
+      "start": 11.18358276643991,
+      "end": 13.888707482993198
+     }
+    ],
+    "end": 13.888707482993198
+   },
+   {
+    "text": "But the river remembers for days.",
+    "start": 14.338684807256236,
+    "chunks": [
+     {
+      "text": "But the river remembers for days.",
+      "start": 14.338684807256236,
+      "end": 16.614240362811792
+     }
+    ],
+    "end": 16.614240362811792
+   }
+  ]
+ },
+ "step2_window": {
+  "dur": 23.532834467120182,
+  "sentences": [
+   {
+    "text": "Step two: choose the window.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Step two: choose the window.",
+      "start": 0.0,
+      "end": 2.7631746031746034
+     }
+    ],
+    "end": 2.7631746031746034
+   },
+   {
+    "text": "In a slow signal, neighbouring points are almost copies of each other.",
+    "start": 3.2131519274376417,
+    "chunks": [
+     {
+      "text": "In a slow signal, neighbouring points are almost copies of each other.",
+      "start": 3.2131519274376417,
+      "end": 7.938412698412699
+     }
+    ],
+    "end": 7.938412698412699
+   },
+   {
+    "text": "For this river, about sixty four hourly points hold the information of just one new point.",
+    "start": 8.388390022675736,
+    "chunks": [
+     {
+      "text": "For this river,",
+      "start": 8.388390022675736,
+      "end": 9.526167800453514
+     },
+     {
+      "text": "about sixty four hourly points hold the information of just one new point.",
+      "start": 9.676145124716554,
+      "end": 14.471065759637188
+     }
+    ],
+    "end": 14.471065759637188
+   },
+   {
+    "text": "To hold thirty new points, the window must be thirty times sixty four hours.",
+    "start": 14.921043083900226,
+    "chunks": [
+     {
+      "text": "To hold thirty new points, the window must be thirty times sixty four hours.",
+      "start": 14.921043083900226,
+      "end": 21.28331065759637
+     }
+    ],
+    "end": 21.28331065759637
+   },
+   {
+    "text": "That is about eighty days.",
+    "start": 21.73328798185941,
+    "chunks": [
+     {
+      "text": "That is about eighty days.",
+      "start": 21.73328798185941,
+      "end": 23.532834467120182
+     }
+    ],
+    "end": 23.532834467120182
+   }
+  ]
+ },
+ "step3_delay": {
+  "dur": 16.526031746031745,
+  "sentences": [
+   {
+    "text": "Step three: the longest delay to search is half the window.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Step three: the longest delay to search is half the window.",
+      "start": 0.0,
+      "end": 5.027120181405896
+     }
+    ],
+    "end": 5.027120181405896
+   },
+   {
+    "text": "Here, that is forty days.",
+    "start": 5.477097505668934,
+    "chunks": [
+     {
+      "text": "Here, that is forty days.",
+      "start": 5.477097505668934,
+      "end": 7.915192743764172
+     }
+    ],
+    "end": 7.915192743764172
+   },
+   {
+    "text": "If a signal has a rhythm, like a heartbeat, it stops at half a beat, because longer delays would look exactly the same.",
+    "start": 8.365170068027211,
+    "chunks": [
+     {
+      "text": "If a signal has a rhythm, like a heartbeat, it stops at half a beat,",
+      "start": 8.365170068027211,
+      "end": 13.10204081632653
+     },
+     {
+      "text": "because longer delays would look exactly the same.",
+      "start": 13.25201814058957,
+      "end": 16.526031746031745
+     }
+    ],
+    "end": 16.526031746031745
+   }
+  ]
+ },
+ "step4_tolerance": {
+  "dur": 24.71609977324263,
+  "sentences": [
+   {
+    "text": "Step four: decide how strict to be.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Step four: decide how strict to be.",
+      "start": 0.0,
+      "end": 3.1463038548752835
+     }
+    ],
+    "end": 3.1463038548752835
+   },
+   {
+    "text": "The algorithm slides the river far away in time, so it no longer matches the rain.",
+    "start": 3.596281179138322,
+    "chunks": [
+     {
+      "text": "The algorithm slides the river far away in time,",
+      "start": 3.596281179138322,
+      "end": 6.905124716553288
+     },
+     {
+      "text": "so it no longer matches the rain.",
+      "start": 7.055102040816327,
+      "end": 9.226167800453515
+     }
+    ],
+    "end": 9.226167800453515
+   },
+   {
+    "text": "Any stability it still finds is fake.",
+    "start": 9.676145124716554,
+    "chunks": [
+     {
+      "text": "Any stability it still finds is fake.",
+      "start": 9.676145124716554,
+      "end": 12.973378684807257
+     }
+    ],
+    "end": 12.973378684807257
+   },
+   {
+    "text": "It loosens the tolerance step by step, and stops just before fake stability passes five percent.",
+    "start": 13.423356009070295,
+    "chunks": [
+     {
+      "text": "It loosens the tolerance step by step,",
+      "start": 13.423356009070295,
+      "end": 16.23297052154195
+     },
+     {
+      "text": "and stops just before fake stability passes five percent.",
+      "start": 16.38294784580499,
+      "end": 20.527709750566892
+     }
+    ],
+    "end": 20.527709750566892
+   },
+   {
+    "text": "For the river, that is plus or minus three days.",
+    "start": 20.97768707482993,
+    "chunks": [
+     {
+      "text": "For the river, that is plus or minus three days.",
+      "start": 20.97768707482993,
+      "end": 24.71609977324263
+     }
+    ],
+    "end": 24.71609977324263
+   }
+  ]
+ },
+ "step5_you": {
+  "dur": 13.843174603174603,
+  "sentences": [
+   {
+    "text": "And that's it.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "And that's it.",
+      "start": 0.0,
+      "end": 1.1261678004535147
+     }
+    ],
+    "end": 1.1261678004535147
+   },
+   {
+    "text": "You give it two signals, and it sets the window, the delay range and the tolerance by itself.",
+    "start": 1.5761451247165532,
+    "chunks": [
+     {
+      "text": "You give it two signals, and it sets the window,",
+      "start": 1.5761451247165532,
+      "end": 4.246439909297052
+     },
+     {
+      "text": "the delay range and the tolerance by itself.",
+      "start": 4.396417233560091,
+      "end": 7.2640816326530615
+     }
+    ],
+    "end": 7.2640816326530615
+   },
+   {
+    "text": "Only if you need minute by minute timing, you can optionally make the window shorter.",
+    "start": 7.7140589569161,
+    "chunks": [
+     {
+      "text": "Only if you need minute by minute timing,",
+      "start": 7.7140589569161,
+      "end": 11.08095238095238
+     },
+     {
+      "text": "you can optionally make the window shorter.",
+      "start": 11.23092970521542,
+      "end": 13.843174603174603
+     }
+    ],
+    "end": 13.843174603174603
+   }
+  ]
+ },
+ "part1_outro": {
+  "dur": 4.3769614512471655,
+  "sentences": [
+   {
+    "text": "In part two, we test it on nine fields of science.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "In part two, we test it on nine fields of science.",
+      "start": 0.0,
+      "end": 4.3769614512471655
+     }
+    ],
+    "end": 4.3769614512471655
+   }
+  ]
+ },
+ "hook2": {
+  "dur": 12.266122448979592,
+  "sentences": [
+   {
+    "text": "Can an algorithm tune itself?",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Can an algorithm tune itself?",
+      "start": 0.0,
+      "end": 1.9620861678004535
+     }
+    ],
+    "end": 1.9620861678004535
+   },
+   {
+    "text": "Part two: nine fields of science.",
+    "start": 2.412063492063492,
+    "chunks": [
+     {
+      "text": "Part two: nine fields of science.",
+      "start": 2.412063492063492,
+      "end": 5.8021768707482995
+     }
+    ],
+    "end": 5.8021768707482995
+   },
+   {
+    "text": "Each time, we give it only two signals, and it picks every setting by itself.",
+    "start": 6.252154195011338,
+    "chunks": [
+     {
+      "text": "Each time, we give it only two signals, and it picks every setting by itself.",
+      "start": 6.252154195011338,
+      "end": 12.266122448979592
+     }
+    ],
+    "end": 12.266122448979592
+   }
+  ]
+ },
+ "hydrology_hourly": {
+  "dur": 11.26766439909297,
+  "sentences": [
+   {
+    "text": "Rain to river.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Rain to river.",
+      "start": 0.0,
+      "end": 1.172607709750567
+     }
+    ],
+    "end": 1.172607709750567
+   },
+   {
+    "text": "With these settings, the link is found far above chance, with a ten hour delay.",
+    "start": 1.6225850340136054,
+    "chunks": [
+     {
+      "text": "With these settings, the link is found far above chance, with a ten hour delay.",
+      "start": 1.6225850340136054,
+      "end": 7.3927437641723355
+     }
+    ],
+    "end": 7.3927437641723355
+   },
+   {
+    "text": "The fixed version could not tell it apart from chance.",
+    "start": 7.842721088435374,
+    "chunks": [
+     {
+      "text": "The fixed version could not tell it apart from chance.",
+      "start": 7.842721088435374,
+      "end": 11.26766439909297
+     }
+    ],
+    "end": 11.26766439909297
+   }
+  ]
+ },
+ "energy_vic_summer": {
+  "dur": 13.585895691609977,
+  "sentences": [
+   {
+    "text": "Heat to electricity demand.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Heat to electricity demand.",
+      "start": 0.0,
+      "end": 2.066575963718821
+     }
+    ],
+    "end": 2.066575963718821
+   },
+   {
+    "text": "Demand remembers about a day and a half, so the window becomes twenty seven days.",
+    "start": 2.5165532879818593,
+    "chunks": [
+     {
+      "text": "Demand remembers about a day and a half,",
+      "start": 2.5165532879818593,
+      "end": 4.873378684807256
+     },
+     {
+      "text": "so the window becomes twenty seven days.",
+      "start": 5.0233560090702944,
+      "end": 8.204489795918366
+     }
+    ],
+    "end": 8.204489795918366
+   },
+   {
+    "text": "Adaptive finds the one hour delay.",
+    "start": 8.654467120181407,
+    "chunks": [
+     {
+      "text": "Adaptive finds the one hour delay.",
+      "start": 8.654467120181407,
+      "end": 11.104172335600907
+     }
+    ],
+    "end": 11.104172335600907
+   },
+   {
+    "text": "The fixed version says zero.",
+    "start": 11.554149659863945,
+    "chunks": [
+     {
+      "text": "The fixed version says zero.",
+      "start": 11.554149659863945,
+      "end": 13.585895691609977
+     }
+    ],
+    "end": 13.585895691609977
+   }
+  ]
+ },
+ "climate_nino34_gistemp": {
+  "dur": 16.58126984126984,
+  "sentences": [
+   {
+    "text": "El Nino to global temperature.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "El Nino to global temperature.",
+      "start": 0.0,
+      "end": 2.2871655328798184
+     }
+    ],
+    "end": 2.2871655328798184
+   },
+   {
+    "text": "El Nino remembers about seven months, so the window grows to thirteen years.",
+    "start": 2.737142857142857,
+    "chunks": [
+     {
+      "text": "El Nino remembers about seven months, so the window grows to thirteen years.",
+      "start": 2.737142857142857,
+      "end": 8.356371882086167
+     }
+    ],
+    "end": 8.356371882086167
+   },
+   {
+    "text": "The link is detected more strongly, but the delay comes out as one month, not about three.",
+    "start": 8.806349206349207,
+    "chunks": [
+     {
+      "text": "The link is detected more strongly, but the delay comes out as one month,",
+      "start": 8.806349206349207,
+      "end": 13.461950113378684
+     },
+     {
+      "text": "not about three.",
+      "start": 13.611927437641723,
+      "end": 14.807755102040817
+     }
+    ],
+    "end": 14.807755102040817
+   },
+   {
+    "text": "A mixed result.",
+    "start": 15.257732426303855,
+    "chunks": [
+     {
+      "text": "A mixed result.",
+      "start": 15.257732426303855,
+      "end": 16.58126984126984
+     }
+    ],
+    "end": 16.58126984126984
+   }
+  ]
+ },
+ "beijing_pm25": {
+  "dur": 10.826485260770975,
+  "sentences": [
+   {
+    "text": "Wind to air pollution in Beijing.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Wind to air pollution in Beijing.",
+      "start": 0.0,
+      "end": 2.5193650793650795
+     }
+    ],
+    "end": 2.5193650793650795
+   },
+   {
+    "text": "Wind remembers almost a day, so the window is twenty six days.",
+    "start": 2.9693424036281177,
+    "chunks": [
+     {
+      "text": "Wind remembers almost a day, so the window is twenty six days.",
+      "start": 2.9693424036281177,
+      "end": 7.950022675736961
+     }
+    ],
+    "end": 7.950022675736961
+   },
+   {
+    "text": "The link is found far above chance.",
+    "start": 8.4,
+    "chunks": [
+     {
+      "text": "The link is found far above chance.",
+      "start": 8.4,
+      "end": 10.826485260770975
+     }
+    ],
+    "end": 10.826485260770975
+   }
+  ]
+ },
+ "gas_furnace": {
+  "dur": 11.11673469387755,
+  "sentences": [
+   {
+    "text": "A gas furnace, with only two hundred ninety six data points.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "A gas furnace, with only two hundred ninety six data points.",
+      "start": 0.0,
+      "end": 4.539501133786848
+     }
+    ],
+    "end": 4.539501133786848
+   },
+   {
+    "text": "The window it wants is longer than the data allows.",
+    "start": 4.989478458049887,
+    "chunks": [
+     {
+      "text": "The window it wants is longer than the data allows.",
+      "start": 4.989478458049887,
+      "end": 8.449251700680271
+     }
+    ],
+    "end": 8.449251700680271
+   },
+   {
+    "text": "Here, the fixed settings win.",
+    "start": 8.899229024943311,
+    "chunks": [
+     {
+      "text": "Here, the fixed settings win.",
+      "start": 8.899229024943311,
+      "end": 11.11673469387755
+     }
+    ],
+    "end": 11.11673469387755
+   }
+  ]
+ },
+ "gasoline_weekly_diff": {
+  "dur": 9.340408163265305,
+  "sentences": [
+   {
+    "text": "Crude oil to petrol prices.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Crude oil to petrol prices.",
+      "start": 0.0,
+      "end": 2.2407256235827666
+     }
+    ],
+    "end": 2.2407256235827666
+   },
+   {
+    "text": "Both versions detect the link.",
+    "start": 2.690702947845805,
+    "chunks": [
+     {
+      "text": "Both versions detect the link.",
+      "start": 2.690702947845805,
+      "end": 4.873378684807256
+     }
+    ],
+    "end": 4.873378684807256
+   },
+   {
+    "text": "But weekly data is too coarse to see the one to two week lag.",
+    "start": 5.323356009070295,
+    "chunks": [
+     {
+      "text": "But weekly data is too coarse to see the one to two week lag.",
+      "start": 5.323356009070295,
+      "end": 9.340408163265305
+     }
+    ],
+    "end": 9.340408163265305
+   }
+  ]
+ },
+ "jena_T_rh": {
+  "dur": 12.300952380952381,
+  "sentences": [
+   {
+    "text": "Temperature and humidity: a control, with zero delay.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Temperature and humidity: a control, with zero delay.",
+      "start": 0.0,
+      "end": 4.284081632653061
+     }
+    ],
+    "end": 4.284081632653061
+   },
+   {
+    "text": "Both versions find zero.",
+    "start": 4.734058956916099,
+    "chunks": [
+     {
+      "text": "Both versions find zero.",
+      "start": 4.734058956916099,
+      "end": 6.742585034013605
+     }
+    ],
+    "end": 6.742585034013605
+   },
+   {
+    "text": "The yearly cycle makes fake stability high, and adaptive warns about it.",
+    "start": 7.192562358276644,
+    "chunks": [
+     {
+      "text": "The yearly cycle makes fake stability high, and adaptive warns about it.",
+      "start": 7.192562358276644,
+      "end": 12.300952380952381
+     }
+    ],
+    "end": 12.300952380952381
+   }
+  ]
+ },
+ "sleep_eeg_delta_sigma": {
+  "dur": 9.945986394557822,
+  "sentences": [
+   {
+    "text": "Sleep E E G.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Sleep E E G.",
+      "start": 0.0,
+      "end": 1.5325170068027212
+     }
+    ],
+    "end": 1.5325170068027212
+   },
+   {
+    "text": "Fully automatic, the window becomes twenty nine minutes, and the answer stays the same at any sampling rate.",
+    "start": 1.9824943310657597,
+    "chunks": [
+     {
+      "text": "Fully automatic, the window becomes twenty nine minutes,",
+      "start": 1.9824943310657597,
+      "end": 6.266575963718821
+     },
+     {
+      "text": "and the answer stays the same at any sampling rate.",
+      "start": 6.416553287981859,
+      "end": 9.945986394557822
+     }
+    ],
+    "end": 9.945986394557822
+   }
+  ]
+ },
+ "neurokit_hr_rsp": {
+  "dur": 10.015646258503402,
+  "sentences": [
+   {
+    "text": "Heart rate and breathing.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Heart rate and breathing.",
+      "start": 0.0,
+      "end": 1.9620861678004535
+     }
+    ],
+    "end": 1.9620861678004535
+   },
+   {
+    "text": "The breathing rhythm caps the delay, and the settings end up close to the original ones, because those already fit.",
+    "start": 2.412063492063492,
+    "chunks": [
+     {
+      "text": "The breathing rhythm caps the delay,",
+      "start": 2.412063492063492,
+      "end": 4.676009070294785
+     },
+     {
+      "text": "and the settings end up close to the original ones, because those already fit.",
+      "start": 4.825986394557823,
+      "end": 10.015646258503402
+     }
+    ],
+    "end": 10.015646258503402
+   }
+  ]
+ },
+ "board": {
+  "dur": 6.516371882086168,
+  "sentences": [
+   {
+    "text": "Nine fields.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Nine fields.",
+      "start": 0.0,
+      "end": 1.3931972789115645
+     }
+    ],
+    "end": 1.3931972789115645
+   },
+   {
+    "text": "Four better.",
+    "start": 1.8431746031746032,
+    "chunks": [
+     {
+      "text": "Four better.",
+      "start": 1.8431746031746032,
+      "end": 2.760362811791383
+     }
+    ],
+    "end": 2.760362811791383
+   },
+   {
+    "text": "Four ties or mixed.",
+    "start": 3.210340136054422,
+    "chunks": [
+     {
+      "text": "Four ties or mixed.",
+      "start": 3.210340136054422,
+      "end": 4.626757369614513
+     }
+    ],
+    "end": 4.626757369614513
+   },
+   {
+    "text": "And one worse.",
+    "start": 5.076734693877551,
+    "chunks": [
+     {
+      "text": "And one worse.",
+      "start": 5.076734693877551,
+      "end": 6.516371882086168
+     }
+    ],
+    "end": 6.516371882086168
+   }
+  ]
+ },
+ "outro": {
+  "dur": 11.848163265306123,
+  "sentences": [
+   {
+    "text": "Use the original settings for very short data.",
+    "start": 0.0,
+    "chunks": [
+     {
+      "text": "Use the original settings for very short data.",
+      "start": 0.0,
+      "end": 3.1463038548752835
+     }
+    ],
+    "end": 3.1463038548752835
+   },
+   {
+    "text": "Choose your time resolution.",
+    "start": 3.596281179138322,
+    "chunks": [
+     {
+      "text": "Choose your time resolution.",
+      "start": 3.596281179138322,
+      "end": 5.268117913832199
+     }
+    ],
+    "end": 5.268117913832199
+   },
+   {
+    "text": "And remember: for rhythmic signals, delays are limited to half a cycle.",
+    "start": 5.718095238095238,
+    "chunks": [
+     {
+      "text": "And remember: for rhythmic signals, delays are limited to half a cycle.",
+      "start": 5.718095238095238,
+      "end": 11.848163265306123
+     }
+    ],
+    "end": 11.848163265306123
+   }
+  ]
+ }
+}
