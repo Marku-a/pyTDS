@@ -100,3 +100,13 @@ Every number names the setting, stability rule, assignment, branch and file. Set
 fewer than 25 subjects in a contrast are flagged. Results are written to the project files
 (not GitHub). Prior result for comparison (older aTDS, 300-s cap, other rules, ccr-e180a963
 `paper/simple/atds_simple.tex`): no sharpening; W−DS significant-links gain −1.17.
+
+## Amendment 2 (2026-12-11, after the first results): 120 s aTDS as the main comparison
+
+At Asaf's request, after he had seen the first results: the main aTDS comparison is now aTDS with
+`TDSParams(fs=1, max_window_seconds=120)` passed as `base` to `adaptive_params` (with hypnograms),
+reported under the default "any" rule only. The 120 s limit comes from the open-cohort evidence
+(Ronny only said that 11 min is too long). The primary family is this one setting × 5 contrasts
+(Bonferroni level 99 %). Asaf also approved a 90 s limit as a sensitivity check. Because this choice
+was made after the first results, these verdicts are not confirmatory; the 120 s cap was already a
+primary setting in the original family (`atds_cap120`, identical parameters).

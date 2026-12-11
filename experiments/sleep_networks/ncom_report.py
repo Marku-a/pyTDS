@@ -84,7 +84,8 @@ def part_a(d, setting):
     return out
 
 
-def part_b(d, metric="n_links_sm", settings=PRIMARY + SECONDARY):
+def part_b(d, metric="n_links_sm", settings=None):
+    settings = settings or PRIMARY + SECONDARY
     M = {s: np.array(d["metrics"][metric][s], float) for s in ["published"] + settings if s in d["metrics"][metric]}
     rows = []
     for a, b in CONTRASTS:
@@ -117,16 +118,23 @@ def part_b(d, metric="n_links_sm", settings=PRIMARY + SECONDARY):
 
 
 def main():
+    global PRIMARY, SECONDARY, LEVEL_BONF
     ap = argparse.ArgumentParser()
     ap.add_argument("inp")
     ap.add_argument("out")
+    ap.add_argument("--primary", default=",".join(PRIMARY), help="settings in the primary family")
+    ap.add_argument("--secondary", default=",".join(SECONDARY))
     a = ap.parse_args()
+    PRIMARY = [x for x in a.primary.split(",") if x]
+    SECONDARY = [x for x in a.secondary.split(",") if x]
+    LEVEL_BONF = 1 - 0.05 / (len(PRIMARY) * len(CONTRASTS))
     d = json.load(open(a.inp))
     res = {"source": a.inp, "stability_anchor": d["stability_anchor"], "assign": d.get("assign"),
            "n_subjects": d["n_subjects"],
            "params": {k: [v["window"], v["overlap"], v["max_lag"], v["tolerance"]] for k, v in d["params"].items()},
            "subjects_with_stage": d["subjects_with_stage"],
            "part_a": part_a(d, "published"),
+           "primary": PRIMARY, "bonferroni_level": LEVEL_BONF,
            "part_b": {m: part_b(d, m) for m in ["n_links_sm", "n_links_rot", "excess_sm", "mean_tds"]}}
     json.dump(res, open(a.out, "w"), indent=1)
     print(json.dumps(res["part_a"]["checks"], indent=1))

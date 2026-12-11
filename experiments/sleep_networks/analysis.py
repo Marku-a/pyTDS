@@ -72,7 +72,7 @@ def node_kind(name):
     return "brain" if "_" in name else "organ"
 
 
-def make_settings(subs, caps=(), stability_anchor="end"):
+def make_settings(subs, caps=(), stability_anchor="end", max_window_seconds=()):
     X = [s["X"] for s in subs]
     H = [s["stages"] for s in subs]
     cap = stage_window_cap(H, codes=CODES)
@@ -91,6 +91,11 @@ def make_settings(subs, caps=(), stability_anchor="end"):
     for c in caps:
         pc_, ic_ = pyTDS.adaptive_params(X, hypnograms=H, max_window=int(c), seed=SEED, base=base, return_info=True)
         settings[f"atds_cap{int(c)}"] = pc_
+    for m in max_window_seconds:
+        # the package route: TDSParams(fs=1, max_window_seconds=m) passed as base to adaptive_params
+        bm = replace(base, fs=1.0, max_window_seconds=float(m))
+        pm, im = pyTDS.adaptive_params(X, hypnograms=H, seed=SEED, base=bm, return_info=True)
+        settings[f"atds_mws{int(m)}"] = pm
     info = {"stage_window_cap": cap, "atds": _clean(ia), "atds_nocap": _clean(inn), "pub_caltol": _clean(ic)}
     return settings, info
 
@@ -371,6 +376,8 @@ def main():
     ap.add_argument("--stability-anchor", default="end", choices=["end", "any", "center"],
                     help="stability rule for every setting: 'any' is the pyTDS default (Bashan et al. 2012), "
                          "'center' the Bartsch/TDS.m middle-point rule, 'end' causal")
+    ap.add_argument("--max-window-seconds", default="",
+                    help="comma-separated aTDS window limits in seconds via TDSParams.max_window_seconds")
     ap.add_argument("--assign", default="purity", choices=["purity", "center"],
                     help="window-to-stage assignment: >= 80 %% of samples (purity) or the middle sample (center)")
     ap.add_argument("--null-settings", default=None,
@@ -385,7 +392,8 @@ def main():
     names = D.NAMES[_dataset_of(a.cache, subs)]
     P = len(names)
     pairs = list(combinations(range(P), 2))
-    settings, pinfo = make_settings(subs, caps, a.stability_anchor)
+    mws = [float(x) for x in a.max_window_seconds.split(",") if x]
+    settings, pinfo = make_settings(subs, caps, a.stability_anchor, mws)
     print("params:", {k: (v.window, v.overlap, v.max_lag, v.tolerance) for k, v in settings.items()},
           "cap", pinfo["stage_window_cap"], f"{time.time() - t0:.0f}s", flush=True)
     null_settings = (a.null_settings.split(",") if a.null_settings else
