@@ -44,13 +44,13 @@ sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import datasets as D  # noqa: E402
 import pyTDS  # noqa: E402
 from pyTDS import TDSParams  # noqa: E402
-from pyTDS.core import stable_label, time_delay_interaction  # noqa: E402
+from pyTDS.core import stable_label, tested_mask, time_delay_interaction  # noqa: E402
 from pyTDS.stages import (stage_matched_surrogate, stage_scores, stage_window_cap,  # noqa: E402
                           window_stages, window_starts)
 
 STAGES = ["W", "LS", "DS", "REM"]
 CODES = (0, 1, 2, 3)
-CONTRASTS = [("LS", "DS"), ("W", "DS"), ("REM", "DS"), ("LS", "REM")]
+CONTRASTS = [("LS", "DS"), ("W", "DS"), ("REM", "DS"), ("LS", "REM"), ("W", "REM")]
 PURITY = 0.8
 SEED = 0
 N_BOOT = 5000
@@ -120,6 +120,27 @@ def _labels(x, y, p):
     return stable_label(tau, p)
 
 
+def _ws(st, p):
+    """Stage of each window: 'purity' (>= 80 % of its samples, default) or 'center' (stage of the window's
+    middle sample, as in the MSc-project reproduction of Bashan et al. 2012)."""
+    if G.get("assign", "purity") == "center":
+        starts = window_starts(len(st), p)
+        c = np.asarray(st)[starts + p.window // 2].astype(int)
+        return np.where(np.isin(c, CODES), c, -1)
+    return window_stages(st, p, PURITY, CODES)
+
+
+def _scores(lab, ws, p, codes=CODES):
+    """Per-stage TDS (%) over the windows the stability rule tests (all for "any"/"end")."""
+    return stage_scores(lab, ws, codes, tested=tested_mask(len(lab), p))
+
+
+def _counts(lab, ws, p):
+    """Stable and tested window counts per stage (for group-weighted pooling as in Bashan et al. 2012)."""
+    t = tested_mask(len(lab), p)
+    return np.array([[float(np.sum(lab[(ws == c) & t])), float(np.sum((ws == c) & t))] for c in CODES])
+
+
 def _event_classes(ev, st, p):
     """Window class for the apnea analysis: 1 = event window (>= 10 s of events), 0 = event-free, -1 other.
     Only light-sleep windows (stage LS) are classed."""
@@ -138,17 +159,19 @@ def w_real(s):
     X, st, ev = sub["X"], sub["stages"], sub["events"]
     out = {}
     for name, p in G["settings"].items():
-        ws = window_stages(st, p, PURITY, CODES)
+        ws = _ws(st, p)
         cl = _event_classes(ev, st, p) if ev.any() else None
         res = np.full((len(G["pairs"]), 4), np.nan)
+        cnt = np.zeros((len(G["pairs"]), 4, 2))
         evr = np.full((len(G["pairs"]), 2), np.nan)
         for k, (i, j) in enumerate(G["pairs"]):
             lab = _labels(X[:, i], X[:, j], p)
-            res[k] = stage_scores(lab, ws, CODES)
+            res[k] = _scores(lab, ws, p)
+            cnt[k] = _counts(lab, ws, p)
             if cl is not None:
-                evr[k] = stage_scores(lab, cl, (0, 1))
+                evr[k] = _scores(lab, cl, p, (0, 1))
         n_win = np.array([(ws == c).sum() for c in CODES])
-        out[name] = {"tds": res, "n_win": n_win, "events": evr}
+        out[name] = {"tds": res, "n_win": n_win, "events": evr, "counts": cnt}
     return s, out
 
 
@@ -161,16 +184,16 @@ def w_rot(s):
         p = G["settings"][name]
         n = len(st)
         lo = max(p.window, n // 10)
-        ws = window_stages(st, p, PURITY, CODES)
+        ws = _ws(st, p)
         cl = _event_classes(ev, st, p) if ev.any() else None
         res = np.full((len(G["pairs"]), G["n_rot"], 4), np.nan)
         evr = np.full((len(G["pairs"]), G["n_rot"], 2), np.nan)
         for k, (i, j) in enumerate(G["pairs"]):
             for r in range(G["n_rot"]):
                 lab = _labels(X[:, i], np.roll(X[:, j], int(rng.integers(lo, n - lo))), p)
-                res[k, r] = stage_scores(lab, ws, CODES)
+                res[k, r] = _scores(lab, ws, p)
                 if cl is not None:
-                    evr[k, r] = stage_scores(lab, cl, (0, 1))
+                    evr[k, r] = _scores(lab, cl, p, (0, 1))
         out[name] = {"tds": res, "events": evr}
     return s, out
 
@@ -189,7 +212,7 @@ def w_sm(k):
             ha = subs[a]["stages"]
             y, miss = stage_matched_surrogate(subs[b]["X"][:, j], subs[b]["stages"], ha, r2, CODES)
             lab = _labels(subs[a]["X"][:, i], y, p)
-            r = stage_scores(lab, window_stages(ha, p, PURITY, CODES), CODES)
+            r = _scores(lab, _ws(ha, p), p)
             for c in miss:
                 r[c] = np.nan
             res[d] = r
@@ -339,8 +362,15 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-subjects", type=int, default=None)
     ap.add_argument("--caps", default="90,120,300,600", help="extra fixed window caps for the sensitivity sweep")
-    ap.add_argument("--stability-anchor", default="end", choices=["end", "any"],
-                    help="stability rule for every setting; 'end' reproduces the MATLAB benchmark (43.6 %%)")
+    ap.add_argument("--stability-anchor", default="end", choices=["end", "any", "center"],
+                    help="stability rule for every setting: 'any' is the pyTDS default (Bashan et al. 2012), "
+                         "'center' the Bartsch/TDS.m middle-point rule, 'end' causal")
+    ap.add_argument("--assign", default="purity", choices=["purity", "center"],
+                    help="window-to-stage assignment: >= 80 %% of samples (purity) or the middle sample (center)")
+    ap.add_argument("--null-settings", default=None,
+                    help="comma-separated settings that get the nulls (default: all except atds_nocap)")
+    ap.add_argument("--save-raw", action="store_true",
+                    help="also store per-subject link TDS, stable/tested counts and the stage-matched draws")
     a = ap.parse_args()
     caps = [int(c) for c in a.caps.split(",") if c]
     t0 = time.time()
@@ -352,8 +382,10 @@ def main():
     settings, pinfo = make_settings(subs, caps, a.stability_anchor)
     print("params:", {k: (v.window, v.overlap, v.max_lag, v.tolerance) for k, v in settings.items()},
           "cap", pinfo["stage_window_cap"], f"{time.time() - t0:.0f}s", flush=True)
-    G.update(subs=subs, settings=settings, pairs=pairs, n_rot=a.n_rot, n_draws=a.n_draws,
-             null_settings=["published", "atds", "pub_caltol", "atds_tol1"] + [k for k in settings if k.startswith("atds_cap")])
+    null_settings = (a.null_settings.split(",") if a.null_settings else
+                     ["published", "atds", "pub_caltol", "atds_tol1"] + [k for k in settings if k.startswith("atds_cap")])
+    G.update(subs=subs, settings=settings, pairs=pairs, n_rot=a.n_rot, n_draws=a.n_draws, assign=a.assign,
+             null_settings=null_settings)
 
     with Pool(a.workers) as pool:
         real = dict(pool.imap_unordered(w_real, range(len(subs))))
@@ -419,7 +451,12 @@ def main():
         "link_frac_sig_sm": {s: np.nanmean(np.where(np.isfinite(TDS[s]), TDS[s] > thr_sm[s][None], np.nan),
                                            axis=0).tolist() for s in nullset},
         "kinds": kinds.tolist(),
+        "assign": a.assign,
     }
+    if a.save_raw:
+        out["raw"] = {"tds": {s: TDS[s].tolist() for s in allset},
+                      "counts": {s: np.stack([real[k][s]["counts"] for k in range(S)]).tolist() for s in allset},
+                      "sm_draws": {s: SM[s].tolist() for s in nullset}}
 
     covs = {}
     for key in ["age", "ahi"]:
@@ -474,7 +511,7 @@ def _mean_se(v):
 def _dataset_of(cache, subs):
     n = subs[0]["X"].shape[1]
     base = os.path.basename(os.path.normpath(cache)).lower()
-    for k in ("sleepedf", "ucddb", "shhs", "cinc2018"):
+    for k in ("ncom", "sleepedf", "ucddb", "shhs", "cinc2018"):
         if k in base:
             return k
     return "sleepedf" if n == 13 else "shhs"

@@ -35,6 +35,9 @@ NAMES = {
     "ucddb": [f"C3_{b}" for b in BAND_NAMES] + [f"C4_{b}" for b in BAND_NAMES] + ["EOG", "Chin", "HR", "Resp"],
     "shhs": [f"C3_{b}" for b in BAND_NAMES] + [f"C4_{b}" for b in BAND_NAMES] + ["EOG", "Chin", "HR", "Resp"],
     "cinc2018": [f"C3_{b}" for b in BAND_NAMES] + [f"C4_{b}" for b in BAND_NAMES] + ["EOG", "Chin", "HR", "Resp"],
+    # Bashan et al. 2012 (NComm) cohort as prepared in the MSc project (prepare_ncom.py); column order of
+    # All_data_clean.mat. One EEG channel (5 band powers), as in the 10-node network of the paper.
+    "ncom": ["HR", "Resp", "Chin", "Leg", "Eye", "EEG_delta", "EEG_theta", "EEG_alpha", "EEG_sigma", "EEG_beta"],
 }
 
 
