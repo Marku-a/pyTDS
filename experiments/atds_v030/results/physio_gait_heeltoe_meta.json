@@ -1,0 +1,1268 @@
+{
+ "dataset": "gait_heeltoe",
+ "git_head": "42708e0cc72c9bcc59a3e370535f71328990b315",
+ "command": "experiments/atds_v030/physio_extra.py --datasets gait,cves,prcp,apnea --jobs 4",
+ "wall_time_s": 143.12563371658325,
+ "K": 99,
+ "fs": 100.0,
+ "limit_s": 60.0,
+ "x": "left heel sensor",
+ "y": "left toe sensor",
+ "reference": "median heel-sensor rise -> toe-sensor rise within stance (20 % of sensor max), mod stride",
+ "ref_tol_s": 0.05,
+ "records": [
+  "GaCo01_01",
+  "GaCo02_01",
+  "GaCo03_01",
+  "GaCo04_01",
+  "GaCo05_01",
+  "GaCo06_01",
+  "GaCo07_01",
+  "GaCo08_01",
+  "GaCo09_01",
+  "GaCo10_01",
+  "GaCo11_01",
+  "GaCo12_01",
+  "GaCo13_01",
+  "GaCo14_01",
+  "GaCo15_01",
+  "GaCo16_01",
+  "GaCo17_01",
+  "GaCo22_01",
+  "GaPt03_01",
+  "GaPt04_01",
+  "GaPt05_01",
+  "GaPt06_01",
+  "GaPt07_01",
+  "GaPt08_01",
+  "GaPt09_01",
+  "GaPt12_01",
+  "GaPt13_01",
+  "GaPt14_01",
+  "GaPt15_01",
+  "GaPt16_01",
+  "GaPt17_01",
+  "GaPt18_01",
+  "GaPt19_01",
+  "GaPt20_01",
+  "GaPt21_01",
+  "GaPt22_01",
+  "GaPt23_01",
+  "GaPt24_01",
+  "GaPt25_01",
+  "GaPt26_01",
+  "GaPt27_01",
+  "GaPt28_01",
+  "GaPt29_01",
+  "GaPt30_01",
+  "GaPt31_01",
+  "GaPt32_01",
+  "GaPt33_01",
+  "JuCo01_01",
+  "JuCo02_01",
+  "JuCo03_01",
+  "JuCo04_01",
+  "JuCo05_01",
+  "JuCo06_01",
+  "JuCo07_01",
+  "JuCo08_01",
+  "JuCo09_01",
+  "JuCo11_01",
+  "JuCo12_01",
+  "JuCo13_01",
+  "JuCo14_01",
+  "JuCo15_01",
+  "JuCo16_01",
+  "JuCo17_01",
+  "JuCo18_01",
+  "JuCo19_01",
+  "JuCo20_01",
+  "JuCo21_01",
+  "JuCo22_01",
+  "JuCo23_01",
+  "JuCo24_01",
+  "JuCo25_01",
+  "JuCo26_01",
+  "JuPt01_01",
+  "JuPt02_01",
+  "JuPt03_01",
+  "JuPt04_01",
+  "JuPt05_01",
+  "JuPt06_01",
+  "JuPt07_01",
+  "JuPt08_01",
+  "JuPt09_01",
+  "JuPt10_01",
+  "JuPt11_01",
+  "JuPt12_01",
+  "JuPt13_01",
+  "JuPt14_01",
+  "JuPt15_01",
+  "JuPt16_01",
+  "JuPt17_01",
+  "JuPt18_01",
+  "JuPt19_01",
+  "JuPt20_01",
+  "JuPt21_01",
+  "JuPt22_01",
+  "JuPt23_01",
+  "JuPt24_01",
+  "JuPt25_01",
+  "JuPt26_01",
+  "JuPt27_01",
+  "JuPt28_01",
+  "JuPt29_01",
+  "SiCo01_01",
+  "SiCo03_01",
+  "SiCo04_01",
+  "SiCo05_01",
+  "SiCo06_01",
+  "SiCo07_01",
+  "SiCo08_01",
+  "SiCo09_01",
+  "SiCo10_01",
+  "SiCo11_01",
+  "SiCo12_01",
+  "SiCo13_01",
+  "SiCo14_01",
+  "SiCo15_01",
+  "SiCo16_01",
+  "SiCo17_01",
+  "SiCo18_01",
+  "SiCo19_01",
+  "SiCo20_01",
+  "SiCo21_01",
+  "SiCo22_01",
+  "SiCo23_01",
+  "SiCo24_01",
+  "SiCo25_01",
+  "SiCo26_01",
+  "SiCo27_01",
+  "SiCo28_01",
+  "SiCo29_01",
+  "SiCo30_01",
+  "SiPt02_01",
+  "SiPt04_01",
+  "SiPt05_01",
+  "SiPt07_01",
+  "SiPt08_01",
+  "SiPt09_01",
+  "SiPt10_01",
+  "SiPt12_01",
+  "SiPt13_01",
+  "SiPt14_01",
+  "SiPt15_01",
+  "SiPt16_01",
+  "SiPt17_01",
+  "SiPt18_01",
+  "SiPt19_01",
+  "SiPt20_01",
+  "SiPt21_01",
+  "SiPt22_01",
+  "SiPt23_01",
+  "SiPt24_01",
+  "SiPt25_01",
+  "SiPt27_01",
+  "SiPt28_01",
+  "SiPt29_01",
+  "SiPt30_01",
+  "SiPt31_01",
+  "SiPt32_01",
+  "SiPt33_01",
+  "SiPt34_01",
+  "SiPt35_01",
+  "SiPt36_01",
+  "SiPt37_01",
+  "SiPt38_01",
+  "SiPt39_01",
+  "SiPt40_01"
+ ],
+ "skipped": {},
+ "selection": {
+  "n_first_trials": 165
+ },
+ "record_info": {
+  "GaCo01_01": {
+   "n_strides": 99,
+   "stride_s": 1.22,
+   "dur_s": 121.19
+  },
+  "GaCo02_01": {
+   "n_strides": 111,
+   "stride_s": 1.1,
+   "dur_s": 121.19
+  },
+  "GaCo03_01": {
+   "n_strides": 97,
+   "stride_s": 1.23,
+   "dur_s": 121.19
+  },
+  "GaCo04_01": {
+   "n_strides": 98,
+   "stride_s": 1.23,
+   "dur_s": 121.19
+  },
+  "GaCo05_01": {
+   "n_strides": 116,
+   "stride_s": 1.05,
+   "dur_s": 121.19
+  },
+  "GaCo06_01": {
+   "n_strides": 103,
+   "stride_s": 1.16,
+   "dur_s": 121.19
+  },
+  "GaCo07_01": {
+   "n_strides": 114,
+   "stride_s": 1.04,
+   "dur_s": 121.19
+  },
+  "GaCo08_01": {
+   "n_strides": 99,
+   "stride_s": 1.2,
+   "dur_s": 121.19
+  },
+  "GaCo09_01": {
+   "n_strides": 114,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "GaCo10_01": {
+   "n_strides": 113,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "GaCo11_01": {
+   "n_strides": 119,
+   "stride_s": 1.01,
+   "dur_s": 121.19
+  },
+  "GaCo12_01": {
+   "n_strides": 121,
+   "stride_s": 1.0,
+   "dur_s": 121.19
+  },
+  "GaCo13_01": {
+   "n_strides": 120,
+   "stride_s": 1.0,
+   "dur_s": 121.19
+  },
+  "GaCo14_01": {
+   "n_strides": 109,
+   "stride_s": 1.08,
+   "dur_s": 121.19
+  },
+  "GaCo15_01": {
+   "n_strides": 114,
+   "stride_s": 1.03,
+   "dur_s": 121.19
+  },
+  "GaCo16_01": {
+   "n_strides": 112,
+   "stride_s": 1.03,
+   "dur_s": 121.19
+  },
+  "GaCo17_01": {
+   "n_strides": 108,
+   "stride_s": 1.08,
+   "dur_s": 121.19
+  },
+  "GaCo22_01": {
+   "n_strides": 110,
+   "stride_s": 1.08,
+   "dur_s": 121.19
+  },
+  "GaPt03_01": {
+   "n_strides": 81,
+   "stride_s": 1.535,
+   "dur_s": 121.19
+  },
+  "GaPt04_01": {
+   "n_strides": 93,
+   "stride_s": 1.275,
+   "dur_s": 121.19
+  },
+  "GaPt05_01": {
+   "n_strides": 112,
+   "stride_s": 1.08,
+   "dur_s": 121.19
+  },
+  "GaPt06_01": {
+   "n_strides": 104,
+   "stride_s": 1.15,
+   "dur_s": 121.19
+  },
+  "GaPt07_01": {
+   "n_strides": 82,
+   "stride_s": 1.41,
+   "dur_s": 121.19
+  },
+  "GaPt08_01": {
+   "n_strides": 105,
+   "stride_s": 1.14,
+   "dur_s": 121.19
+  },
+  "GaPt09_01": {
+   "n_strides": 123,
+   "stride_s": 0.98,
+   "dur_s": 121.19
+  },
+  "GaPt12_01": {
+   "n_strides": 121,
+   "stride_s": 0.99,
+   "dur_s": 121.19
+  },
+  "GaPt13_01": {
+   "n_strides": 125,
+   "stride_s": 0.98,
+   "dur_s": 121.19
+  },
+  "GaPt14_01": {
+   "n_strides": 118,
+   "stride_s": 1.0,
+   "dur_s": 121.19
+  },
+  "GaPt15_01": {
+   "n_strides": 109,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "GaPt16_01": {
+   "n_strides": 111,
+   "stride_s": 1.05,
+   "dur_s": 121.19
+  },
+  "GaPt17_01": {
+   "n_strides": 103,
+   "stride_s": 1.17,
+   "dur_s": 121.19
+  },
+  "GaPt18_01": {
+   "n_strides": 105,
+   "stride_s": 1.14,
+   "dur_s": 121.19
+  },
+  "GaPt19_01": {
+   "n_strides": 127,
+   "stride_s": 0.94,
+   "dur_s": 121.19
+  },
+  "GaPt20_01": {
+   "n_strides": 108,
+   "stride_s": 1.11,
+   "dur_s": 121.19
+  },
+  "GaPt21_01": {
+   "n_strides": 119,
+   "stride_s": 1.02,
+   "dur_s": 121.19
+  },
+  "GaPt22_01": {
+   "n_strides": 96,
+   "stride_s": 1.25,
+   "dur_s": 121.19
+  },
+  "GaPt23_01": {
+   "n_strides": 74,
+   "stride_s": 1.62,
+   "dur_s": 121.19
+  },
+  "GaPt24_01": {
+   "n_strides": 116,
+   "stride_s": 1.02,
+   "dur_s": 121.19
+  },
+  "GaPt25_01": {
+   "n_strides": 123,
+   "stride_s": 0.96,
+   "dur_s": 121.19
+  },
+  "GaPt26_01": {
+   "n_strides": 106,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "GaPt27_01": {
+   "n_strides": 109,
+   "stride_s": 1.11,
+   "dur_s": 121.19
+  },
+  "GaPt28_01": {
+   "n_strides": 109,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "GaPt29_01": {
+   "n_strides": 120,
+   "stride_s": 1.0,
+   "dur_s": 121.19
+  },
+  "GaPt30_01": {
+   "n_strides": 111,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "GaPt31_01": {
+   "n_strides": 110,
+   "stride_s": 1.11,
+   "dur_s": 121.19
+  },
+  "GaPt32_01": {
+   "n_strides": 121,
+   "stride_s": 0.99,
+   "dur_s": 121.19
+  },
+  "GaPt33_01": {
+   "n_strides": 98,
+   "stride_s": 1.23,
+   "dur_s": 121.19
+  },
+  "JuCo01_01": {
+   "n_strides": 44,
+   "stride_s": 1.18,
+   "dur_s": 53.49
+  },
+  "JuCo02_01": {
+   "n_strides": 37,
+   "stride_s": 1.06,
+   "dur_s": 40.34
+  },
+  "JuCo03_01": {
+   "n_strides": 38,
+   "stride_s": 1.0,
+   "dur_s": 40.53
+  },
+  "JuCo04_01": {
+   "n_strides": 86,
+   "stride_s": 1.05,
+   "dur_s": 91.96
+  },
+  "JuCo05_01": {
+   "n_strides": 79,
+   "stride_s": 1.08,
+   "dur_s": 88.65
+  },
+  "JuCo06_01": {
+   "n_strides": 110,
+   "stride_s": 1.01,
+   "dur_s": 115.23
+  },
+  "JuCo07_01": {
+   "n_strides": 82,
+   "stride_s": 0.95,
+   "dur_s": 80.32
+  },
+  "JuCo08_01": {
+   "n_strides": 80,
+   "stride_s": 1.04,
+   "dur_s": 84.63
+  },
+  "JuCo09_01": {
+   "n_strides": 83,
+   "stride_s": 0.91,
+   "dur_s": 77.71
+  },
+  "JuCo11_01": {
+   "n_strides": 75,
+   "stride_s": 1.17,
+   "dur_s": 90.34
+  },
+  "JuCo12_01": {
+   "n_strides": 86,
+   "stride_s": 1.08,
+   "dur_s": 96.41
+  },
+  "JuCo13_01": {
+   "n_strides": 80,
+   "stride_s": 1.11,
+   "dur_s": 90.12
+  },
+  "JuCo14_01": {
+   "n_strides": 71,
+   "stride_s": 1.1,
+   "dur_s": 79.13
+  },
+  "JuCo15_01": {
+   "n_strides": 81,
+   "stride_s": 1.1,
+   "dur_s": 90.86
+  },
+  "JuCo16_01": {
+   "n_strides": 76,
+   "stride_s": 0.97,
+   "dur_s": 76.07
+  },
+  "JuCo17_01": {
+   "n_strides": 66,
+   "stride_s": 1.05,
+   "dur_s": 71.52
+  },
+  "JuCo18_01": {
+   "n_strides": 80,
+   "stride_s": 1.09,
+   "dur_s": 90.11
+  },
+  "JuCo19_01": {
+   "n_strides": 79,
+   "stride_s": 1.06,
+   "dur_s": 85.48
+  },
+  "JuCo20_01": {
+   "n_strides": 100,
+   "stride_s": 1.06,
+   "dur_s": 106.85
+  },
+  "JuCo21_01": {
+   "n_strides": 79,
+   "stride_s": 1.19,
+   "dur_s": 95.23
+  },
+  "JuCo22_01": {
+   "n_strides": 85,
+   "stride_s": 1.11,
+   "dur_s": 96.52
+  },
+  "JuCo23_01": {
+   "n_strides": 73,
+   "stride_s": 1.32,
+   "dur_s": 98.74
+  },
+  "JuCo24_01": {
+   "n_strides": 77,
+   "stride_s": 1.05,
+   "dur_s": 81.8
+  },
+  "JuCo25_01": {
+   "n_strides": 67,
+   "stride_s": 1.24,
+   "dur_s": 84.92
+  },
+  "JuCo26_01": {
+   "n_strides": 72,
+   "stride_s": 1.1,
+   "dur_s": 82.28
+  },
+  "JuPt01_01": {
+   "n_strides": 72,
+   "stride_s": 1.1,
+   "dur_s": 82.28
+  },
+  "JuPt02_01": {
+   "n_strides": 52,
+   "stride_s": 1.04,
+   "dur_s": 55.05
+  },
+  "JuPt03_01": {
+   "n_strides": 45,
+   "stride_s": 1.13,
+   "dur_s": 53.85
+  },
+  "JuPt04_01": {
+   "n_strides": 59,
+   "stride_s": 1.06,
+   "dur_s": 62.86
+  },
+  "JuPt05_01": {
+   "n_strides": 38,
+   "stride_s": 1.11,
+   "dur_s": 44.19
+  },
+  "JuPt06_01": {
+   "n_strides": 65,
+   "stride_s": 1.04,
+   "dur_s": 68.86
+  },
+  "JuPt07_01": {
+   "n_strides": 51,
+   "stride_s": 0.86,
+   "dur_s": 45.75
+  },
+  "JuPt08_01": {
+   "n_strides": 46,
+   "stride_s": 0.91,
+   "dur_s": 43.63
+  },
+  "JuPt09_01": {
+   "n_strides": 97,
+   "stride_s": 1.0,
+   "dur_s": 98.35
+  },
+  "JuPt10_01": {
+   "n_strides": 86,
+   "stride_s": 1.05,
+   "dur_s": 93.7
+  },
+  "JuPt11_01": {
+   "n_strides": 136,
+   "stride_s": 0.97,
+   "dur_s": 135.74
+  },
+  "JuPt12_01": {
+   "n_strides": 93,
+   "stride_s": 1.02,
+   "dur_s": 98.58
+  },
+  "JuPt13_01": {
+   "n_strides": 149,
+   "stride_s": 1.09,
+   "dur_s": 163.78
+  },
+  "JuPt14_01": {
+   "n_strides": 91,
+   "stride_s": 1.28,
+   "dur_s": 118.41
+  },
+  "JuPt15_01": {
+   "n_strides": 96,
+   "stride_s": 0.99,
+   "dur_s": 96.52
+  },
+  "JuPt16_01": {
+   "n_strides": 118,
+   "stride_s": 1.18,
+   "dur_s": 142.84
+  },
+  "JuPt17_01": {
+   "n_strides": 93,
+   "stride_s": 1.01,
+   "dur_s": 97.37
+  },
+  "JuPt18_01": {
+   "n_strides": 171,
+   "stride_s": 1.52,
+   "dur_s": 263.66
+  },
+  "JuPt19_01": {
+   "n_strides": 89,
+   "stride_s": 1.04,
+   "dur_s": 93.06
+  },
+  "JuPt20_01": {
+   "n_strides": 90,
+   "stride_s": 1.03,
+   "dur_s": 94.4
+  },
+  "JuPt21_01": {
+   "n_strides": 139,
+   "stride_s": 1.245,
+   "dur_s": 178.14
+  },
+  "JuPt22_01": {
+   "n_strides": 86,
+   "stride_s": 0.99,
+   "dur_s": 85.77
+  },
+  "JuPt23_01": {
+   "n_strides": 88,
+   "stride_s": 0.96,
+   "dur_s": 86.8
+  },
+  "JuPt24_01": {
+   "n_strides": 111,
+   "stride_s": 1.07,
+   "dur_s": 122.05
+  },
+  "JuPt25_01": {
+   "n_strides": 85,
+   "stride_s": 1.13,
+   "dur_s": 97.83
+  },
+  "JuPt26_01": {
+   "n_strides": 96,
+   "stride_s": 1.18,
+   "dur_s": 116.03
+  },
+  "JuPt27_01": {
+   "n_strides": 88,
+   "stride_s": 1.1,
+   "dur_s": 101.11
+  },
+  "JuPt28_01": {
+   "n_strides": 87,
+   "stride_s": 1.06,
+   "dur_s": 94.5
+  },
+  "JuPt29_01": {
+   "n_strides": 97,
+   "stride_s": 1.04,
+   "dur_s": 105.83
+  },
+  "SiCo01_01": {
+   "n_strides": 94,
+   "stride_s": 1.25,
+   "dur_s": 121.19
+  },
+  "SiCo03_01": {
+   "n_strides": 117,
+   "stride_s": 1.03,
+   "dur_s": 121.19
+  },
+  "SiCo04_01": {
+   "n_strides": 114,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "SiCo05_01": {
+   "n_strides": 110,
+   "stride_s": 1.08,
+   "dur_s": 121.19
+  },
+  "SiCo06_01": {
+   "n_strides": 113,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "SiCo07_01": {
+   "n_strides": 114,
+   "stride_s": 1.04,
+   "dur_s": 121.19
+  },
+  "SiCo08_01": {
+   "n_strides": 119,
+   "stride_s": 1.02,
+   "dur_s": 121.19
+  },
+  "SiCo09_01": {
+   "n_strides": 111,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "SiCo10_01": {
+   "n_strides": 123,
+   "stride_s": 0.98,
+   "dur_s": 121.19
+  },
+  "SiCo11_01": {
+   "n_strides": 134,
+   "stride_s": 0.88,
+   "dur_s": 121.19
+  },
+  "SiCo12_01": {
+   "n_strides": 131,
+   "stride_s": 0.92,
+   "dur_s": 121.19
+  },
+  "SiCo13_01": {
+   "n_strides": 114,
+   "stride_s": 1.05,
+   "dur_s": 121.19
+  },
+  "SiCo14_01": {
+   "n_strides": 105,
+   "stride_s": 1.13,
+   "dur_s": 121.19
+  },
+  "SiCo15_01": {
+   "n_strides": 118,
+   "stride_s": 1.02,
+   "dur_s": 121.19
+  },
+  "SiCo16_01": {
+   "n_strides": 98,
+   "stride_s": 1.23,
+   "dur_s": 121.19
+  },
+  "SiCo17_01": {
+   "n_strides": 109,
+   "stride_s": 1.095,
+   "dur_s": 121.19
+  },
+  "SiCo18_01": {
+   "n_strides": 109,
+   "stride_s": 1.08,
+   "dur_s": 121.19
+  },
+  "SiCo19_01": {
+   "n_strides": 102,
+   "stride_s": 1.17,
+   "dur_s": 121.19
+  },
+  "SiCo20_01": {
+   "n_strides": 107,
+   "stride_s": 1.13,
+   "dur_s": 121.19
+  },
+  "SiCo21_01": {
+   "n_strides": 114,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "SiCo22_01": {
+   "n_strides": 120,
+   "stride_s": 1.01,
+   "dur_s": 121.19
+  },
+  "SiCo23_01": {
+   "n_strides": 107,
+   "stride_s": 1.13,
+   "dur_s": 121.19
+  },
+  "SiCo24_01": {
+   "n_strides": 102,
+   "stride_s": 1.15,
+   "dur_s": 121.19
+  },
+  "SiCo25_01": {
+   "n_strides": 106,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "SiCo26_01": {
+   "n_strides": 99,
+   "stride_s": 1.21,
+   "dur_s": 121.19
+  },
+  "SiCo27_01": {
+   "n_strides": 116,
+   "stride_s": 1.04,
+   "dur_s": 121.19
+  },
+  "SiCo28_01": {
+   "n_strides": 102,
+   "stride_s": 1.18,
+   "dur_s": 121.19
+  },
+  "SiCo29_01": {
+   "n_strides": 115,
+   "stride_s": 1.05,
+   "dur_s": 121.19
+  },
+  "SiCo30_01": {
+   "n_strides": 114,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "SiPt02_01": {
+   "n_strides": 109,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "SiPt04_01": {
+   "n_strides": 104,
+   "stride_s": 1.16,
+   "dur_s": 121.19
+  },
+  "SiPt05_01": {
+   "n_strides": 101,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "SiPt07_01": {
+   "n_strides": 103,
+   "stride_s": 1.16,
+   "dur_s": 121.19
+  },
+  "SiPt08_01": {
+   "n_strides": 107,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "SiPt09_01": {
+   "n_strides": 107,
+   "stride_s": 1.13,
+   "dur_s": 121.19
+  },
+  "SiPt10_01": {
+   "n_strides": 99,
+   "stride_s": 1.21,
+   "dur_s": 121.19
+  },
+  "SiPt12_01": {
+   "n_strides": 100,
+   "stride_s": 1.19,
+   "dur_s": 121.19
+  },
+  "SiPt13_01": {
+   "n_strides": 110,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "SiPt14_01": {
+   "n_strides": 109,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "SiPt15_01": {
+   "n_strides": 114,
+   "stride_s": 1.04,
+   "dur_s": 121.19
+  },
+  "SiPt16_01": {
+   "n_strides": 101,
+   "stride_s": 1.2,
+   "dur_s": 121.19
+  },
+  "SiPt17_01": {
+   "n_strides": 105,
+   "stride_s": 1.14,
+   "dur_s": 121.19
+  },
+  "SiPt18_01": {
+   "n_strides": 97,
+   "stride_s": 1.22,
+   "dur_s": 121.19
+  },
+  "SiPt19_01": {
+   "n_strides": 107,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "SiPt20_01": {
+   "n_strides": 98,
+   "stride_s": 1.23,
+   "dur_s": 121.19
+  },
+  "SiPt21_01": {
+   "n_strides": 113,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "SiPt22_01": {
+   "n_strides": 110,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "SiPt23_01": {
+   "n_strides": 110,
+   "stride_s": 1.1,
+   "dur_s": 121.19
+  },
+  "SiPt24_01": {
+   "n_strides": 107,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "SiPt25_01": {
+   "n_strides": 116,
+   "stride_s": 1.04,
+   "dur_s": 121.19
+  },
+  "SiPt27_01": {
+   "n_strides": 107,
+   "stride_s": 1.11,
+   "dur_s": 121.19
+  },
+  "SiPt28_01": {
+   "n_strides": 107,
+   "stride_s": 1.11,
+   "dur_s": 121.19
+  },
+  "SiPt29_01": {
+   "n_strides": 94,
+   "stride_s": 1.27,
+   "dur_s": 121.19
+  },
+  "SiPt30_01": {
+   "n_strides": 109,
+   "stride_s": 1.09,
+   "dur_s": 121.19
+  },
+  "SiPt31_01": {
+   "n_strides": 107,
+   "stride_s": 1.12,
+   "dur_s": 121.19
+  },
+  "SiPt32_01": {
+   "n_strides": 96,
+   "stride_s": 1.25,
+   "dur_s": 121.19
+  },
+  "SiPt33_01": {
+   "n_strides": 106,
+   "stride_s": 1.14,
+   "dur_s": 121.19
+  },
+  "SiPt34_01": {
+   "n_strides": 112,
+   "stride_s": 1.07,
+   "dur_s": 121.19
+  },
+  "SiPt35_01": {
+   "n_strides": 105,
+   "stride_s": 1.145,
+   "dur_s": 121.19
+  },
+  "SiPt36_01": {
+   "n_strides": 113,
+   "stride_s": 1.06,
+   "dur_s": 121.19
+  },
+  "SiPt37_01": {
+   "n_strides": 98,
+   "stride_s": 1.21,
+   "dur_s": 121.19
+  },
+  "SiPt38_01": {
+   "n_strides": 104,
+   "stride_s": 1.16,
+   "dur_s": 121.19
+  },
+  "SiPt39_01": {
+   "n_strides": 120,
+   "stride_s": 1.07,
+   "dur_s": 121.19
+  },
+  "SiPt40_01": {
+   "n_strides": 120,
+   "stride_s": 1.0,
+   "dur_s": 121.19
+  }
+ },
+ "params": {
+  "published": {
+   "window": 6000,
+   "step": 3000,
+   "max_lag": 3000,
+   "tolerance": 100,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 529,
+   "step": 264,
+   "max_lag": 264,
+   "tolerance": 9,
+   "window_s": 5.29,
+   "step_s": 2.64,
+   "max_lag_s": 2.64,
+   "tolerance_s": 0.09,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 6000,
+   "step": 3000,
+   "max_lag": 3000,
+   "tolerance": 750,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 7.5,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 529,
+   "step": 264,
+   "max_lag": 54,
+   "tolerance": 100,
+   "window_s": 5.29,
+   "step_s": 2.64,
+   "max_lag_s": 0.54,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 529,
+   "step": 264,
+   "max_lag": 54,
+   "tolerance": 0,
+   "window_s": 5.29,
+   "step_s": 2.64,
+   "max_lag_s": 0.54,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 529,
+   "step": 264,
+   "max_lag": 54,
+   "tolerance": 0,
+   "window_s": 5.29,
+   "step_s": 2.64,
+   "max_lag_s": 0.54,
+   "tolerance_s": 0.0,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "GaCo01_01.txt": 1116032,
+  "GaCo02_01.txt": 1058168,
+  "GaCo03_01.txt": 1135895,
+  "GaCo04_01.txt": 1070333,
+  "GaCo05_01.txt": 1131521,
+  "GaCo06_01.txt": 1075667,
+  "GaCo07_01.txt": 1100517,
+  "GaCo08_01.txt": 1087689,
+  "GaCo09_01.txt": 1069368,
+  "GaCo10_01.txt": 1046422,
+  "GaCo11_01.txt": 1106592,
+  "GaCo12_01.txt": 1059303,
+  "GaCo13_01.txt": 1111963,
+  "GaCo14_01.txt": 1019607,
+  "GaCo15_01.txt": 1053705,
+  "GaCo16_01.txt": 1041484,
+  "GaCo17_01.txt": 1036962,
+  "GaCo22_01.txt": 1044712,
+  "GaPt03_01.txt": 1118496,
+  "GaPt04_01.txt": 1150901,
+  "GaPt05_01.txt": 1063144,
+  "GaPt06_01.txt": 1139788,
+  "GaPt07_01.txt": 1130433,
+  "GaPt08_01.txt": 1066009,
+  "GaPt09_01.txt": 1098488,
+  "GaPt12_01.txt": 1092044,
+  "GaPt13_01.txt": 1117750,
+  "GaPt14_01.txt": 1089653,
+  "GaPt15_01.txt": 1084626,
+  "GaPt16_01.txt": 1117561,
+  "GaPt17_01.txt": 1138021,
+  "GaPt18_01.txt": 1129600,
+  "GaPt19_01.txt": 1104412,
+  "GaPt20_01.txt": 1130912,
+  "GaPt21_01.txt": 1095925,
+  "GaPt22_01.txt": 1098565,
+  "GaPt23_01.txt": 1167474,
+  "GaPt24_01.txt": 1091457,
+  "GaPt25_01.txt": 1086440,
+  "GaPt26_01.txt": 1126442,
+  "GaPt27_01.txt": 1128525,
+  "GaPt28_01.txt": 1158998,
+  "GaPt29_01.txt": 1076293,
+  "GaPt30_01.txt": 1134384,
+  "GaPt31_01.txt": 1155191,
+  "GaPt32_01.txt": 1098259,
+  "GaPt33_01.txt": 1149634,
+  "JuCo01_01.txt": 493858,
+  "JuCo02_01.txt": 369914,
+  "JuCo03_01.txt": 371106,
+  "JuCo04_01.txt": 805991,
+  "JuCo05_01.txt": 753830,
+  "JuCo06_01.txt": 1078042,
+  "JuCo07_01.txt": 701625,
+  "JuCo08_01.txt": 775402,
+  "JuCo09_01.txt": 691350,
+  "JuCo11_01.txt": 780738,
+  "JuCo12_01.txt": 872706,
+  "JuCo13_01.txt": 804581,
+  "JuCo14_01.txt": 722554,
+  "JuCo15_01.txt": 813822,
+  "JuCo16_01.txt": 683573,
+  "JuCo17_01.txt": 630154,
+  "JuCo18_01.txt": 806606,
+  "JuCo19_01.txt": 758560,
+  "JuCo20_01.txt": 982373,
+  "JuCo21_01.txt": 879654,
+  "JuCo22_01.txt": 864350,
+  "JuCo23_01.txt": 885395,
+  "JuCo24_01.txt": 707254,
+  "JuCo25_01.txt": 754527,
+  "JuCo26_01.txt": 708608,
+  "JuPt01_01.txt": 708608,
+  "JuPt02_01.txt": 487188,
+  "JuPt03_01.txt": 474209,
+  "JuPt04_01.txt": 595969,
+  "JuPt05_01.txt": 372084,
+  "JuPt06_01.txt": 647427,
+  "JuPt07_01.txt": 411120,
+  "JuPt08_01.txt": 391295,
+  "JuPt09_01.txt": 933448,
+  "JuPt10_01.txt": 868826,
+  "JuPt11_01.txt": 1260423,
+  "JuPt12_01.txt": 902403,
+  "JuPt13_01.txt": 1492226,
+  "JuPt14_01.txt": 1048412,
+  "JuPt15_01.txt": 878026,
+  "JuPt16_01.txt": 1315644,
+  "JuPt17_01.txt": 894975,
+  "JuPt18_01.txt": 2512288,
+  "JuPt19_01.txt": 842520,
+  "JuPt20_01.txt": 853512,
+  "JuPt21_01.txt": 1680596,
+  "JuPt22_01.txt": 772575,
+  "JuPt23_01.txt": 771484,
+  "JuPt24_01.txt": 1124767,
+  "JuPt25_01.txt": 866695,
+  "JuPt26_01.txt": 1070126,
+  "JuPt27_01.txt": 920074,
+  "JuPt28_01.txt": 839781,
+  "JuPt29_01.txt": 923935,
+  "SiCo01_01.txt": 1076050,
+  "SiCo03_01.txt": 1057062,
+  "SiCo04_01.txt": 1103786,
+  "SiCo05_01.txt": 1139138,
+  "SiCo06_01.txt": 1048520,
+  "SiCo07_01.txt": 1018230,
+  "SiCo08_01.txt": 1073776,
+  "SiCo09_01.txt": 1096593,
+  "SiCo10_01.txt": 1058485,
+  "SiCo11_01.txt": 1083906,
+  "SiCo12_01.txt": 1089139,
+  "SiCo13_01.txt": 1056226,
+  "SiCo14_01.txt": 1116647,
+  "SiCo15_01.txt": 1082035,
+  "SiCo16_01.txt": 1123839,
+  "SiCo17_01.txt": 1079537,
+  "SiCo18_01.txt": 1012100,
+  "SiCo19_01.txt": 1090398,
+  "SiCo20_01.txt": 1113981,
+  "SiCo21_01.txt": 1087379,
+  "SiCo22_01.txt": 1083389,
+  "SiCo23_01.txt": 1095969,
+  "SiCo24_01.txt": 1099258,
+  "SiCo25_01.txt": 1105122,
+  "SiCo26_01.txt": 1089449,
+  "SiCo27_01.txt": 1078045,
+  "SiCo28_01.txt": 1129663,
+  "SiCo29_01.txt": 1099625,
+  "SiCo30_01.txt": 1098011,
+  "SiPt02_01.txt": 1089592,
+  "SiPt04_01.txt": 1049232,
+  "SiPt05_01.txt": 1094600,
+  "SiPt07_01.txt": 1078555,
+  "SiPt08_01.txt": 1089957,
+  "SiPt09_01.txt": 1098171,
+  "SiPt10_01.txt": 1068107,
+  "SiPt12_01.txt": 1092636,
+  "SiPt13_01.txt": 1091109,
+  "SiPt14_01.txt": 1042634,
+  "SiPt15_01.txt": 1102401,
+  "SiPt16_01.txt": 1073818,
+  "SiPt17_01.txt": 1068730,
+  "SiPt18_01.txt": 1120258,
+  "SiPt19_01.txt": 1087946,
+  "SiPt20_01.txt": 1125062,
+  "SiPt21_01.txt": 1094036,
+  "SiPt22_01.txt": 1107687,
+  "SiPt23_01.txt": 1088669,
+  "SiPt24_01.txt": 1050002,
+  "SiPt25_01.txt": 1111660,
+  "SiPt27_01.txt": 1138710,
+  "SiPt28_01.txt": 1108191,
+  "SiPt29_01.txt": 1151770,
+  "SiPt30_01.txt": 1109882,
+  "SiPt31_01.txt": 1142398,
+  "SiPt32_01.txt": 1098233,
+  "SiPt33_01.txt": 1107374,
+  "SiPt34_01.txt": 1055122,
+  "SiPt35_01.txt": 1082746,
+  "SiPt36_01.txt": 1075365,
+  "SiPt37_01.txt": 1066511,
+  "SiPt38_01.txt": 1053046,
+  "SiPt39_01.txt": 1142380,
+  "SiPt40_01.txt": 1128794
+ },
+ "total_bytes": 167033316,
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params",
+ "preprocessing": "z-score only, 100 Hz, first trial _01 of every subject (Ga/Ju/Si); heel/toe sensor = earliest/latest rise after left heel strike (median over subjects)",
+ "heel_sensor_L": 1,
+ "toe_sensor_L": 8,
+ "median_rise_offset_per_sensor_samples": [
+  0.0,
+  1.0,
+  1.0,
+  7.0,
+  9.0,
+  13.0,
+  20.5,
+  27.0
+ ]
+}

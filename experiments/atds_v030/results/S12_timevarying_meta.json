@@ -1,0 +1,221 @@
+{
+  "git_head": "42708e0cc72c9bcc59a3e370535f71328990b315",
+  "command": "/usr/local/bin/python experiments/atds_v030/synthetic_s12.py --jobs 4",
+  "wall_time_s": 10.9,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S12",
+  "smoke": false,
+  "T": 20000,
+  "reps": 50,
+  "B": 2000,
+  "cal_realisations": 10,
+  "variants": [
+    "published",
+    "rescaled",
+    "atds_nolimit"
+  ],
+  "limit_s": null,
+  "physiological": false,
+  "hit_tolerance": 2,
+  "params": {
+    "step_c0.3": {
+      "published": {
+        "window": 60,
+        "step": 30,
+        "max_lag": 40,
+        "tolerance": 1,
+        "window_s": 60.0,
+        "step_s": 30.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 1.0
+      },
+      "rescaled": {
+        "window": 299,
+        "step": 149,
+        "max_lag": 40,
+        "tolerance": 5,
+        "window_s": 299.0,
+        "step_s": 149.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 5.0
+      },
+      "atds_nolimit": {
+        "window": 299,
+        "step": 149,
+        "max_lag": 40,
+        "tolerance": 15,
+        "window_s": 299.0,
+        "step_s": 149.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 15.0
+      }
+    },
+    "step_c0.6": {
+      "published": {
+        "window": 60,
+        "step": 30,
+        "max_lag": 40,
+        "tolerance": 1,
+        "window_s": 60.0,
+        "step_s": 30.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 1.0
+      },
+      "rescaled": {
+        "window": 293,
+        "step": 146,
+        "max_lag": 40,
+        "tolerance": 5,
+        "window_s": 293.0,
+        "step_s": 146.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 5.0
+      },
+      "atds_nolimit": {
+        "window": 293,
+        "step": 146,
+        "max_lag": 40,
+        "tolerance": 16,
+        "window_s": 293.0,
+        "step_s": 146.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 16.0
+      }
+    },
+    "ramp_c0.3": {
+      "published": {
+        "window": 60,
+        "step": 30,
+        "max_lag": 40,
+        "tolerance": 1,
+        "window_s": 60.0,
+        "step_s": 30.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 1.0
+      },
+      "rescaled": {
+        "window": 289,
+        "step": 144,
+        "max_lag": 40,
+        "tolerance": 5,
+        "window_s": 289.0,
+        "step_s": 144.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 5.0
+      },
+      "atds_nolimit": {
+        "window": 289,
+        "step": 144,
+        "max_lag": 40,
+        "tolerance": 16,
+        "window_s": 289.0,
+        "step_s": 144.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 16.0
+      }
+    },
+    "ramp_c0.6": {
+      "published": {
+        "window": 60,
+        "step": 30,
+        "max_lag": 40,
+        "tolerance": 1,
+        "window_s": 60.0,
+        "step_s": 30.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 1.0
+      },
+      "rescaled": {
+        "window": 283,
+        "step": 141,
+        "max_lag": 40,
+        "tolerance": 5,
+        "window_s": 283.0,
+        "step_s": 141.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 5.0
+      },
+      "atds_nolimit": {
+        "window": 283,
+        "step": 141,
+        "max_lag": 40,
+        "tolerance": 14,
+        "window_s": 283.0,
+        "step_s": 141.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 14.0
+      }
+    },
+    "intermittent_c0.3": {
+      "published": {
+        "window": 60,
+        "step": 30,
+        "max_lag": 40,
+        "tolerance": 1,
+        "window_s": 60.0,
+        "step_s": 30.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 1.0
+      },
+      "rescaled": {
+        "window": 295,
+        "step": 147,
+        "max_lag": 40,
+        "tolerance": 5,
+        "window_s": 295.0,
+        "step_s": 147.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 5.0
+      },
+      "atds_nolimit": {
+        "window": 295,
+        "step": 147,
+        "max_lag": 40,
+        "tolerance": 16,
+        "window_s": 295.0,
+        "step_s": 147.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 16.0
+      }
+    },
+    "intermittent_c0.6": {
+      "published": {
+        "window": 60,
+        "step": 30,
+        "max_lag": 40,
+        "tolerance": 1,
+        "window_s": 60.0,
+        "step_s": 30.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 1.0
+      },
+      "rescaled": {
+        "window": 289,
+        "step": 144,
+        "max_lag": 40,
+        "tolerance": 5,
+        "window_s": 289.0,
+        "step_s": 144.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 5.0
+      },
+      "atds_nolimit": {
+        "window": 289,
+        "step": 144,
+        "max_lag": 40,
+        "tolerance": 16,
+        "window_s": 289.0,
+        "step_s": 144.0,
+        "max_lag_s": 40.0,
+        "tolerance_s": 16.0
+      }
+    }
+  },
+  "note_max_lag": "max_lag overridden to 40 for ALL methods after calibration (dataclasses.replace); pyTDS/pbc_xcorr cap the effective lag at (window-1)//2, so published (window 60) uses 29",
+  "note_generator": "AR(1) phi=0.9 with unit-variance process (innovation sd sqrt(1-phi^2), as S4)",
+  "note_sign": "est = -tau (pyTDS tau<0: x leads y); verified on a noiseless rep",
+  "note_holm": "Holm over 6 scenario x c frac_hit tests per variant; AUC tests (intermittent, 2) Holm separately",
+  "seeds": "stable_seed(S12,scenario,c,rep); calibration stable_seed(S12cal,scenario,c,i)"
+}

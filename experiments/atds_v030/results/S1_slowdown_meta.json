@@ -1,0 +1,30 @@
+{
+  "git_head": "42708e0cc72c9bcc59a3e370535f71328990b315",
+  "command": "/usr/local/bin/python experiments/atds_v030/synthetic.py --jobs 4",
+  "wall_time_s": 19.7,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "S1",
+  "smoke": false,
+  "limit_s": null,
+  "variants": [
+    "published",
+    "rescaled",
+    "tol_only",
+    "win_only",
+    "atds_nolimit"
+  ],
+  "reps": 100,
+  "T": 30000,
+  "r": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "cal_realisations": 10,
+  "B": 2000,
+  "seeds": "stable_seed(S1,r,coupled,rep); calibration stable_seed(S1cal,r,i)"
+}

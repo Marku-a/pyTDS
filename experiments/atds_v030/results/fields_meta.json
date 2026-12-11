@@ -1,0 +1,88 @@
+{
+  "git_head": "42708e0cc72c9bcc59a3e370535f71328990b315",
+  "command": "/usr/local/bin/python experiments/atds_v030/fields.py --jobs 4",
+  "wall_time_s": 206.3,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "F",
+  "smoke": false,
+  "fields": [
+    "hydro_hourly",
+    "hydro_daily",
+    "energy",
+    "air",
+    "jena",
+    "climate",
+    "furnace",
+    "wti_gasoline"
+  ],
+  "K_rot": 199,
+  "K_iaaft": 99,
+  "physiological": false,
+  "seeds": "variant_params seed stable_seed(F,field); nulls stable_seed(Frot|Fia,field)",
+  "xcorr_baseline": "max |circular xcorr| within atds_nolimit max_lag; same nulls",
+  "field_time_s": {
+    "hydro_hourly": 118.5,
+    "hydro_daily": 28.9,
+    "energy": 107.8,
+    "air": 24.5,
+    "jena": 177.9,
+    "climate": 2.9,
+    "furnace": 0.4,
+    "wti_gasoline": 7.3
+  },
+  "provenance": {
+    "GAS_FURNACE.DAT": {
+      "url": "https://raw.githubusercontent.com/usnistgov/dataplot/master/lib/data/GAS_FURNACE.DAT",
+      "bytes": 5858,
+      "sha256": "68f91286295f1a76972eeeeb3df61b1fb85b6d635e14a5e87f7b000fb6a78eb7"
+    },
+    "L0123001.rda": {
+      "url": "https://raw.githubusercontent.com/cran/airGR/master/data/L0123001.rda",
+      "bytes": 130610,
+      "sha256": "e82399bbea6e95d0395adfa792c6db7c7345a476b580fdfe2d050ed5cce1afaa"
+    },
+    "L0123003.rda": {
+      "url": "https://raw.githubusercontent.com/cran/airGR/master/data/L0123003.rda",
+      "bytes": 292848,
+      "sha256": "bb69c96e4ae8b6a1183bc5501eb9886d1754df0539c2e6002da4f7cf6fecb63f"
+    },
+    "LOTI.csv": {
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/stevedata/LOTI.csv",
+      "bytes": 35683,
+      "sha256": "e6590e9faeefb655688cc5a10f95f0166f2f7e16a8412b037454b3438b6b2eb5"
+    },
+    "ONI_NINO34_1854-2022.txt": {
+      "url": "https://raw.githubusercontent.com/skeydan/nao/master/data/ONI_NINO34_1854-2022.txt",
+      "bytes": 148776,
+      "sha256": "d947a48af34f2e71015f4fd740491caa59b706d70b69618f95943dc65da2bc2a"
+    },
+    "Retail.csv": {
+      "url": "https://raw.githubusercontent.com/mihirpat98/Gas-Price-Prediction-Time-Series/13bdd4671572326737b484b1570bec37b9921877/data_raw/Retail.csv",
+      "bytes": 45374,
+      "sha256": "49ad0e5dcb3ecdaead1b26794092a823a33817cb51896db90a3189e8baaaed67"
+    },
+    "jena_climate_2009_2016.csv.zip": {
+      "url": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip",
+      "bytes": 13568290,
+      "sha256": "63d757501e92284a7de7cdbef0337f03b24e13ead7ac2b5b8c86a18d8e38ba5b"
+    },
+    "pollution.csv": {
+      "url": "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pollution.csv",
+      "bytes": 2010492,
+      "sha256": "892e9559205d16d32623135c127a3951c12e46ea1e0b3093e107ce89a9fd60e2"
+    },
+    "vic_elec.csv": {
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/tsibbledata/vic_elec.csv",
+      "bytes": 3174710,
+      "sha256": "21727117d26cf16384cbc9bfd895bb437cc797155646a39d1cc3feeff14da452"
+    },
+    "wti-weekly.csv": {
+      "url": "https://raw.githubusercontent.com/datasets/oil-prices/main/data/wti-weekly.csv",
+      "bytes": 37959,
+      "sha256": "199e61fadc13e195ef72a43d9afada25bf4ec8bf9c45c943d912d7526a55b3d5"
+    }
+  },
+  "preprocessing": "gaps<=6 interpolated, else longest gap-free segment; climate: linear detrend; wti: weekly dlog price, weeks aligned within 3 days"
+}

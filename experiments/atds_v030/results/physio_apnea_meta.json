@@ -1,0 +1,321 @@
+{
+ "dataset": "apnea",
+ "git_head": "42708e0cc72c9bcc59a3e370535f71328990b315",
+ "command": "experiments/atds_v030/physio_extra.py --datasets gait,cves,prcp,apnea --jobs 4",
+ "wall_time_s": 389.23050832748413,
+ "K": 99,
+ "fs": 8.0,
+ "limit_s": 120.0,
+ "x": "breathing envelope",
+ "y": "SpO2",
+ "reference": "(a) median per-event SpO2-minimum minus envelope-minimum time; ref2 = (b) event-period xcorr lag",
+ "ref_tol_s": 5.0,
+ "records": [
+  "ucddb002",
+  "ucddb003",
+  "ucddb005",
+  "ucddb007",
+  "ucddb009",
+  "ucddb010",
+  "ucddb011",
+  "ucddb013",
+  "ucddb014",
+  "ucddb017",
+  "ucddb018",
+  "ucddb019",
+  "ucddb020",
+  "ucddb021",
+  "ucddb024",
+  "ucddb025",
+  "ucddb026",
+  "ucddb027"
+ ],
+ "skipped": {
+  "ucddb006": "SpO2 invalid gap 361 s > 300 s",
+  "ucddb008": "SpO2 invalid gap 472 s > 300 s",
+  "ucddb012": "SpO2 invalid gap 2097 s > 300 s",
+  "ucddb015": "SpO2 invalid gap 473 s > 300 s",
+  "ucddb022": "SpO2 invalid gap 300 s > 300 s",
+  "ucddb023": "SpO2 invalid gap 327 s > 300 s",
+  "ucddb028": "SpO2 invalid gap 1008 s > 300 s"
+ },
+ "selection": {
+  "n_records_listed": 25
+ },
+ "record_info": {
+  "ucddb002": {
+   "dur_s": 22470.0,
+   "n_events": 124,
+   "n_events_ref": 124,
+   "spo2_nan_longest_s": 36.375,
+   "spo2_nan_frac": 0.0016188251001335112,
+   "event_mask_frac": 0.29127725856697817
+  },
+  "ucddb003": {
+   "dur_s": 26478.0,
+   "n_events": 305,
+   "n_events_ref": 305,
+   "spo2_nan_longest_s": 17.375,
+   "spo2_nan_frac": 0.0006562051514464839,
+   "event_mask_frac": 0.49546793564468616
+  },
+  "ucddb005": {
+   "dur_s": 24798.0,
+   "n_events": 57,
+   "n_events_ref": 57,
+   "spo2_nan_longest_s": 162.125,
+   "spo2_nan_frac": 0.006744495523832567,
+   "event_mask_frac": 0.14323735785143962
+  },
+  "ucddb007": {
+   "dur_s": 24405.0,
+   "n_events": 73,
+   "n_events_ref": 73,
+   "spo2_nan_longest_s": 1.75,
+   "spo2_nan_frac": 7.682851874615857e-05,
+   "event_mask_frac": 0.2019258348699037
+  },
+  "ucddb009": {
+   "dur_s": 27759.0,
+   "n_events": 76,
+   "n_events_ref": 76,
+   "spo2_nan_longest_s": 0.125,
+   "spo2_nan_frac": 4.503044057783062e-06,
+   "event_mask_frac": 0.17035916279404878
+  },
+  "ucddb010": {
+   "dur_s": 27211.0,
+   "n_events": 233,
+   "n_events_ref": 233,
+   "spo2_nan_longest_s": 3.0,
+   "spo2_nan_frac": 0.00017456175811252802,
+   "event_mask_frac": 0.3392010583955018
+  },
+  "ucddb011": {
+   "dur_s": 27030.0,
+   "n_events": 35,
+   "n_events_ref": 35,
+   "spo2_nan_longest_s": 13.75,
+   "spo2_nan_frac": 0.0005086940436551979,
+   "event_mask_frac": 0.08449870514243434
+  },
+  "ucddb013": {
+   "dur_s": 24333.0,
+   "n_events": 65,
+   "n_events_ref": 65,
+   "spo2_nan_longest_s": 44.0,
+   "spo2_nan_frac": 0.0018082439485472403,
+   "event_mask_frac": 0.17392019068754366
+  },
+  "ucddb014": {
+   "dur_s": 23239.0,
+   "n_events": 182,
+   "n_events_ref": 182,
+   "spo2_nan_longest_s": 85.25,
+   "spo2_nan_frac": 0.009305477860493136,
+   "event_mask_frac": 0.47893627092387797
+  },
+  "ucddb017": {
+   "dur_s": 23684.0,
+   "n_events": 68,
+   "n_events_ref": 68,
+   "spo2_nan_longest_s": 173.25,
+   "spo2_nan_frac": 0.007315065022800203,
+   "event_mask_frac": 0.17188819456172943
+  },
+  "ucddb018": {
+   "dur_s": 24685.0,
+   "n_events": 9,
+   "n_events_ref": 9,
+   "spo2_nan_longest_s": 85.875,
+   "spo2_nan_frac": 0.00369657686854365,
+   "event_mask_frac": 0.02195665383836338
+  },
+  "ucddb019": {
+   "dur_s": 25573.0,
+   "n_events": 104,
+   "n_events_ref": 104,
+   "spo2_nan_longest_s": 87.625,
+   "spo2_nan_frac": 0.003543776639424393,
+   "event_mask_frac": 0.2107300668673992
+  },
+  "ucddb020": {
+   "dur_s": 22586.0,
+   "n_events": 73,
+   "n_events_ref": 73,
+   "spo2_nan_longest_s": 11.25,
+   "spo2_nan_frac": 0.0006807314265474188,
+   "event_mask_frac": 0.19011777207119454
+  },
+  "ucddb021": {
+   "dur_s": 27409.0,
+   "n_events": 80,
+   "n_events_ref": 80,
+   "spo2_nan_longest_s": 270.125,
+   "spo2_nan_frac": 0.010676237732131782,
+   "event_mask_frac": 0.1890619869385968
+  },
+  "ucddb024": {
+   "dur_s": 27250.0,
+   "n_events": 154,
+   "n_events_ref": 154,
+   "spo2_nan_longest_s": 10.125,
+   "spo2_nan_frac": 0.0007018348623853211,
+   "event_mask_frac": 0.3321834862385321
+  },
+  "ucddb025": {
+   "dur_s": 21350.0,
+   "n_events": 433,
+   "n_events_ref": 433,
+   "spo2_nan_longest_s": 18.5,
+   "spo2_nan_frac": 0.0012236533957845433,
+   "event_mask_frac": 0.8820140515222482
+  },
+  "ucddb026": {
+   "dur_s": 25160.0,
+   "n_events": 84,
+   "n_events_ref": 84,
+   "spo2_nan_longest_s": 79.125,
+   "spo2_nan_frac": 0.0034529014308426072,
+   "event_mask_frac": 0.21788553259141494
+  },
+  "ucddb027": {
+   "dur_s": 26791.0,
+   "n_events": 353,
+   "n_events_ref": 353,
+   "spo2_nan_longest_s": 7.5,
+   "spo2_nan_frac": 0.00027994475756783996,
+   "event_mask_frac": 0.4835952372065246
+  }
+ },
+ "params": {
+  "published": {
+   "window": 480,
+   "step": 240,
+   "max_lag": 240,
+   "tolerance": 8,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 960,
+   "step": 480,
+   "max_lag": 479,
+   "tolerance": 16,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.875,
+   "tolerance_s": 2.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 480,
+   "step": 240,
+   "max_lag": 240,
+   "tolerance": 26,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 3.25,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 960,
+   "step": 480,
+   "max_lag": 479,
+   "tolerance": 8,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.875,
+   "tolerance_s": 1.0,
+   "window_capped": true,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 2706,
+   "step": 1353,
+   "max_lag": 1352,
+   "tolerance": 146,
+   "window_s": 338.25,
+   "step_s": 169.125,
+   "max_lag_s": 169.0,
+   "tolerance_s": 18.25,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 960,
+   "step": 480,
+   "max_lag": 479,
+   "tolerance": 51,
+   "window_s": 120.0,
+   "step_s": 60.0,
+   "max_lag_s": 59.875,
+   "tolerance_s": 6.375,
+   "window_capped": true,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "ucddb002.rec": 28765440,
+  "ucddb002_respevt.txt": 9960,
+  "ucddb003.rec": 33895680,
+  "ucddb003_respevt.txt": 24448,
+  "ucddb005.rec": 31745280,
+  "ucddb005_respevt.txt": 4624,
+  "ucddb006.rec": 31065600,
+  "ucddb006_respevt.txt": 17328,
+  "ucddb007.rec": 31242240,
+  "ucddb007_respevt.txt": 6004,
+  "ucddb008.rec": 29496320,
+  "ucddb008_respevt.txt": 1764,
+  "ucddb009.rec": 35535360,
+  "ucddb009_respevt.txt": 6228,
+  "ucddb010.rec": 34833920,
+  "ucddb010_respevt.txt": 18512,
+  "ucddb011.rec": 41522432,
+  "ucddb011_respevt.txt": 2896,
+  "ucddb012.rec": 33208320,
+  "ucddb012_respevt.txt": 12072,
+  "ucddb013.rec": 31150080,
+  "ucddb013_respevt.txt": 5228,
+  "ucddb014.rec": 29749760,
+  "ucddb014_respevt.txt": 14136,
+  "ucddb015.rec": 35188480,
+  "ucddb015_respevt.txt": 3132,
+  "ucddb017.rec": 30319360,
+  "ucddb017_respevt.txt": 5544,
+  "ucddb018.rec": 31600640,
+  "ucddb018_respevt.txt": 916,
+  "ucddb019.rec": 32737280,
+  "ucddb019_respevt.txt": 8332,
+  "ucddb020.rec": 28913920,
+  "ucddb020_respevt.txt": 5900,
+  "ucddb021.rec": 35087360,
+  "ucddb021_respevt.txt": 6460,
+  "ucddb022.rec": 30263040,
+  "ucddb022_respevt.txt": 2500,
+  "ucddb023.rec": 33091840,
+  "ucddb023_respevt.txt": 15180,
+  "ucddb024.rec": 34883840,
+  "ucddb024_respevt.txt": 12320,
+  "ucddb025.rec": 27331840,
+  "ucddb025_respevt.txt": 34232,
+  "ucddb026.rec": 32208640,
+  "ucddb026_respevt.txt": 6852,
+  "ucddb027.rec": 34296320,
+  "ucddb027_respevt.txt": 32476,
+  "ucddb028.rec": 27728640,
+  "ucddb028_respevt.txt": 15552
+ },
+ "total_bytes": 806134228,
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params",
+ "preprocessing": "Flow band-pass 0.05-2 Hz, envelope sqrt(movmean(flow^2, 4 s)); SpO2 <50 or >100 -> NaN -> linear interpolation of gaps <= 300 s (longer: record dropped); 300-s moving average removed from both; 8 Hz; events +-30 s"
+}

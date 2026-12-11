@@ -1,0 +1,11 @@
+exp,design,variant,nets,K,T,n_true_links,true_found,true_total,true_found_frac,found_delay_hit,fdp_mean,indirect_reported,indirect_total,other_false_coupled,false_links_uncoupled,false_per_uncoupled_net,uncoupled_nets_with_false,window,step,max_lag,tolerance,window_s,step_s,max_lag_s,tolerance_s
+S10,a_disjoint,published,10,199,10000,3,6,30,0.2,1.0,0.0,0,0,0,0,0.0,0,60,30,30,1,60.0,30.0,30.0,1.0
+S10,a_disjoint,atds_nolimit,10,199,10000,3,29,30,0.9666666666666667,1.0,0.025,0,0,1,0,0.0,0,258,129,128,14,258.0,129.0,128.0,14.0
+S10,a_disjoint,rescaled,10,199,10000,3,30,30,1.0,1.0,0.0,0,0,0,0,0.0,0,258,129,128,4,258.0,129.0,128.0,4.0
+S10,a_disjoint,tol_only,10,199,10000,3,6,30,0.2,1.0,0.1,0,0,2,0,0.0,0,60,30,30,2,60.0,30.0,30.0,2.0
+S10,a_disjoint,xcorr,10,199,10000,3,30,30,1.0,1.0,0.025,0,0,1,0,0.0,0,,,,,,,,
+S10,b_common_driver,published,10,199,10000,2,1,20,0.05,1.0,0.05,0,10,1,0,0.0,0,60,30,30,1,60.0,30.0,30.0,1.0
+S10,b_common_driver,atds_nolimit,10,199,10000,2,14,20,0.7,1.0,0.03333333333333333,0,10,1,0,0.0,0,257,128,128,14,257.0,128.0,128.0,14.0
+S10,b_common_driver,rescaled,10,199,10000,2,20,20,1.0,1.0,0.06666666666666667,0,10,2,0,0.0,0,257,128,128,4,257.0,128.0,128.0,4.0
+S10,b_common_driver,tol_only,10,199,10000,2,0,20,0.0,,0.0,0,10,0,0,0.0,0,60,30,30,2,60.0,30.0,30.0,2.0
+S10,b_common_driver,xcorr,10,199,10000,2,20,20,1.0,1.0,0.4,10,10,4,2,0.2,1,,,,,,,,

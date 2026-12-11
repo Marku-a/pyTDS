@@ -45,3 +45,10 @@ cohort, run separately in `/mnt/project-files/ncom_mission1/`, "any" rule, aTDS 
 
 Raw data and caches stay in `/home/claude/data_atds/` (outside the repo). Only code and derived CSV/JSON are
 committed. No NCOM-derived numbers in the repo (they stay in `/mnt/project-files/`).
+
+## 5. Run record (added after the runs, 2026-12-11)
+
+- All blocks of §2 ran on commit 42708e0 (pyTDS b7f4950 + these scripts), `"any"` rule. Commands as in §2;
+  `physio.py` was restarted once after a transient download error (curl exit 52); no code change.
+- BIDMC not run (not on the S3 mirror), as stated in §2.
+- `verdict.py` ran over the 10 data sets present (Holm over 10, not 11).

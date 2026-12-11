@@ -1,0 +1,458 @@
+{
+ "dataset": "cebs",
+ "git_head": "42708e0cc72c9bcc59a3e370535f71328990b315",
+ "command": "experiments/atds_v030/physio.py --datasets fantasia,cebs,ptt,treadmill --jobs 4",
+ "wall_time_s": 199.90924429893494,
+ "K": 99,
+ "fs": 250.0,
+ "limit_s": 60.0,
+ "x": "ECG (lead II)",
+ "y": "SCG",
+ "records": [
+  "b001",
+  "b002",
+  "b003",
+  "b004",
+  "b005",
+  "b006",
+  "b007",
+  "b008",
+  "b009",
+  "b010",
+  "b011",
+  "b012",
+  "b013",
+  "b014",
+  "b015",
+  "b016",
+  "b017",
+  "b018",
+  "b019",
+  "b020",
+  "p001",
+  "p002",
+  "p003",
+  "p004",
+  "p005",
+  "p006",
+  "p007",
+  "p008",
+  "p009",
+  "p010",
+  "p011",
+  "p012",
+  "p013",
+  "p014",
+  "p015",
+  "p016",
+  "p017",
+  "p018",
+  "p019",
+  "p020"
+ ],
+ "skipped": {},
+ "selection": {},
+ "record_info": {
+  "b001": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 299,
+   "dur_s": 272.012
+  },
+  "b002": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 308,
+   "dur_s": 300.0
+  },
+  "b003": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 348,
+   "dur_s": 300.0
+  },
+  "b004": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 325,
+   "dur_s": 300.0
+  },
+  "b005": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 363,
+   "dur_s": 300.0
+  },
+  "b006": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 310,
+   "dur_s": 300.0
+  },
+  "b007": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 496,
+   "dur_s": 300.0
+  },
+  "b008": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 480,
+   "dur_s": 300.0
+  },
+  "b009": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 313,
+   "dur_s": 300.0
+  },
+  "b010": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 309,
+   "dur_s": 300.0
+  },
+  "b011": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 338,
+   "dur_s": 300.0
+  },
+  "b012": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 404,
+   "dur_s": 300.0
+  },
+  "b013": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 359,
+   "dur_s": 300.0
+  },
+  "b014": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 345,
+   "dur_s": 300.0
+  },
+  "b015": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 330,
+   "dur_s": 300.0
+  },
+  "b016": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 352,
+   "dur_s": 300.0
+  },
+  "b017": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 366,
+   "dur_s": 300.0
+  },
+  "b018": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 400,
+   "dur_s": 300.0
+  },
+  "b019": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 316,
+   "dur_s": 300.0
+  },
+  "b020": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 338,
+   "dur_s": 300.0
+  },
+  "p001": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 325,
+   "dur_s": 300.0
+  },
+  "p002": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 308,
+   "dur_s": 300.0
+  },
+  "p003": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 348,
+   "dur_s": 300.0
+  },
+  "p004": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 325,
+   "dur_s": 300.0
+  },
+  "p005": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 363,
+   "dur_s": 300.0
+  },
+  "p006": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 310,
+   "dur_s": 300.0
+  },
+  "p007": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 496,
+   "dur_s": 300.0
+  },
+  "p008": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 480,
+   "dur_s": 300.0
+  },
+  "p009": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 313,
+   "dur_s": 300.0
+  },
+  "p010": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 309,
+   "dur_s": 300.0
+  },
+  "p011": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 338,
+   "dur_s": 300.0
+  },
+  "p012": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 404,
+   "dur_s": 300.0
+  },
+  "p013": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 359,
+   "dur_s": 300.0
+  },
+  "p014": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 345,
+   "dur_s": 300.0
+  },
+  "p015": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 330,
+   "dur_s": 300.0
+  },
+  "p016": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 352,
+   "dur_s": 300.0
+  },
+  "p017": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 366,
+   "dur_s": 300.0
+  },
+  "p018": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 400,
+   "dur_s": 300.0
+  },
+  "p019": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 316,
+   "dur_s": 300.0
+  },
+  "p020": {
+   "lead": "II",
+   "fs0": 5000.0,
+   "n_beats": 338,
+   "dur_s": 300.0
+  }
+ },
+ "params": {
+  "published": {
+   "window": 15000,
+   "step": 7500,
+   "max_lag": 7500,
+   "tolerance": 250,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "rescaled": {
+   "window": 169,
+   "step": 84,
+   "max_lag": 84,
+   "tolerance": 3,
+   "window_s": 0.676,
+   "step_s": 0.336,
+   "max_lag_s": 0.336,
+   "tolerance_s": 0.012,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "tol_only": {
+   "window": 15000,
+   "step": 7500,
+   "max_lag": 7500,
+   "tolerance": 1100,
+   "window_s": 60.0,
+   "step_s": 30.0,
+   "max_lag_s": 30.0,
+   "tolerance_s": 4.4,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "win_only": {
+   "window": 169,
+   "step": 84,
+   "max_lag": 84,
+   "tolerance": 250,
+   "window_s": 0.676,
+   "step_s": 0.336,
+   "max_lag_s": 0.336,
+   "tolerance_s": 1.0,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_nolimit": {
+   "window": 169,
+   "step": 84,
+   "max_lag": 84,
+   "tolerance": 2,
+   "window_s": 0.676,
+   "step_s": 0.336,
+   "max_lag_s": 0.336,
+   "tolerance_s": 0.008,
+   "window_capped": false,
+   "calibration_failed": false
+  },
+  "atds_limit": {
+   "window": 169,
+   "step": 84,
+   "max_lag": 84,
+   "tolerance": 2,
+   "window_s": 0.676,
+   "step_s": 0.336,
+   "max_lag_s": 0.336,
+   "tolerance_s": 0.008,
+   "window_capped": false,
+   "calibration_failed": false
+  }
+ },
+ "files": {
+  "RECORDS": 300,
+  "b001.hea": 253,
+  "b001.dat": 10880400,
+  "b002.hea": 251,
+  "b002.dat": 12000000,
+  "b003.hea": 251,
+  "b003.dat": 12000000,
+  "b004.hea": 253,
+  "b004.dat": 12000000,
+  "b005.hea": 251,
+  "b005.dat": 12000000,
+  "b006.hea": 252,
+  "b006.dat": 12000000,
+  "b007.hea": 254,
+  "b007.dat": 12000000,
+  "b008.hea": 249,
+  "b008.dat": 12000000,
+  "b009.hea": 248,
+  "b009.dat": 12000000,
+  "b010.hea": 257,
+  "b010.dat": 12000000,
+  "b011.hea": 254,
+  "b011.dat": 12000000,
+  "b012.hea": 250,
+  "b012.dat": 12000000,
+  "b013.hea": 252,
+  "b013.dat": 12000000,
+  "b014.hea": 247,
+  "b014.dat": 12000000,
+  "b015.hea": 247,
+  "b015.dat": 12000000,
+  "b016.hea": 253,
+  "b016.dat": 12000000,
+  "b017.hea": 255,
+  "b017.dat": 12000000,
+  "b018.hea": 251,
+  "b018.dat": 12000000,
+  "b019.hea": 253,
+  "b019.dat": 12000000,
+  "b020.hea": 251,
+  "b020.dat": 12000000,
+  "p001.hea": 262,
+  "p001.dat": 12000000,
+  "p002.hea": 263,
+  "p002.dat": 12000000,
+  "p003.hea": 265,
+  "p003.dat": 12000000,
+  "p004.hea": 267,
+  "p004.dat": 12000000,
+  "p005.hea": 267,
+  "p005.dat": 12000000,
+  "p006.hea": 266,
+  "p006.dat": 12000000,
+  "p007.hea": 267,
+  "p007.dat": 12000000,
+  "p008.hea": 263,
+  "p008.dat": 12000000,
+  "p009.hea": 267,
+  "p009.dat": 12000000,
+  "p010.hea": 266,
+  "p010.dat": 12000000,
+  "p011.hea": 266,
+  "p011.dat": 12000000,
+  "p012.hea": 264,
+  "p012.dat": 12000000,
+  "p013.hea": 264,
+  "p013.dat": 12000000,
+  "p014.hea": 267,
+  "p014.dat": 12000000,
+  "p015.hea": 264,
+  "p015.dat": 12000000,
+  "p016.hea": 261,
+  "p016.dat": 12000000,
+  "p017.hea": 267,
+  "p017.dat": 12000000,
+  "p018.hea": 265,
+  "p018.dat": 12000000,
+  "p019.hea": 268,
+  "p019.dat": 12000000,
+  "p020.hea": 264,
+  "p020.dat": 12000000
+ },
+ "total_bytes": 478891035,
+ "source": "https://physionet-open.s3.amazonaws.com/cebsdb/1.0.0/",
+ "bootstrap": 5000,
+ "null": "rotation of y; shifts shared across variants with equal params"
+}
