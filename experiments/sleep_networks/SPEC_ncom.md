@@ -110,3 +110,31 @@ reported under the default "any" rule only. The 120 s limit comes from the open-
 (Bonferroni level 99 %). Asaf also approved a 90 s limit as a sensitivity check. Because this choice
 was made after the first results, these verdicts are not confirmatory; the 120 s cap was already a
 primary setting in the original family (`atds_cap120`, identical parameters).
+
+# Ronny's remaining requests (pre-registered 2026-12-11, before the runs below)
+
+Same data, "any" rule, centre assignment, published parameters vs aTDS with a 120 s window limit,
+as in mission 1. Each section of the report quotes Ronny's sentence and answers only that.
+
+## Mission 2: "Please use stage-matched surrogates across subjects in addition to your rotation null."
+
+No new run: the mission-1 run (`raw_any_mws.json`) computed both nulls for published and aTDS 120 s.
+Report per stage: the null level (median over links of the 95th percentile) and the mean number of
+significant links per subject under each null; and the five stage contrasts (d_z of significant links)
+under each null. Question answered: do the two nulls give the same picture?
+
+## Mission 3: "aTDS chose an 11-minute window. This is too long for stage-wise networks, so you will need an upper limit for the window size."
+
+aTDS as in the brief (whole-night Bartlett factor, no hypnogram), with `TDSParams.max_window_seconds`
+= 90, 120, 180, 300, 600 s and without a limit. Report per limit: window and tolerance chosen; number
+of subjects with at least 3 windows in each stage; the five stage contrasts (d_z of significant links,
+stage-matched null). Also the window aTDS chooses on the delta–sigma example with the 120 s limit.
+Question answered: which limit keeps stage-wise networks possible and the stage differences intact?
+
+## Mission 4: "the age dependence of the networks and the effect of sleep apnea"
+
+The NComm files hold neither per-subject ages nor apnea events. Plan: the open PhysioNet cohorts
+(Sleep-EDF for age, UCDDB and CinC 2018 for apnea), published vs aTDS 120 s, "any" rule; age: Spearman
+correlation of significant links per stage with age; apnea: within-subject light-sleep windows with vs
+without scored events, and between-subject correlation with AHI. Blocked at the time of writing:
+physionet.org is not reachable from this environment.
