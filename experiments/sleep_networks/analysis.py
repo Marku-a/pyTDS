@@ -120,14 +120,20 @@ def _labels(x, y, p):
     return stable_label(tau, p)
 
 
-def _ws(st, p):
+def _ws(st, p, valid=None):
     """Stage of each window: 'purity' (>= 80 % of its samples, default) or 'center' (stage of the window's
-    middle sample, as in the MSc-project reproduction of Bashan et al. 2012)."""
+    middle sample, as in the MSc-project reproduction of Bashan et al. 2012). Windows that contain a sample
+    marked invalid (a gap in the raw recording, filled only to keep the FFT defined) get no stage."""
+    starts = window_starts(len(st), p)
     if G.get("assign", "purity") == "center":
-        starts = window_starts(len(st), p)
         c = np.asarray(st)[starts + p.window // 2].astype(int)
-        return np.where(np.isin(c, CODES), c, -1)
-    return window_stages(st, p, PURITY, CODES)
+        out = np.where(np.isin(c, CODES), c, -1)
+    else:
+        out = window_stages(st, p, PURITY, CODES)
+    if valid is not None and not np.all(valid):
+        cs = np.concatenate([[0], np.cumsum(~np.asarray(valid, bool))])
+        out[(cs[starts + p.window] - cs[starts]) > 0] = -1
+    return out
 
 
 def _scores(lab, ws, p, codes=CODES):
@@ -159,7 +165,7 @@ def w_real(s):
     X, st, ev = sub["X"], sub["stages"], sub["events"]
     out = {}
     for name, p in G["settings"].items():
-        ws = _ws(st, p)
+        ws = _ws(st, p, sub["valid"])
         cl = _event_classes(ev, st, p) if ev.any() else None
         res = np.full((len(G["pairs"]), 4), np.nan)
         cnt = np.zeros((len(G["pairs"]), 4, 2))
@@ -184,7 +190,7 @@ def w_rot(s):
         p = G["settings"][name]
         n = len(st)
         lo = max(p.window, n // 10)
-        ws = _ws(st, p)
+        ws = _ws(st, p, sub["valid"])
         cl = _event_classes(ev, st, p) if ev.any() else None
         res = np.full((len(G["pairs"]), G["n_rot"], 4), np.nan)
         evr = np.full((len(G["pairs"]), G["n_rot"], 2), np.nan)
@@ -212,7 +218,7 @@ def w_sm(k):
             ha = subs[a]["stages"]
             y, miss = stage_matched_surrogate(subs[b]["X"][:, j], subs[b]["stages"], ha, r2, CODES)
             lab = _labels(subs[a]["X"][:, i], y, p)
-            r = _scores(lab, _ws(ha, p), p)
+            r = _scores(lab, _ws(ha, p, subs[a]["valid"]), p)
             for c in miss:
                 r[c] = np.nan
             res[d] = r

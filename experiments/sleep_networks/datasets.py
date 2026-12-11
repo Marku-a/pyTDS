@@ -269,5 +269,6 @@ def save(d: dict, path: str) -> None:
 def load_cached(path: str) -> dict:
     import json
     z = np.load(path)
+    valid = z["valid"].astype(bool) if "valid" in z.files else np.ones(len(z["stages"]), bool)
     return {"X": z["X"].astype(float), "stages": z["stages"].astype(int), "events": z["events"],
-            "meta": json.loads(str(z["meta"]))}
+            "valid": valid, "meta": json.loads(str(z["meta"]))}

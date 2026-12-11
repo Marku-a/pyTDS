@@ -17,6 +17,23 @@ that never enters the repository. Results from this cohort stay outside GitHub u
 decides otherwise. Known preparation caveat: `get_clean_data.m` dropped rows with
 any NaN/zero value and joined the remaining rows, so a gap inside a night becomes a jump.
 
+## Amendment 1 (2026-12-11, before any run on the original files): data source
+
+Asaf supplied the original NComm 2012 files (`NCOMM-2012-data/<subject>.dat` and
+`<subject>_sleepstages_conv.dat`). These are now the **primary data**, converted with
+`prepare_ncom_raw.py`, which keeps the time axis intact: leading/trailing invalid seconds are
+cut, the record starts on a 30-s epoch boundary, and interior invalid seconds (any NaN or 0,
+the MSc rule) are only filled by interpolation so the FFT is defined; every window that
+touches one is dropped from all stage scores (`analysis.py`, `valid` mask), for real pairs,
+surrogates and rotations alike (for rotations, gaps in the rotated signal are not masked).
+Subjects present in the original folder are used; the subject count is reported.
+
+The full-cohort run on `All_data_clean.mat` (described above) had already been run once when
+this amendment was written; its output was not opened. It becomes a secondary sensitivity
+check (cleaned/spliced vs original time axis), reported after the primary run. Check on
+the one original file in the MSc repo (M001602): the cleaned rows equal the original rows
+30 s onwards exactly; the cleaned stage labels are shifted by 1 s.
+
 ## Settings (one parameter set per setting for the whole cohort; all via pyTDS on this branch)
 
 | Name | Window / step / max lag / tolerance | Role |
