@@ -303,6 +303,48 @@ def fig_fields(out):
         save(fig, out, f"fig_field_{name}")
 
 
+def fig_fields_grid(out):
+    """One compact figure: delay per window for all eight field records."""
+    import fields as F
+    from common import check_finite
+    tab = pd.read_csv(RES / "fields.csv")
+    fig, axes = plt.subplots(4, 2, figsize=(7, 8.6))
+    for ax, (name, title) in zip(axes.ravel(), FIELD_TITLES.items()):
+        L = F.LOADERS[name]()
+        x, y, _ = F.prepare(L["x"], L["y"], L["times"])
+        if L.get("detrend"):
+            x, y = F.detrend(x), F.detrend(y)
+        check_finite(x, y)
+        unit, us, fs = L["unit"], L["unit_s"], L["fs"]
+        rows = tab[tab.field == name].set_index("variant")
+        av = "atds_limit" if "atds_limit" in rows.index else "atds_nolimit"
+        ax.axhspan(L["lo"], L["hi"], color="#2ca02c", alpha=0.15, lw=0)
+        ym = max(L["hi"], 1) * 3 + 1
+        marks = []
+        for v, lab, col, sz in [("published", "default", C["published"], 5), (av, "aTDS", C["atds"], 3)]:
+            r = rows.loc[v]
+            p = TDSParams(window=int(r.window), overlap=int(r.step), max_lag=int(r.max_lag),
+                          tolerance=int(r.tolerance), stability_anchor="any")
+            tau, _, _ = time_delay_interaction(x, y, p)
+            lbl = stable_label(tau, p)
+            lead = np.clip(-tau / fs / us, -ym * 0.97, ym * 0.97)
+            tc = (np.arange(len(tau)) * p.overlap + p.window / 2) / fs / us
+            ax.scatter(tc[lbl == 1], lead[lbl == 1], s=sz, color=col, label=f"{lab} (stable windows)")
+            ok = bool(r.lag_correct) and r.p_iaaft < 0.05
+            marks.append(f"{lab} {r.score:.0f}% ({'delay found' if ok else 'not found'})")
+        ax.set_ylim(-ym, ym)
+        ax.set_xlim(0, len(x) / fs / us)
+        ax.set_title(title + "\n" + ",  ".join(marks), fontsize=7, loc="left")
+        ax.set_ylabel(f"delay ({unit})", fontsize=7)
+        ax.set_xlabel(f"time ({unit})", fontsize=7)
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=2, frameon=False, fontsize=7, markerscale=2.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.savefig(out / "fig_fields_grid.pdf")
+    fig.savefig(out / "fig_fields_grid.png", dpi=200)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -312,7 +354,7 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     jobs = {"example": fig_example, "window": fig_window, "slowdown": fig_slowdown, "designs": fig_designs, "fpr": fig_fpr, "physio": fig_physio_scores,
-            "forest": fig_physio_forest, "fields": fig_fields}
+            "forest": fig_physio_forest, "fields": fig_fields, "fieldsgrid": fig_fields_grid}
     for k, f in jobs.items():
         if not a.only or k in a.only.split(","):
             r = f(out)
