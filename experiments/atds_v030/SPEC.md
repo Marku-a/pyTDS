@@ -52,3 +52,20 @@ committed. No NCOM-derived numbers in the repo (they stay in `/mnt/project-files
   `physio.py` was restarted once after a transient download error (curl exit 52); no code change.
 - BIDMC not run (not on the S3 mirror), as stated in §2.
 - `verdict.py` ran over the 10 data sets present (Holm over 10, not 11).
+
+## 6. Addendum (2026-12-14, before any run): video examples re-run on v0.3.0
+
+Motivation: an earlier explainer video (old adaptive code, branch claude/practical-mccarthy-n2mec6,
+experiments/adaptive/exp_fields.py) showed energy and air quality as aTDS gains; the v0.3.0 run above (§F) used
+different preprocessing for both and found no delay. Three records are added, with the video's preprocessing,
+under pyTDS 0.3.0 defaults (stability_anchor "any"), same variants, nulls (199 rotations, 99 IAAFT) and
+"delay found" rule as §F. The §F rows stay unchanged and both are reported.
+
+| name | preprocessing (as in the video) | expected delay | W_max |
+|---|---|---|---|
+| energy_summer | vic_elec, local Melbourne time, Dec/Jan/Feb only, mean profile by (weekday/weekend, half-hour) subtracted from both, summers concatenated | 0-2 h (demand lags temperature) | 91 d (season, as §F) |
+| air_log | pollution.csv, Iws (cumulated wind speed) -> log1p(PM2.5), all PM2.5 NaNs interpolated linearly | 0-12 h | 91 d (as §F) |
+| eeg | data/data-delta.txt, data-sigma.txt column 1 (1 Hz) | -1..1 s (zero-lag) | 120 s (sleep limit) |
+
+Caveats stated in advance: energy concatenates three summers (two junctions); air interpolates long PM2.5 gaps,
+which can create artificial smooth stretches; eeg is the package benchmark pair (also in §S5).
