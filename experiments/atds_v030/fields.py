@@ -41,7 +41,8 @@ FILES = {
 FIELD_FILES = {"hydro_hourly": ["L0123003.rda"], "hydro_daily": ["L0123001.rda"], "energy": ["vic_elec.csv"],
                "air": ["pollution.csv"], "jena": ["jena_climate_2009_2016.csv.zip"],
                "climate": ["ONI_NINO34_1854-2022.txt", "LOTI.csv"], "furnace": ["GAS_FURNACE.DAT"],
-               "wti_gasoline": ["wti-weekly.csv", "Retail.csv"]}
+               "wti_gasoline": ["wti-weekly.csv", "Retail.csv"],
+               "energy_summer": ["vic_elec.csv"], "air_log": ["pollution.csv"], "eeg": []}
 H, D, MONTH, WEEK = 3600.0, 86400.0, 365.25 / 12 * 86400, 7 * 86400.0
 SEASON = 91 * D
 
@@ -169,9 +170,42 @@ def load_wti():
                 x_name="dlog WTI", y_name="dlog retail gasoline")
 
 
+def load_energy_summer():
+    """SPEC §6: as the explainer video. Summer only, weekly half-hour profile removed, summers concatenated."""
+    d = pd.read_csv(DATA / "vic_elec.csv")
+    t = pd.to_datetime(d.Time, utc=True).dt.tz_convert("Australia/Melbourne")
+    df = pd.DataFrame({"T": d.Temperature.values, "D": d.Demand.values, "month": t.dt.month.values,
+                       "wk": (t.dt.weekday.values >= 5).astype(int), "hh": t.dt.hour.values * 2 + t.dt.minute.values // 30})
+    df = df[df.month.isin([12, 1, 2])].reset_index(drop=True)
+    for c in ("T", "D"):
+        df[c] = df[c] - df.groupby(["wk", "hh"])[c].transform("mean")
+    times = pd.date_range("2000-01-01", periods=len(df), freq="30min").values  # concatenated: contiguous index
+    return dict(x=df["T"].values, y=df["D"].values, times=times, fs=1 / 1800, unit="h", unit_s=H,
+                lo=0, hi=2, limit_s=SEASON, x_name="Temperature (deseasonalised)", y_name="Demand (deseasonalised)")
+
+
+def load_air_log():
+    """SPEC §6: as the explainer video. log1p(PM2.5), all NaNs interpolated."""
+    d = pd.read_csv(DATA / "pollution.csv")
+    t = pd.to_datetime(d[["year", "month", "day", "hour"]])
+    pm = d["pm2.5"].interpolate(limit_direction="both")
+    return dict(x=d.Iws.values, y=np.log1p(pm.values), times=t.values, fs=1 / H, unit="h", unit_s=H, lo=0, hi=12,
+                limit_s=SEASON, x_name="Iws", y_name="log1p pm2.5")
+
+
+def load_eeg():
+    """SPEC §6: benchmark delta/sigma EEG power pair, 1 Hz, sleep limit 120 s."""
+    x = np.loadtxt(REPO / "data" / "data-delta.txt")[:, 1]
+    y = np.loadtxt(REPO / "data" / "data-sigma.txt")[:, 1]
+    times = pd.date_range("2000-01-01", periods=len(x), freq="1s").values
+    return dict(x=x, y=y, times=times, fs=1.0, unit="s", unit_s=1.0, lo=-1, hi=1, limit_s=120.0,
+                x_name="delta power", y_name="sigma power")
+
+
 LOADERS = {"hydro_hourly": load_hydro_hourly, "hydro_daily": load_hydro_daily, "energy": load_energy,
            "air": load_air, "jena": load_jena, "climate": load_climate, "furnace": load_furnace,
-           "wti_gasoline": load_wti}
+           "wti_gasoline": load_wti, "energy_summer": load_energy_summer,
+           "air_log": load_air_log, "eeg": load_eeg}
 
 
 # ── one field ────────────────────────────────────────────────────────────────

@@ -1,0 +1,38 @@
+{
+  "git_head": "21ff3e6260cd7395ba2928eb5d200088bb8c6904",
+  "command": "/usr/local/bin/python fields.py --only energy_summer,air_log,eeg --jobs 3 --out results/video",
+  "wall_time_s": 188.1,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "python": "3.13.18",
+  "experiment": "F",
+  "smoke": false,
+  "fields": [
+    "energy_summer",
+    "air_log",
+    "eeg"
+  ],
+  "K_rot": 199,
+  "K_iaaft": 99,
+  "physiological": false,
+  "seeds": "variant_params seed stable_seed(F,field); nulls stable_seed(Frot|Fia,field)",
+  "xcorr_baseline": "max |circular xcorr| within atds_nolimit max_lag; same nulls",
+  "field_time_s": {
+    "energy_summer": 49.4,
+    "air_log": 167.8,
+    "eeg": 188.1
+  },
+  "provenance": {
+    "pollution.csv": {
+      "url": "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pollution.csv",
+      "bytes": 2010492,
+      "sha256": "892e9559205d16d32623135c127a3951c12e46ea1e0b3093e107ce89a9fd60e2"
+    },
+    "vic_elec.csv": {
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/tsibbledata/vic_elec.csv",
+      "bytes": 3174710,
+      "sha256": "21727117d26cf16384cbc9bfd895bb437cc797155646a39d1cc3feeff14da452"
+    }
+  },
+  "preprocessing": "gaps<=6 interpolated, else longest gap-free segment; climate: linear detrend; wti: weekly dlog price, weeks aligned within 3 days"
+}

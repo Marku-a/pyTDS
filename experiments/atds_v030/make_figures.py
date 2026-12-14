@@ -307,9 +307,14 @@ def fig_fields_grid(out):
     """One compact figure: delay per window for all eight field records."""
     import fields as F
     from common import check_finite
-    tab = pd.read_csv(RES / "fields.csv")
-    fig, axes = plt.subplots(4, 2, figsize=(7, 8.6))
-    for ax, (name, title) in zip(axes.ravel(), FIELD_TITLES.items()):
+    tab = pd.concat([pd.read_csv(RES / "fields.csv"), pd.read_csv(RES / "video" / "fields.csv")])
+    titles = {k: v for k, v in FIELD_TITLES.items() if k not in ("energy", "air")}
+    titles.update({"energy_summer": "Temperature $\\to$ demand (summer, daily profile removed)",
+                   "air_log": "Wind speed $\\to$ log PM2.5", "eeg": "Sleep EEG: $\\delta$ and $\\sigma$ power"})
+    order = ["hydro_hourly", "hydro_daily", "energy_summer", "air_log", "jena", "climate", "furnace", "wti_gasoline", "eeg"]
+    fig, axes = plt.subplots(3, 3, figsize=(10, 7.8))
+    for ax, name in zip(axes.ravel(), order):
+        title = titles[name]
         L = F.LOADERS[name]()
         x, y, _ = F.prepare(L["x"], L["y"], L["times"])
         if L.get("detrend"):
@@ -331,10 +336,10 @@ def fig_fields_grid(out):
             tc = (np.arange(len(tau)) * p.overlap + p.window / 2) / fs / us
             ax.scatter(tc[lbl == 1], lead[lbl == 1], s=sz, color=col, label=f"{lab} (stable windows)")
             ok = bool(r.lag_correct) and r.p_iaaft < 0.05
-            marks.append(f"{lab} {r.score:.0f}% ({'delay found' if ok else 'not found'})")
+            marks.append(f"{lab} {r.score:.0f}% ({'found' if ok else 'not found'})")
         ax.set_ylim(-ym, ym)
         ax.set_xlim(0, len(x) / fs / us)
-        ax.set_title(title + "\n" + ",  ".join(marks), fontsize=7, loc="left")
+        ax.set_title(title + "\n" + ",  ".join(marks), fontsize=6.5, loc="left")
         ax.set_ylabel(f"delay ({unit})", fontsize=7)
         ax.set_xlabel(f"time ({unit})", fontsize=7)
     h, l = axes[0, 0].get_legend_handles_labels()
