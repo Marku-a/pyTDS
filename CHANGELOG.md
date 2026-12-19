@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.0] - 2026-12-19
+
+First stable release. The code and results are the same as 0.3.0.
+
+### Added
+
+- MIT License (`LICENSE`), `NOTICE` (the files in `data/` are third-party and
+  not covered by the MIT License) and `CITATION.cff`.
+- Overview figure at the top of the README.
+
 ## [0.3.0] - 2026-12-10
 
 ### Changed
