@@ -2,6 +2,8 @@
 
 A clean, general-purpose Python implementation of the **Time Delay Stability (TDS)** algorithm.
 
+![pyTDS overview: the 3-step TDS algorithm, physiological networks and significance testing](docs/pytds_overview.jpg)
+
 TDS measures whether two signals are **stably coupled** over time — i.e., do they consistently maintain a fixed time delay between them? It was originally developed by Ronny Bartsch (PLoS ONE 2015) and applied to physiological network analysis in Bashan et al. (Nature Communications 2012).
 
 ---
@@ -386,3 +388,11 @@ pyTDS/
 - Bartsch, R.P. et al. (2015). *Phase transitions in physiologic coupling.* PNAS 109, 10181.
 - Rulkov, N.F. (2001). *Regularization of synchronized chaotic bursts.* Physical Review Letters 86, 183.
 - Markuza, A. (2024). *MSc Thesis — TDS applied to polysomnography data for sleep apnea classification.*
+
+## License
+
+The pyTDS code is released under the [MIT License](LICENSE).
+The TDS method is by Bashan et al. (2012) and Bartsch et al. (2015). The aTDS
+(adaptive TDS) method is by Marku-a; please cite it as given in
+[CITATION.cff](CITATION.cff). The files in `data/` are third-party data and are
+not covered by the MIT License. See [NOTICE](NOTICE).
